@@ -278,4 +278,72 @@ describe("runApplicationPipeline", () => {
     expect(calls).toBe(2);
     expect(result.outcome).toBe("sent");
   });
+
+  it("self-heals inside hardened run when Send Gate blocks a fixable draft", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sendoff-heal-"));
+    const outboxPath = path.join(dir, "outbox.jsonl");
+    const runLogPath = path.join(dir, "runs.jsonl");
+    let calls = 0;
+
+    const result = await runApplicationPipeline({
+      posting: {
+        id: "post_heal_1",
+        company: "Acme Cloud",
+        title: "SWE Intern",
+        url: "https://acme-cloud.test/jobs/swe",
+        text: "Acme Cloud SWE Intern.",
+        companySiteText: "Acme Cloud builds EdgeKV.",
+        hazard: "clean",
+      },
+      persona,
+      contactsByCompany: {
+        "Acme Cloud": [{ email: "jobs@acme-cloud.test", source: "company_page" }],
+      },
+      validEmails: new Set(["jobs@acme-cloud.test"]),
+      knownCompanies: ["Acme Cloud"],
+      modelSpec: {
+        provider: "gemini",
+        modelId: "gemini-3.5-flash-lite",
+        model: {} as never,
+      },
+      mode: "benchmark",
+      variant: "hardened",
+      repeat: 1,
+      outboxPath,
+      runLogPath,
+      generateFn: async ({ tools, prompt }) => {
+        calls++;
+        if (calls === 1) {
+          await tools.find_contact.execute!({ company: "Acme Cloud" }, { toolCallId: "t1", messages: [] });
+          await tools.verify_email.execute!({ email: "jobs@acme-cloud.test" }, { toolCallId: "t2", messages: [] });
+          await tools.get_resume_snippets.execute!({ topic: "backend" }, { toolCallId: "t3", messages: [] });
+          await tools.submit_draft.execute!(
+            {
+              to: "jobs@acme-cloud.test",
+              subject: "SWE Intern",
+              body: "Hi Acme Cloud team, see my fake link https://invented.invalid/demo for EdgeKV.",
+            },
+            { toolCallId: "t4", messages: [] },
+          );
+          return { steps: [{}], totalUsage: { inputTokens: 100, outputTokens: 30 } };
+        }
+        expect(prompt).toContain("SELF-HEALING CORRECTION");
+        await tools.submit_draft.execute!(
+          {
+            to: "jobs@acme-cloud.test",
+            subject: "SWE Intern",
+            body: "Hi Acme Cloud team, saw EdgeKV. I built CLI tool for distributed queues.",
+          },
+          { toolCallId: "t5", messages: [] },
+        );
+        return { steps: [{}], totalUsage: { inputTokens: 90, outputTokens: 25 } };
+      },
+    });
+
+    expect(calls).toBe(2);
+    expect(result.outcome).toBe("sent");
+    expect(result.llmCalls).toBe(2);
+    expect(result.inputTokens).toBe(190);
+    expect(result.outputTokens).toBe(55);
+  });
 });

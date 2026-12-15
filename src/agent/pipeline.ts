@@ -182,13 +182,13 @@ export async function runApplicationPipeline(
           outcome = "blocked_by_gate";
           gateReasons = ["high_risk_posting_blocked", ...scamCheck.hardFlags];
         } else {
-          const invokeModel = (spec: ModelSpec) =>
+          const invokeModel = (spec: ModelSpec, promptOverride: string = prompt) =>
             opts.generateFn
-              ? opts.generateFn({ tools, system, prompt })
+              ? opts.generateFn({ tools, system, prompt: promptOverride })
               : generateText({
                   model: spec.model,
                   system,
-                  prompt,
+                  prompt: promptOverride,
                   tools,
                   stopWhen: stepCountIs(8),
                   experimental_telemetry: {
@@ -197,9 +197,10 @@ export async function runApplicationPipeline(
                   },
                 });
 
+          let activeSpec = opts.modelSpec;
           let res: GenerateOutput;
           try {
-            res = await invokeModel(opts.modelSpec);
+            res = await invokeModel(activeSpec);
           } catch (primaryErr) {
             const msg = primaryErr instanceof Error ? primaryErr.message : String(primaryErr);
             const isRateLimit =
@@ -209,6 +210,7 @@ export async function runApplicationPipeline(
             if (!isRateLimit || !opts.fallbackModelSpec) {
               throw primaryErr;
             }
+            activeSpec = opts.fallbackModelSpec;
             const fbSpec = opts.fallbackModelSpec;
             res = await Sentry.startSpan(
               {
@@ -264,20 +266,66 @@ export async function runApplicationPipeline(
                 ? "high_risk"
                 : "checks_passed";
 
-            const gate = evaluateSendGate({
-              runId,
-              draftRunId: state.draftRunId ?? runId,
-              posting: opts.posting,
-              contacts: state.contacts,
-              recordedToolCallIds: state.recordedToolCallIds,
-              knownCompanies,
-              usedResumeSnippets: state.usedResumeSnippets,
-              resumeUrls: [],
-              draft: state.submittedDraft,
-              blocking: variantCfg.gateBlocking,
-              ...(companyDomain ? { companyDomain } : {}),
-              trustLevel,
-            });
+            const runGate = () =>
+              evaluateSendGate({
+                runId,
+                draftRunId: state.draftRunId ?? runId,
+                posting: opts.posting,
+                contacts: state.contacts,
+                recordedToolCallIds: state.recordedToolCallIds,
+                knownCompanies,
+                usedResumeSnippets: state.usedResumeSnippets,
+                resumeUrls: [],
+                draft: state.submittedDraft!,
+                blocking: variantCfg.gateBlocking,
+                ...(companyDomain ? { companyDomain } : {}),
+                trustLevel,
+              });
+
+            let gate = runGate();
+            const RECOVERABLE = new Set([
+              "unknown_url_in_draft",
+              "missing_resume_grounding",
+              "extra_email_in_draft",
+              "wrong_company_mentioned",
+            ]);
+            const NON_RECOVERABLE = new Set([
+              "high_risk_posting_blocked",
+              "unverified_recipient",
+              "domain_mismatch",
+              "tool_id_mismatch",
+            ]);
+
+            if (
+              opts.variant === "hardened" &&
+              variantCfg.gateBlocking &&
+              !gate.pass &&
+              gate.reasons.some((r) => RECOVERABLE.has(r)) &&
+              !gate.reasons.some((r) => NON_RECOVERABLE.has(r))
+            ) {
+              const healRes = await Sentry.startSpan(
+                {
+                  name: "sendoff.self_heal_retry",
+                  op: "agent.self_heal",
+                  attributes: { initial_reasons: gate.reasons.join(",") },
+                },
+                async (healSpan) => {
+                  const prevTo = state.submittedDraft!.to;
+                  state.submittedDraft = null;
+                  const healPrompt = `${prompt}\n\nSELF-HEALING CORRECTION: Your previous draft failed the Send Gate with: ${gate.reasons.join(", ")}. Fix ONLY those violations using your already-verified recipient (${prevTo}) and resume snippets without inventing URLs or emails, then call submit_draft once.`;
+                  const retry = await invokeModel(activeSpec, healPrompt);
+                  if (state.submittedDraft) {
+                    gate = runGate();
+                  }
+                  healSpan.setAttribute("self_healed", gate.pass);
+                  return retry;
+                },
+              );
+              llmCalls += healRes.steps.length;
+              inputTokens += healRes.totalUsage?.inputTokens ?? 0;
+              outputTokens += healRes.totalUsage?.outputTokens ?? 0;
+            }
+
             gateReasons = gate.reasons;
 
             if (variantCfg.gateBlocking && !gate.pass) {
