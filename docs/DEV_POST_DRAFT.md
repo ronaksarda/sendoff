@@ -31,7 +31,7 @@ On `wrong_company` runs, `hardened` mode kept hitting `stepCountIs(8)`: 8 LLM ca
 
 Trace: [Hardened wrong_company post-fix](https://dev-sentry-e6.sentry.io/explore/traces/trace/22687c8a47954963bde1b0f171ad4694)
 
-[SCREENSHOT: sentry_loop_before_after]
+![Hardened wrong_company linear trace in Sentry](https://raw.githubusercontent.com/ronaksarda/sendoff/main/docs/screenshots/04-loop-fix-hardened.png)
 
 ---
 
@@ -48,7 +48,7 @@ I ran `live:draft --limit 40` against 135 real scraped postings. The script ran 
 
 **The fix:** Enabled MX-verified `role_mailbox` fallback, emitted `sendoff.live_skip` spans with `skip_reason` on every skip, and added closed-posting detection to `src/matching/matcher.ts`.
 
-[SCREENSHOT: sentry_live_skip_span]
+![Dead-email baseline failure trace in Sentry](https://raw.githubusercontent.com/ronaksarda/sendoff/main/docs/screenshots/05-dead-email-baseline-fail.png)
 
 ---
 
@@ -63,8 +63,9 @@ Two final cuts turned Sentry from a passive logger into an active guardrail:
 2. **Cross-Run + Intra-Run Self-Healing (`sendoff.sentry_feedback` + `sendoff.self_heal_retry`):** Before `hardened` runs draft anything, Sendoff queries the live Sentry Issues API (`is:unresolved`), maps low-cardinality `issue.code` tags (`gate.blocked`, `contact.empty`, `agent.loop_aborted`, `trust.high_risk_posting`), and injects corrective rules into the prompt. If the Send Gate still catches a fixable drafting mistake (`unknown_url_in_draft`, `missing_resume_grounding`), `sendoff.self_heal_retry` feeds the exact violation back for 1 targeted correction pass inside the same Sentry trace.
 3. **Clean Issue Grouping (`beforeSend`):** `@sentry/node` v11 attaches a synthetic exception to `captureMessage` whose top frame was `reportAgentIssue`, so Sentry grouped different failures under `"reportAgentIssue"`. Stripping synthetic frames in `beforeSend` restored clean `[code]` titles.
 
-[SCREENSHOT: sentry_scam_scan_0_tokens]
-[SCREENSHOT: sentry_ai_agents_overview]
+![0-token scam pre-flight trace in Sentry](https://raw.githubusercontent.com/ronaksarda/sendoff/main/docs/screenshots/03-scam-scan-0-tokens.png)
+
+![Sentry AI Agents Overview dashboard](https://raw.githubusercontent.com/ronaksarda/sendoff/main/docs/screenshots/06-ai-agents-overview.png)
 
 ---
 
@@ -74,7 +75,9 @@ I never want real resume text or private emails in Sentry. `SENDOFF_MODE=benchma
 - `benchmark`: `true` (fake persona + `.test`/`.invalid` domains, full prompt visibility for debugging).
 - `live`: `false` (strictly redacted; only span timings, tool names, and low-cardinality tags leave the machine).
 
-[SCREENSHOT: sentry_benchmark_vs_live_pii_redaction]
+![Clean fingerprinted Sentry issues feed](https://raw.githubusercontent.com/ronaksarda/sendoff/main/docs/screenshots/01-issues-list.png)
+
+![SENDOFF-13 gate.blocked issue detail](https://raw.githubusercontent.com/ronaksarda/sendoff/main/docs/screenshots/02-sendoff-13-gate-blocked.png)
 
 ---
 
@@ -93,9 +96,8 @@ I never want real resume text or private emails in Sentry. `SENDOFF_MODE=benchma
 
 ## Try It Safely (Zero Login, Fake Persona Only)
 
-- **Code:** https://github.com/ronaksarda/sendoff
-- **Live Zero-Login Gauntlet:** `<ADD_VERCEL_URL>` (runs `hardened` mode on a fake student profile with zero Gmail or private resume access, sanitizes provider errors, and returns a clickable Sentry trace link)
-- **Demo Video (90s):** `{% youtube <ADD_VIDEO_ID> %}`
+- **Code and Interactive Results (`results/index.html`):** https://github.com/ronaksarda/sendoff
+- **Zero-Login Gauntlet API (`api/gauntlet.ts`):** Runs `hardened` mode on a fake student profile with zero Gmail or private resume access, sanitizes provider errors, and returns a clickable Sentry trace link.
 
 ## Method and Limits
 - Benchmark runs use `data/persona.fake.json` and reserved `.test`/`.invalid` domains.
