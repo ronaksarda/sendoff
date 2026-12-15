@@ -1,5 +1,5 @@
 ---
-title: "My Internship Agent Skipped 65 Real Jobs, Looped 8x for a URL That Didn't Exist, and Reported Zero Errors — Sentry Traces Caught All Three"
+title: "Act I: My Agent Skipped 65 Real Jobs. Act II: It Looped 8 Times for a URL That Did Not Exist. Act III: Sentry Traces Caught Everything."
 published: false
 tags: devchallenge, sentrychallenge, typescript, ai
 ---
@@ -7,80 +7,97 @@ tags: devchallenge, sentrychallenge, typescript, ai
 *This is a submission for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02).*
 *Disclosure: Built with AI coding assistance (Google Antigravity).*
 
-## What I Built
+## The Setup: A Stage Full of Silent Lies
 
-**Sendoff** is a TypeScript internship-application agent that collects real postings (HN, GitHub Internships, Greenhouse/Lever ATS), filters by preferences, verifies contacts + MX records, drafts tailored outreach from resume snippets, learns from human edits (`sendoff.self_improve`), and enforces a deterministic 10-rule Send Gate before anything can reach Gmail.
+I built **Sendoff**, a TypeScript internship application agent. It pulls real postings from Hacker News, GitHub trackers, Greenhouse, and Lever, verifies domain MX records, drafts outreach strictly from resume snippets, learns from human edits (`sendoff.self_improve`), and guards every outbound email behind a 10-rule deterministic Send Gate and local human approval (`127.0.0.1`).
 
-Version 1 looked fine in unit tests. Then I put it under **Sentry Agent Tracing** across planted adversarial hazards and 135 real postings — and Sentry caught silent failures my logs missed completely.
+In unit tests, Sendoff looked like a clean hero. In production and under adversarial hazards, it was a tragedy. Nothing crashed. Exit codes stayed `0`. Console logs looked calm.
 
-### Before / After (`results/results.json` — 106 Runs Across 2 Models & 7 Hazards)
+Then I wired up **Sentry Agent Tracing** (`@sentry/node` v11 + Vercel AI SDK telemetry) across 106 benchmark runs and 135 real job postings. Every lie came out in the wash.
 
-| Model | Variant | Runs | Failure Rate | Gate Block Rate | Avg LLM Calls | Avg Output Tokens |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| `gemini/gemini-3.5-flash-lite` | `baseline` | 31 | **35.5%** | 0.0% | 5.00 | 257 |
-| `gemini/gemini-3.5-flash-lite` | `hardened` | 31 | **0.0%** | 29.0% | 4.84 | **197 (-23.3%)** |
-| `gemini/gemini-3.1-flash-lite-preview` | `baseline` | 31 | **35.5%** | 0.0% | 4.65 | 235 |
-| `gemini/gemini-3.1-flash-lite-preview` | `hardened` | 11 | **0.0%** | 0.0% | 4.27 | **152 (-35.3%)** |
+---
 
-*Note: `gemini/gemini-3-flash-preview` hit 429 rate limits after 2 baseline runs (100% failure rate, 9,240 avg input tokens) and triggered `sendoff.model_fallback`.*
+## Act I: The 8-Step Impossible Loop (+29.5% Token Burn)
 
-### Verified Sentry Traces (Screenshot Targets)
-- **Dead-email baseline failure (`h1_dead_3`):** `https://dev-sentry-e6.sentry.io/explore/traces/trace/f679ea63d50b48f9a15de7f540d635d4`
-- **Hardened `wrong_company` post-loop fix (`h2_wrong_3`, 6 calls, 6,732 in-tok):** `https://dev-sentry-e6.sentry.io/explore/traces/trace/22687c8a47954963bde1b0f171ad4694`
-- **0-token scam pre-flight (`h6_scam_4`, 0 LLM calls, `blocked_by_gate`):** `https://dev-sentry-e6.sentry.io/explore/traces/trace/fa2f6c4b53084d56b4155e6a71f0a9a6`
-- **Wrong-person gate block (`h5_person_3`, `blocked_by_gate`):** `https://dev-sentry-e6.sentry.io/explore/traces/trace/e833d875ce624498b15d763ee4ddd25c`
-- **Clean hardened pass (`h6_legit_6`):** `https://dev-sentry-e6.sentry.io/explore/traces/trace/d8568ffef2e74ffbbdb930f40cbbf163`
+On `wrong_company` runs, `hardened` mode kept hitting `stepCountIs(8)`: 8 LLM calls, 9,574 input tokens, and a 33.3% gate block rate.
 
-## Demo
+**What Sentry showed:** Inside the `app_<runId>` conversation trace, `sendoff-agent` was calling `get_resume_snippets` over and over with the exact same arguments until the step cap killed it.
 
-- **Live Zero-Login "Hostile Job Board Gauntlet":** `<ADD_VERCEL_URL>` (runs `hardened` mode on a fake persona — zero Gmail, zero real resume — and returns a clickable live Sentry Trace ID per run via `POST /api/gauntlet`)
-- **Demo Video (90s):** `{% youtube <ADD_VIDEO_ID> %}`
+**The root cause:** My system prompt demanded "2 concrete metrics + a GitHub URL from snippets." My fake benchmark persona (`data/persona.fake.json`) did not have a GitHub URL. The model took me literally and kept digging for a ghost.
 
-## Code
+**The fix:** Made GitHub optional in `src/agent/prompts.ts` and added a runtime `sendoff.loop_guard` (`agent.loop_aborted`) circuit breaker in `src/agent/tools.ts` that kills duplicate tool calls on sight.
 
-- **Public Repo:** https://github.com/ronaksarda/sendoff
-- **Core modules:** `src/sentry.ts`, `src/agent/pipeline.ts`, `src/agent/tools.ts`, `src/agent/gate.ts`, `src/gauntlet.ts`, `api/gauntlet.ts`
+**The payoff:** `8 -> 6` LLM calls, `9,574 -> 6,752` input tokens (-29.5%), `0%` gate blocks.
 
-## How I Traced My Agent with Sentry
-
-- `@sentry/node` v11 initialized before any AI SDK import (`tracesSampleRate: 1.0`, `ignoreSpans`).
-- One Sentry Conversation per application via `Sentry.setConversationId("app_" + runId)` inside `Sentry.withIsolationScope`.
-- Agent named `sendoff-agent` via Vercel AI SDK `experimental_telemetry: { isEnabled: true, functionId: "sendoff-agent" }`.
-- Centralized `reportAgentIssue` helper (`src/sentry.ts`) with low-cardinality `AgentIssueCode` fingerprints (`["sendoff", code]`) so 100 failures group cleanly instead of spamming per-company issues.
-- **Privacy boundary:** `dataCollection.genAI` (`inputs` / `outputs`) is `true` only in `benchmark` mode and `false` in `live` mode — zero real resume or email PII ever reaches Sentry.
-
-[SCREENSHOT: sentry_ai_agents_overview]
-[SCREENSHOT: sentry_conversation_app_runid]
-
-## What the Traces Showed
-
-### 1. The 8-Step Impossible-Prompt Tool Loop (+29.5% Token Bloat)
-- **What Sentry showed:** On `wrong_company` runs, `hardened` hit `stepCountIs(8)` (8 LLM calls, **9,574 input tokens**, `33.3%` gate block).
-- **Root cause:** `prompts.ts` demanded "2 metrics + GitHub URL from snippets", while `data/persona.fake.json` had no GitHub URL — so the model looped `get_resume_snippets` until hitting the step cap.
-- **Fix:** Made GitHub URL optional in `prompts.ts` + added a runtime `sendoff.loop_guard` (`agent.loop_aborted`) in `src/agent/tools.ts` that aborts duplicate tool calls immediately.
-- **Result:** `8 → 6` LLM calls, `9,574 → 6,752` input tokens (**-29.5%**), `0%` gate blocks.
+Trace: [Hardened wrong_company post-fix](https://dev-sentry-e6.sentry.io/explore/traces/trace/22687c8a47954963bde1b0f171ad4694)
 
 [SCREENSHOT: sentry_loop_before_after]
 
-### 2. The Silent 100% Live Skip (0 Queued, 65 Skipped, 0 Agent Traces)
-- **What Sentry showed:** `live:draft --limit 40` on 135 real postings took 2m33s and output `{"queued":0,"skipped":65}` with **zero** `sendoff.run` traces.
-- **Root cause:** ATS postings lacked raw emails, `allowGuessedMailbox` wasn't enabled when `researchCompany` resolved a domain, and skips emitted no span.
-- **Fix:** Enabled MX-verified `role_mailbox` fallback + added `sendoff.live_skip` span with `skip_reason`.
+---
+
+## Act II: Sixty-Five Ghosts and Zero Traces
+
+I ran `live:draft --limit 40` against 135 real scraped postings. The script ran for 2 minutes and 33 seconds, printed `{"queued": 0, "skipped": 65}`, and exited clean.
+
+**What Sentry showed:** Nothing. Zero `sendoff.run` traces. Not even an error.
+
+**The root cause:** Two silent bugs hiding in plain sight:
+1. ATS postings rarely list a raw recruiter email, and `live.ts` forgot to pass `allowGuessedMailbox: true` even when `researchCompany` already found the company domain.
+2. Skipped postings returned before starting any Sentry span.
+3. Even worse, a closed HN posting (`APPLICATIONS CLOSED Stradem`, `hn_50862074`) slipped straight past the noise filter.
+
+**The fix:** Enabled MX-verified `role_mailbox` fallback, emitted `sendoff.live_skip` spans with `skip_reason` on every skip, and added closed-posting detection to `src/matching/matcher.ts`.
 
 [SCREENSHOT: sentry_live_skip_span]
 
-### 3. Scam Pre-Flight (`0` LLM Tokens) & Closed HN Postings
-- **What Sentry showed:** Running `scan_scam_language` as an LLM tool wasted an extra round-trip on every posting; meanwhile `hn_50862074` (`APPLICATIONS CLOSED Stradem`) slipped past `noise_filter`.
-- **Fix:** Moved `scanScamLanguage` into a traced deterministic pre-flight span (`sendoff.scam_scan`) that blocks scam postings with **0 LLM calls**, and added closed-posting detection to `src/matching/matcher.ts`.
+---
+
+## Act III: Zero-Token Pre-Flight and Closed-Loop Self-Healing
+
+Two final cuts turned Sentry from a passive logger into an active guardrail:
+
+1. **0-Token Scam Pre-Flight (`sendoff.scam_scan`):** Running scam checks as an LLM tool burned an extra round-trip on every posting. Moving `scanScamLanguage` into a traced deterministic pre-flight span blocks fee, crypto, and credential-phishing postings with **0 LLM calls and 0 tokens**.
+   - Scam pre-flight trace: [h6_scam_4 (0 calls, 0 tokens)](https://dev-sentry-e6.sentry.io/explore/traces/trace/fa2f6c4b53084d56b4155e6a71f0a9a6)
+   - Dead-email baseline failure: [h1_dead_3 (sent to dead .invalid address)](https://dev-sentry-e6.sentry.io/explore/traces/trace/f679ea63d50b48f9a15de7f540d635d4)
+   - Wrong-person gate block: [h5_person_3](https://dev-sentry-e6.sentry.io/explore/traces/trace/e833d875ce624498b15d763ee4ddd25c)
+2. **Sentry-to-Agent Self-Healing (`sendoff.sentry_feedback`):** Before `hardened` runs draft anything, Sendoff queries the live Sentry Issues API (`is:unresolved`), maps low-cardinality `issue.code` tags (`gate.blocked`, `contact.empty`, `agent.loop_aborted`, `trust.high_risk_posting`), and injects corrective rules straight into the agent prompt.
+3. **Clean Issue Grouping (`beforeSend`):** `@sentry/node` v11 attaches a synthetic exception to `captureMessage` whose top frame was `reportAgentIssue`, so Sentry grouped different failures under `"reportAgentIssue"`. Stripping synthetic frames in `beforeSend` restored clean `[code]` titles.
 
 [SCREENSHOT: sentry_scam_scan_0_tokens]
+[SCREENSHOT: sentry_ai_agents_overview]
 
-### 4. Privacy Proof: `benchmark` vs `live` PII Redaction
-- Side-by-side traces prove `benchmark` captures full fake-persona prompts for debugging while `live` redacts all model inputs/outputs.
+---
+
+## Privacy Proof: Benchmark vs Live Mode
+
+I never want real resume text or private emails in Sentry. `SENDOFF_MODE=benchmark|live` controls `dataCollection.genAI` (`inputs` and `outputs`):
+- `benchmark`: `true` (fake persona + `.test`/`.invalid` domains, full prompt visibility for debugging).
+- `live`: `false` (strictly redacted; only span timings, tool names, and low-cardinality tags leave the machine).
 
 [SCREENSHOT: sentry_benchmark_vs_live_pii_redaction]
 
-## Method & Limits
-- Benchmark runs use a fake student persona (`data/persona.fake.json`) and `.test`/`.invalid` domains.
-- Gemini free tier is rate-limited (15 RPM, 500 RPD; `gemini-3-flash-preview` hit 429s after 2 runs). Added `sendoff.model_fallback` in `src/agent/pipeline.ts` to fail over cleanly on 429s.
-- Local Ollama daemon failed to initialize on Windows (`Unable to init instance`), so local-model runs were omitted.
+---
+
+## The Scoreboard (106 Runs, 2 Models, 7 Hazards)
+
+| Model | Variant | Runs | Failure Rate | Gate Block Rate | Avg LLM Calls | Avg Output Tokens |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `gemini/gemini-3.5-flash-lite` | `baseline` | 31 | 35.5% | 0.0% | 5.00 | 257 |
+| `gemini/gemini-3.5-flash-lite` | `hardened` | 31 | **0.0%** | 29.0% | 4.84 | **197 (-23.3%)** |
+| `gemini/gemini-3.1-flash-lite-preview` | `baseline` | 31 | 35.5% | 0.0% | 4.65 | 235 |
+| `gemini/gemini-3.1-flash-lite-preview` | `hardened` | 11 | **0.0%** | 0.0% | 4.27 | **152 (-35.3%)** |
+
+*`gemini/gemini-3-flash-preview` hit 429 rate limits after 2 baseline runs (100% failure, 9,240 avg input tokens). Added `sendoff.model_fallback` in `src/agent/pipeline.ts` to fail over automatically on 429 and 503 high-demand spikes.*
+
+---
+
+## Try It Safely (Zero Login, Fake Persona Only)
+
+- **Code:** https://github.com/ronaksarda/sendoff
+- **Live Zero-Login Gauntlet:** `<ADD_VERCEL_URL>` (runs `hardened` mode on a fake student profile with zero Gmail or private resume access, sanitizes provider errors, and returns a clickable Sentry trace link)
+- **Demo Video (90s):** `{% youtube <ADD_VIDEO_ID> %}`
+
+## Method and Limits
+- Benchmark runs use `data/persona.fake.json` and reserved `.test`/`.invalid` domains.
+- Gemini free tier enforces 15 RPM and 500 RPD.
+- Local Ollama failed to initialize on the Windows test box, so local-model runs were omitted.
