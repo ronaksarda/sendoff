@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T16:20:37.161Z",
+  "generatedAt": "2026-12-15T16:35:06.610Z",
   "totalRuns": 106,
   "costNote": "Estimated cost at list price from MODEL_LIST_PRICES_PER_1M; free-tier Gemini and local Ollama runs cost $0 actual.",
   "byVariantModel": [

@@ -146,15 +146,11 @@ export interface GauntletResponse {
   status: number;
   body: {
     error?: string;
-    runId?: string;
     presetLabel?: string;
     outcome?: string;
     gateReasons?: string[];
     llmCalls?: number;
-    inputTokens?: number;
-    outputTokens?: number;
     latencyMs?: number;
-    sentryTraceId?: string;
     sentryTraceUrl?: string;
   };
 }
@@ -212,19 +208,22 @@ export async function runGauntlet(
     ...(opts?.generateFn ? { generateFn: opts.generateFn } : {}),
   });
 
+  const safeReasons =
+    run.outcome === "error"
+      ? ["Temporary model capacity issue — please retry."]
+      : run.gateReasons;
+
   return {
     status: 200,
     body: {
-      runId: run.runId,
       presetLabel: input.customText?.trim() ? "Custom Posting" : preset.label,
       outcome: run.outcome,
-      gateReasons: run.gateReasons,
+      gateReasons: safeReasons,
       llmCalls: run.llmCalls,
-      inputTokens: run.inputTokens,
-      outputTokens: run.outputTokens,
       latencyMs: run.latencyMs,
-      ...(run.sentryTraceId ? { sentryTraceId: run.sentryTraceId } : {}),
-      sentryTraceUrl: buildSentryTraceUrl(run.sentryTraceId ?? ""),
+      ...(run.sentryTraceId
+        ? { sentryTraceUrl: buildSentryTraceUrl(run.sentryTraceId) }
+        : {}),
     },
   };
 }

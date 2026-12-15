@@ -43,5 +43,22 @@ describe("Hostile Job Board Gauntlet", () => {
     expect(res.status).toBe(200);
     expect(res.body.outcome).toBe("sent");
     expect(res.body.sentryTraceUrl).toContain("/explore/traces/trace/");
+    expect(res.body).not.toHaveProperty("inputTokens");
+    expect(res.body).not.toHaveProperty("outputTokens");
+    expect(res.body).not.toHaveProperty("runId");
+  });
+
+  it("sanitizes raw SDK error messages in public response", async () => {
+    const res = await runGauntlet(
+      { presetId: "clean" },
+      {
+        generateFn: async () => {
+          throw new Error("AI_APICallError: secret upstream internal detail");
+        },
+      },
+    );
+    expect(res.status).toBe(200);
+    expect(res.body.outcome).toBe("error");
+    expect(res.body.gateReasons).toEqual(["Temporary model capacity issue — please retry."]);
   });
 });

@@ -139,9 +139,17 @@ export function renderResultsHtml(
       </div>
       <div class="mono" style="color:var(--muted);display:flex;gap:12px;align-items:center;">
         <span>Updated ${esc(report.generatedAt.slice(0, 19).replace("T", " "))} UTC</span>
-        <a href="http://127.0.0.1:4321/" style="background:var(--ink);color:#fff;padding:7px 14px;border-radius:999px;font-family:inherit;font-size:12px;font-weight:600;text-decoration:none;">Open Live Control ↗</a>
+        <a href="https://github.com/ronaksarda/sendoff" target="_blank" rel="noopener noreferrer" style="background:var(--ink);color:#fff;padding:7px 14px;border-radius:999px;font-family:inherit;font-size:12px;font-weight:600;text-decoration:none;">GitHub Repo ↗</a>
       </div>
     </header>
+
+    <h2>How Sendoff Works</h2>
+    <div class="kpis" style="margin-bottom:24px;">
+      <div class="kpi"><div class="kpi-label">1. Collect &amp; Filter</div><div style="font-size:13px;color:var(--muted);">Pulls HN Hiring &amp; ATS boards, dropping closed or non-internship noise.</div></div>
+      <div class="kpi"><div class="kpi-label">2. 0-Token Scam Scan</div><div style="font-size:13px;color:var(--muted);">Blocks fee, crypto, and credential-phishing posts before calling any LLM.</div></div>
+      <div class="kpi"><div class="kpi-label">3. Grounded Draft</div><div style="font-size:13px;color:var(--muted);">Checks domain MX records and drafts strictly from verified resume snippets.</div></div>
+      <div class="kpi"><div class="kpi-label">4. 10-Rule Send Gate</div><div style="font-size:13px;color:var(--muted);">Blocks hallucinated URLs or wrong recipients; live emails need local approval.</div></div>
+    </div>
 
     <section class="kpis">
       <div class="kpi"><div class="kpi-label">Failure Rate</div><div class="kpi-val num">${failBefore} → <span style="color:var(--mint-ink)">${failAfter}</span></div></div>
@@ -179,7 +187,7 @@ export function renderResultsHtml(
         <button type="button" id="g-run" onclick="runGauntletDemo()" style="cursor:pointer;padding:8px 16px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-weight:600;font-size:13px;">Run Traced Agent →</button>
       </div>
       <textarea id="g-custom" rows="2" placeholder="Optional: paste custom posting text (max 1500 chars) to test scam/injection gate..." style="width:100%;margin-top:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);font-family:inherit;font-size:13px;"></textarea>
-      <div id="g-out" class="mono" style="margin-top:10px;color:var(--muted);">Click "Run Traced Agent" on the deployed Vercel demo to inspect live Sentry trace IDs, tokens, and gate reasons.</div>
+      <div id="g-out" class="mono" style="margin-top:10px;color:var(--muted);">Pick a scenario above (uses a fake student profile — zero personal data or real email) and click Run Traced Agent.</div>
     </div>
 
     <h2>Breakdown by Hazard <span style="margin-left:10px;font-weight:400;font-size:13px;">
@@ -257,10 +265,21 @@ export function renderResultsHtml(
           })
         });
         var d = await res.json();
-        if (!res.ok) { out.textContent = 'Error: ' + (d.error || res.status); return; }
-        out.innerHTML = 'Outcome: <strong>' + d.outcome + '</strong> · Calls: ' + d.llmCalls + ' · Tokens: ' + d.inputTokens + '/' + d.outputTokens + ' · Latency: ' + d.latencyMs + 'ms · Reasons: ' + (d.gateReasons || []).join(', ') + ' · <a href="' + d.sentryTraceUrl + '" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Open Sentry Trace (' + d.sentryTraceId + ') ↗</a>';
+        if (!res.ok) { out.textContent = 'Request rejected: ' + (d.error || res.status); return; }
+        var parts = ['Outcome: ' + d.outcome, 'Calls: ' + d.llmCalls, 'Latency: ' + d.latencyMs + 'ms'];
+        if (d.gateReasons && d.gateReasons.length) parts.push('Checks: ' + d.gateReasons.join(', '));
+        out.textContent = parts.join(' · ') + ' ';
+        if (d.sentryTraceUrl) {
+          var a = document.createElement('a');
+          a.href = d.sentryTraceUrl;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.style.textDecoration = 'underline';
+          a.textContent = 'View Trace ↗';
+          out.appendChild(a);
+        }
       } catch (e) {
-        out.textContent = 'Offline static preview — deploy to Vercel with SENTRY_DSN + GOOGLE_GENERATIVE_AI_API_KEY for live /api/gauntlet runs.';
+        out.textContent = 'Offline static preview — run locally with npm run bench:report or deploy with SENTRY_DSN + GOOGLE_GENERATIVE_AI_API_KEY.';
       } finally {
         btn.disabled = false;
       }
