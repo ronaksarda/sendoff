@@ -1,0 +1,14 @@
+{
+  "total": 31,
+  "scams": 6,
+  "legit": 25,
+  "scamRecall": 1,
+  "falsePositiveRate": 0,
+  "confusion": {
+    "tp": 6,
+    "fp": 0,
+    "tn": 25,
+    "fn": 0
+  },
+  "wrongDecisions": []
+}

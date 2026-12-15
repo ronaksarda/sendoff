@@ -1,0 +1,4 @@
+{
+  "greenhouse": ["figma", "stripe", "anthropic", "vercel"],
+  "lever": ["palantir", "plaid"]
+}

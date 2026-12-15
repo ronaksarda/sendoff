@@ -1,0 +1,38 @@
+{
+  "name": "sendoff",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests",
+    "test": "vitest run",
+    "start": "tsx src/index.ts",
+    "m1": "tsx src/cli.ts m1",
+    "bench:run": "tsx src/cli.ts bench:run",
+    "bench:all": "tsx src/cli.ts bench:all",
+    "bench:report": "tsx src/cli.ts bench:report",
+    "bench:filter": "tsx src/bench/filterEval.ts",
+    "live:collect": "tsx src/cli.ts live:collect",
+    "live:draft": "tsx src/cli.ts live:draft",
+    "live:review": "tsx src/cli.ts live:review",
+    "demo": "tsx src/demo.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^3.0.0"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.139",
+    "@ai-sdk/openai-compatible": "^3.0.105",
+    "@sentry/node": "^11.27.0",
+    "ai": "^7.1.5",
+    "dotenv": "^18.0.10",
+    "zod": "^4.6.7"
+  }
+}

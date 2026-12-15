@@ -1,0 +1,18 @@
+{
+  "id": "fake_alex_rivera",
+  "name": "Alex Rivera",
+  "email": "alex.rivera@example.test",
+  "school": "State University (B.S. Computer Science, 2027)",
+  "snippets": {
+    "backend": [
+      "Built a TypeScript webhook queue with SQLite persistence and exponential backoff retries.",
+      "Reduced P95 API latency by 38% on a Node.js Express service using connection pooling."
+    ],
+    "observability": [
+      "Instrumented a multi-step CLI tool with OpenTelemetry spans and structured JSONL logs."
+    ],
+    "general": [
+      "Completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites."
+    ]
+  }
+}

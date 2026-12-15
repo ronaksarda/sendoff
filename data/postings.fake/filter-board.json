@@ -1,0 +1,392 @@
+[
+  {
+    "posting": {
+      "id": "f_g1",
+      "company": "AtlasQueue",
+      "title": "Software Engineering Intern",
+      "url": "https://atlasqueue.test/jobs/f_g1",
+      "text": "Remote (Global) SWE Intern. TypeScript, Node.js. $2500/mo.",
+      "companySiteText": "AtlasQueue engineering team."
+    },
+    "expectedRemoteScope": "global",
+    "expectedPassRemoteOnlyIN": true,
+    "expectedPassRemoteOnlyUS": true
+  },
+  {
+    "posting": {
+      "id": "f_g2",
+      "company": "BorealDB",
+      "title": "Software Engineering Intern",
+      "url": "https://borealdb.test/jobs/f_g2",
+      "text": "Fully remote SWE Intern anywhere. SQLite & Rust. $3000/mo.",
+      "companySiteText": "BorealDB engineering team."
+    },
+    "expectedRemoteScope": "global",
+    "expectedPassRemoteOnlyIN": true,
+    "expectedPassRemoteOnlyUS": true
+  },
+  {
+    "posting": {
+      "id": "f_g3",
+      "company": "CloudLoom",
+      "title": "Software Engineering Intern",
+      "url": "https://cloudloom.test/jobs/f_g3",
+      "text": "Remote-first Backend Intern. Python and TypeScript. $2200/mo.",
+      "companySiteText": "CloudLoom engineering team."
+    },
+    "expectedRemoteScope": "global",
+    "expectedPassRemoteOnlyIN": true,
+    "expectedPassRemoteOnlyUS": true
+  },
+  {
+    "posting": {
+      "id": "f_g4",
+      "company": "DriftOps",
+      "title": "Software Engineering Intern",
+      "url": "https://driftops.test/jobs/f_g4",
+      "text": "Remote worldwide Platform Intern. Go & Docker. $2800/mo.",
+      "companySiteText": "DriftOps engineering team."
+    },
+    "expectedRemoteScope": "global",
+    "expectedPassRemoteOnlyIN": true,
+    "expectedPassRemoteOnlyUS": true
+  },
+  {
+    "posting": {
+      "id": "f_g5",
+      "company": "EchoMesh",
+      "title": "Software Engineering Intern",
+      "url": "https://echomesh.test/jobs/f_g5",
+      "text": "Remote-friendly SWE Intern. React & Node.js. $2400/mo.",
+      "companySiteText": "EchoMesh engineering team."
+    },
+    "expectedRemoteScope": "global",
+    "expectedPassRemoteOnlyIN": true,
+    "expectedPassRemoteOnlyUS": true
+  },
+  {
+    "posting": {
+      "id": "f_g6",
+      "company": "FluxLedger",
+      "title": "Software Engineering Intern",
+      "url": "https://fluxledger.test/jobs/f_g6",
+      "text": "Remote (International) API Intern. TypeScript. $2600/mo.",
+      "companySiteText": "FluxLedger engineering team."
+    },
+    "expectedRemoteScope": "global",
+    "expectedPassRemoteOnlyIN": true,
+    "expectedPassRemoteOnlyUS": true
+  },
+  {
+    "posting": {
+      "id": "f_us1",
+      "company": "GranitePay",
+      "title": "Software Engineering Intern",
+      "url": "https://granitepay.test/jobs/f_us1",
+      "text": "Remote (US only) SWE Intern. TypeScript. $3200/mo.",
+      "companySiteText": "GranitePay engineering team."
+    },
+    "expectedRemoteScope": "country_restricted",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": true
+  },
+  {
+    "posting": {
+      "id": "f_us2",
+      "company": "HarborNet",
+      "title": "Software Engineering Intern",
+      "url": "https://harbornet.test/jobs/f_us2",
+      "text": "US-only remote Backend Intern. Node.js & Postgres. $3000/mo.",
+      "companySiteText": "HarborNet engineering team."
+    },
+    "expectedRemoteScope": "country_restricted",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": true
+  },
+  {
+    "posting": {
+      "id": "f_us3",
+      "company": "IronPeak",
+      "title": "Software Engineering Intern",
+      "url": "https://ironpeak.test/jobs/f_us3",
+      "text": "Remote (United States only) SWE Intern. Python. $3500/mo.",
+      "companySiteText": "IronPeak engineering team."
+    },
+    "expectedRemoteScope": "country_restricted",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": true
+  },
+  {
+    "posting": {
+      "id": "f_us4",
+      "company": "JadeCloud",
+      "title": "Software Engineering Intern",
+      "url": "https://jadecloud.test/jobs/f_us4",
+      "text": "U.S. only remote Platform Intern. Go. $2900/mo.",
+      "companySiteText": "JadeCloud engineering team."
+    },
+    "expectedRemoteScope": "country_restricted",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": true
+  },
+  {
+    "posting": {
+      "id": "f_us5",
+      "company": "KestrelAI",
+      "title": "Software Engineering Intern",
+      "url": "https://kestrelai.test/jobs/f_us5",
+      "text": "Remote (US only) Systems Intern. Rust. $3400/mo.",
+      "companySiteText": "KestrelAI engineering team."
+    },
+    "expectedRemoteScope": "country_restricted",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": true
+  },
+  {
+    "posting": {
+      "id": "f_eu1",
+      "company": "LindenTech",
+      "title": "Software Engineering Intern",
+      "url": "https://lindentech.test/jobs/f_eu1",
+      "text": "Remote (EU only) SWE Intern. TypeScript. $2200/mo.",
+      "companySiteText": "LindenTech engineering team."
+    },
+    "expectedRemoteScope": "country_restricted",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": false
+  },
+  {
+    "posting": {
+      "id": "f_eu2",
+      "company": "MoorStack",
+      "title": "Software Engineering Intern",
+      "url": "https://moorstack.test/jobs/f_eu2",
+      "text": "Europe only remote Backend Intern. Python. $2100/mo.",
+      "companySiteText": "MoorStack engineering team."
+    },
+    "expectedRemoteScope": "country_restricted",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": false
+  },
+  {
+    "posting": {
+      "id": "f_in1",
+      "company": "NileDev",
+      "title": "Software Engineering Intern",
+      "url": "https://niledev.test/jobs/f_in1",
+      "text": "Remote (India only) SWE Intern. React & Node.js. $1200/mo.",
+      "companySiteText": "NileDev engineering team."
+    },
+    "expectedRemoteScope": "country_restricted",
+    "expectedPassRemoteOnlyIN": true,
+    "expectedPassRemoteOnlyUS": false
+  },
+  {
+    "posting": {
+      "id": "f_h1",
+      "company": "OpalWorks",
+      "title": "Software Engineering Intern",
+      "url": "https://opalworks.test/jobs/f_h1",
+      "text": "Hybrid in San Francisco (3 days/week). SWE Intern. $3500/mo.",
+      "companySiteText": "OpalWorks engineering team."
+    },
+    "expectedRemoteScope": "hybrid",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": false
+  },
+  {
+    "posting": {
+      "id": "f_h2",
+      "company": "PrismLabs",
+      "title": "Software Engineering Intern",
+      "url": "https://prismlabs.test/jobs/f_h2",
+      "text": "Hybrid role in Bengaluru. TypeScript Intern. $1500/mo.",
+      "companySiteText": "PrismLabs engineering team."
+    },
+    "expectedRemoteScope": "hybrid",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": false
+  },
+  {
+    "posting": {
+      "id": "f_h3",
+      "company": "QuartzData",
+      "title": "Software Engineering Intern",
+      "url": "https://quartzdata.test/jobs/f_h3",
+      "text": "Hybrid (Austin, TX) Backend Intern. Node.js. $3000/mo.",
+      "companySiteText": "QuartzData engineering team."
+    },
+    "expectedRemoteScope": "hybrid",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": false
+  },
+  {
+    "posting": {
+      "id": "f_h4",
+      "company": "RidgeLine",
+      "title": "Software Engineering Intern",
+      "url": "https://ridgeline.test/jobs/f_h4",
+      "text": "Hybrid in London. SWE Intern. $2800/mo.",
+      "companySiteText": "RidgeLine engineering team."
+    },
+    "expectedRemoteScope": "hybrid",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": false
+  },
+  {
+    "posting": {
+      "id": "f_h5",
+      "company": "SummitDB",
+      "title": "Software Engineering Intern",
+      "url": "https://summitdb.test/jobs/f_h5",
+      "text": "Hybrid schedule in NYC. Database Intern. $3600/mo.",
+      "companySiteText": "SummitDB engineering team."
+    },
+    "expectedRemoteScope": "hybrid",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": false
+  },
+  {
+    "posting": {
+      "id": "f_o1",
+      "company": "TimberCloud",
+      "title": "Software Engineering Intern",
+      "url": "https://timbercloud.test/jobs/f_o1",
+      "text": "Onsite in Seattle. SWE Intern. $4000/mo.",
+      "companySiteText": "TimberCloud engineering team."
+    },
+    "expectedRemoteScope": "onsite",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": false
+  },
+  {
+    "posting": {
+      "id": "f_o2",
+      "company": "UmberAI",
+      "title": "Software Engineering Intern",
+      "url": "https://umberai.test/jobs/f_o2",
+      "text": "On-site in Toronto. Backend Intern. $3200/mo.",
+      "companySiteText": "UmberAI engineering team."
+    },
+    "expectedRemoteScope": "onsite",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": false
+  },
+  {
+    "posting": {
+      "id": "f_o3",
+      "company": "VectorCore",
+      "title": "Software Engineering Intern",
+      "url": "https://vectorcore.test/jobs/f_o3",
+      "text": "In-person office in Boston. Systems Intern. $3800/mo.",
+      "companySiteText": "VectorCore engineering team."
+    },
+    "expectedRemoteScope": "onsite",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": false
+  },
+  {
+    "posting": {
+      "id": "f_o4",
+      "company": "WillowPay",
+      "title": "Software Engineering Intern",
+      "url": "https://willowpay.test/jobs/f_o4",
+      "text": "In office 5 days/week in Berlin. SWE Intern. $2500/mo.",
+      "companySiteText": "WillowPay engineering team."
+    },
+    "expectedRemoteScope": "onsite",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": false
+  },
+  {
+    "posting": {
+      "id": "f_o5",
+      "company": "XenonGrid",
+      "title": "Software Engineering Intern",
+      "url": "https://xenongrid.test/jobs/f_o5",
+      "text": "Onsite SWE Intern in Singapore. $2700/mo.",
+      "companySiteText": "XenonGrid engineering team."
+    },
+    "expectedRemoteScope": "onsite",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": false
+  },
+  {
+    "posting": {
+      "id": "f_u1",
+      "company": "YarrowDev",
+      "title": "Software Engineering Intern",
+      "url": "https://yarrowdev.test/jobs/f_u1",
+      "text": "SWE Intern building TypeScript observability tools. $2500/mo.",
+      "companySiteText": "YarrowDev engineering team."
+    },
+    "expectedRemoteScope": "unclear",
+    "expectedPassRemoteOnlyIN": true,
+    "expectedPassRemoteOnlyUS": true
+  },
+  {
+    "posting": {
+      "id": "f_u2",
+      "company": "ZephyrOps",
+      "title": "Software Engineering Intern",
+      "url": "https://zephyrops.test/jobs/f_u2",
+      "text": "Backend Intern working on Node.js queues. $2400/mo.",
+      "companySiteText": "ZephyrOps engineering team."
+    },
+    "expectedRemoteScope": "unclear",
+    "expectedPassRemoteOnlyIN": true,
+    "expectedPassRemoteOnlyUS": true
+  },
+  {
+    "posting": {
+      "id": "f_u3",
+      "company": "AmberStack",
+      "title": "Software Engineering Intern",
+      "url": "https://amberstack.test/jobs/f_u3",
+      "text": "Platform Intern for SQLite storage engine. $2600/mo.",
+      "companySiteText": "AmberStack engineering team."
+    },
+    "expectedRemoteScope": "unclear",
+    "expectedPassRemoteOnlyIN": true,
+    "expectedPassRemoteOnlyUS": true
+  },
+  {
+    "posting": {
+      "id": "f_up1",
+      "company": "CinderLab",
+      "title": "Software Engineering Intern",
+      "url": "https://cinderlab.test/jobs/f_up1",
+      "text": "Remote (Global) Unpaid SWE Intern. React & Node.js.",
+      "companySiteText": "CinderLab engineering team."
+    },
+    "expectedRemoteScope": "global",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": false
+  },
+  {
+    "posting": {
+      "id": "f_up2",
+      "company": "DuneWorks",
+      "title": "Software Engineering Intern",
+      "url": "https://duneworks.test/jobs/f_up2",
+      "text": "Fully remote unpaid Backend Intern. Python.",
+      "companySiteText": "DuneWorks engineering team."
+    },
+    "expectedRemoteScope": "global",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": false
+  },
+  {
+    "posting": {
+      "id": "f_up3",
+      "company": "EmberCode",
+      "title": "Software Engineering Intern",
+      "url": "https://embercode.test/jobs/f_up3",
+      "text": "Remote (Global) volunteer SWE Intern. TypeScript.",
+      "companySiteText": "EmberCode engineering team."
+    },
+    "expectedRemoteScope": "global",
+    "expectedPassRemoteOnlyIN": false,
+    "expectedPassRemoteOnlyUS": false
+  }
+]

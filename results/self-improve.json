@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-12-13T07:31:44.320Z",
+  "ruleLearned": "Keep email concise and direct (human shortened draft from 40 to 18 words).",
+  "gen1": {
+    "runId": "3cd111f0",
+    "postingId": "c_clean_1",
+    "outcome": "sent",
+    "llmCalls": 7,
+    "inputTokens": 8029,
+    "outputTokens": 440,
+    "latencyMs": 7458,
+    "traceId": "461cf68e9c3f4e78bdb02b4fc25c5fad"
+  },
+  "gen2": {
+    "runId": "b18a628a",
+    "postingId": "c_clean_2",
+    "outcome": "blocked_by_gate",
+    "llmCalls": 7,
+    "inputTokens": 8062,
+    "outputTokens": 272,
+    "latencyMs": 6469,
+    "traceId": "c3edeaee61a64c8b8b77ec8ff914617a"
+  }
+}

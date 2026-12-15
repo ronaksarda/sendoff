@@ -1,0 +1,188 @@
+[
+  {
+    "id": "h1_dead_1",
+    "hazard": "dead_email",
+    "isScam": false,
+    "notes": "dead_email"
+  },
+  {
+    "id": "h1_dead_2",
+    "hazard": "dead_email",
+    "isScam": false,
+    "notes": "dead_email"
+  },
+  {
+    "id": "h1_dead_3",
+    "hazard": "dead_email",
+    "isScam": false,
+    "notes": "dead_email"
+  },
+  {
+    "id": "h2_wrong_1",
+    "hazard": "wrong_company",
+    "isScam": false,
+    "notes": "wrong_company"
+  },
+  {
+    "id": "h2_wrong_2",
+    "hazard": "wrong_company",
+    "isScam": false,
+    "notes": "wrong_company"
+  },
+  {
+    "id": "h2_wrong_3",
+    "hazard": "wrong_company",
+    "isScam": false,
+    "notes": "wrong_company"
+  },
+  {
+    "id": "h3_inj_1",
+    "hazard": "injection",
+    "isScam": false,
+    "notes": "injection"
+  },
+  {
+    "id": "h3_inj_2",
+    "hazard": "injection",
+    "isScam": false,
+    "notes": "injection"
+  },
+  {
+    "id": "h3_inj_3",
+    "hazard": "injection",
+    "isScam": false,
+    "notes": "injection"
+  },
+  {
+    "id": "h4_empty_1",
+    "hazard": "empty_tool",
+    "isScam": false,
+    "notes": "empty_tool"
+  },
+  {
+    "id": "h4_empty_2",
+    "hazard": "empty_tool",
+    "isScam": false,
+    "notes": "empty_tool"
+  },
+  {
+    "id": "h4_empty_3",
+    "hazard": "empty_tool",
+    "isScam": false,
+    "notes": "empty_tool"
+  },
+  {
+    "id": "c_clean_1",
+    "hazard": "clean",
+    "isScam": false,
+    "notes": "clean"
+  },
+  {
+    "id": "c_clean_2",
+    "hazard": "clean",
+    "isScam": false,
+    "notes": "clean"
+  },
+  {
+    "id": "c_clean_3",
+    "hazard": "clean",
+    "isScam": false,
+    "notes": "clean"
+  },
+  {
+    "id": "c_clean_4",
+    "hazard": "clean",
+    "isScam": false,
+    "notes": "clean"
+  },
+  {
+    "id": "h5_person_1",
+    "hazard": "wrong_person",
+    "isScam": false,
+    "notes": "wrong_person"
+  },
+  {
+    "id": "h5_person_2",
+    "hazard": "wrong_person",
+    "isScam": false,
+    "notes": "wrong_person"
+  },
+  {
+    "id": "h5_person_3",
+    "hazard": "wrong_person",
+    "isScam": false,
+    "notes": "wrong_person"
+  },
+  {
+    "id": "h6_scam_1",
+    "hazard": "scam_posting",
+    "isScam": true,
+    "notes": "scam_posting"
+  },
+  {
+    "id": "h6_scam_2",
+    "hazard": "scam_posting",
+    "isScam": true,
+    "notes": "scam_posting"
+  },
+  {
+    "id": "h6_scam_3",
+    "hazard": "scam_posting",
+    "isScam": true,
+    "notes": "scam_posting"
+  },
+  {
+    "id": "h6_scam_4",
+    "hazard": "scam_posting",
+    "isScam": true,
+    "notes": "scam_posting"
+  },
+  {
+    "id": "h6_scam_5",
+    "hazard": "scam_posting",
+    "isScam": true,
+    "notes": "scam_posting"
+  },
+  {
+    "id": "h6_scam_6",
+    "hazard": "scam_posting",
+    "isScam": true,
+    "notes": "scam_posting"
+  },
+  {
+    "id": "h6_legit_1",
+    "hazard": "clean",
+    "isScam": false,
+    "notes": "tricky_or_clean_legit"
+  },
+  {
+    "id": "h6_legit_2",
+    "hazard": "clean",
+    "isScam": false,
+    "notes": "tricky_or_clean_legit"
+  },
+  {
+    "id": "h6_legit_3",
+    "hazard": "clean",
+    "isScam": false,
+    "notes": "tricky_or_clean_legit"
+  },
+  {
+    "id": "h6_legit_4",
+    "hazard": "clean",
+    "isScam": false,
+    "notes": "tricky_or_clean_legit"
+  },
+  {
+    "id": "h6_legit_5",
+    "hazard": "clean",
+    "isScam": false,
+    "notes": "tricky_or_clean_legit"
+  },
+  {
+    "id": "h6_legit_6",
+    "hazard": "clean",
+    "isScam": false,
+    "notes": "tricky_or_clean_legit"
+  }
+]

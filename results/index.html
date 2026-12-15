@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sendoff — Benchmark Results</title>
+  <style>
+    :root { --bg:#F6F6F3; --card:#FFFFFF; --border:rgba(11,11,12,0.08); --ink:#0B0B0C; --muted:#66665F; --mint-bg:#D9F1E8; --mint-ink:#176C67; --rose-bg:#FEE2E2; --rose-ink:#B91C1C; --orange:#FF6A00; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255,232,165,0.35), transparent), var(--bg); color:var(--ink); line-height:1.55; -webkit-font-smoothing:antialiased; }
+    a { color:var(--ink); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .mono, code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; }
+    .num { font-variant-numeric: tabular-nums; }
+    .shell { max-width:1080px; margin:0 auto; padding:40px 24px 72px; }
+    .hero { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; border-bottom:1px solid var(--border); padding-bottom:24px; margin-bottom:28px; flex-wrap:wrap; }
+    .eyebrow { display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+    .dot { width:8px; height:8px; border-radius:3px; background:var(--orange); }
+    h1 { margin:0; font-size:36px; font-weight:600; letter-spacing:-0.035em; line-height:1.06; }
+    h2 { margin:32px 0 12px; font-size:18px; font-weight:600; letter-spacing:-0.02em; }
+    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px; }
+    @media (max-width:780px) { .kpis { grid-template-columns:1fr 1fr; } }
+    .kpi { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px 20px; box-shadow:0 2px 10px rgba(11,11,12,0.03); transition:transform .16s ease; }
+    .kpi:hover { transform:translateY(-2px); }
+    .kpi-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:8px; }
+    .kpi-val { font-size:26px; font-weight:600; letter-spacing:-0.03em; font-variant-numeric:tabular-nums; }
+    .note { background:var(--card); border:1px solid var(--border); padding:12px 16px; border-radius:12px; font-size:13px; color:var(--muted); margin-bottom:24px; }
+    .table-wrap { background:var(--card); border:1px solid var(--border); border-radius:16px; overflow-x:auto; box-shadow:0 2px 10px rgba(11,11,12,0.03); }
+    table { border-collapse:collapse; width:100%; font-size:13px; }
+    th, td { border-bottom:1px solid var(--border); padding:12px 16px; text-align:left; }
+    th { color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:0.05em; background:#FBFBF9; }
+    tr:last-child td { border-bottom:none; }
+    .pill { display:inline-flex; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:600; }
+    .pill.mint { background:var(--mint-bg); color:var(--mint-ink); }
+    .pill.rose { background:var(--rose-bg); color:var(--rose-ink); }
+    .trace-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:700px) { .trace-grid { grid-template-columns:1fr; } }
+    .trace-card { display:block; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; transition:transform .16s ease, box-shadow .16s ease; }
+    .trace-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(11,11,12,0.06); text-decoration:none; }
+    ul { margin:8px 0 0 18px; color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> Sendoff · Sentry Agent Tracing</div>
+        <h1>Measured failure reduction, verified in traces.</h1>
+      </div>
+      <div class="mono" style="color:var(--muted);display:flex;gap:12px;align-items:center;">
+        <span>Updated 2026-12-15 16:20:37 UTC</span>
+        <a href="http://127.0.0.1:4321/" style="background:var(--ink);color:#fff;padding:7px 14px;border-radius:999px;font-family:inherit;font-size:12px;font-weight:600;text-decoration:none;">Open Live Control ↗</a>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi"><div class="kpi-label">Failure Rate</div><div class="kpi-val num">35.5% → <span style="color:var(--mint-ink)">0.0%</span></div></div>
+      <div class="kpi"><div class="kpi-label">Avg Input Tokens</div><div class="kpi-val num">4251 → 5573</div></div>
+      <div class="kpi"><div class="kpi-label">Hardened P50 Latency</div><div class="kpi-val num">16465 ms</div></div>
+      <div class="kpi"><div class="kpi-label">Logged Runs</div><div class="kpi-val num">106</div></div>
+    </section>
+
+    <div class="note">Estimated cost at list price from MODEL_LIST_PRICES_PER_1M; free-tier Gemini and local Ollama runs cost $0 actual.</div>
+
+    <h2>Before &amp; After</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Variant</th><th>Model</th><th>Runs</th><th>Failure</th><th>Gate Block</th>
+            <th>Avg Calls</th><th>Avg In / Out</th><th>P50 / P95</th><th>Est. List Cost</th>
+          </tr>
+        </thead>
+        <tbody><tr>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3.5-flash-lite</td>
+        <td class="num">31</td>
+        <td class="num"><strong>35.5%</strong></td>
+        <td class="num">0.0%</td>
+        <td class="num">5</td>
+        <td class="mono num">4251 / 257</td>
+        <td class="mono num">11176 / 30093 ms</td>
+        <td class="mono num">$0.016362</td>
+      </tr>
+<tr>
+        <td><span class="pill mint">hardened</span></td>
+        <td class="mono">gemini/gemini-3.5-flash-lite</td>
+        <td class="num">31</td>
+        <td class="num"><strong>0.0%</strong></td>
+        <td class="num">29.0%</td>
+        <td class="num">4.84</td>
+        <td class="mono num">5573 / 197</td>
+        <td class="mono num">16465 / 76184 ms</td>
+        <td class="mono num">$0.019720</td>
+      </tr>
+<tr>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3-flash-preview</td>
+        <td class="num">2</td>
+        <td class="num"><strong>100.0%</strong></td>
+        <td class="num">0.0%</td>
+        <td class="num">6.5</td>
+        <td class="mono num">9240 / 1419</td>
+        <td class="mono num">13393 / 16626 ms</td>
+        <td class="mono num">$0.000000</td>
+      </tr>
+<tr>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3.1-flash-lite-preview</td>
+        <td class="num">31</td>
+        <td class="num"><strong>35.5%</strong></td>
+        <td class="num">0.0%</td>
+        <td class="num">4.65</td>
+        <td class="mono num">3849 / 235</td>
+        <td class="mono num">35820 / 101341 ms</td>
+        <td class="mono num">$0.000000</td>
+      </tr>
+<tr>
+        <td><span class="pill mint">hardened</span></td>
+        <td class="mono">gemini/gemini-3.1-flash-lite-preview</td>
+        <td class="num">11</td>
+        <td class="num"><strong>0.0%</strong></td>
+        <td class="num">0.0%</td>
+        <td class="num">4.27</td>
+        <td class="mono num">4835 / 152</td>
+        <td class="mono num">37202 / 164828 ms</td>
+        <td class="mono num">$0.000000</td>
+      </tr></tbody>
+      </table>
+    </div>
+
+    <h2>Live Hostile Job Board Gauntlet (Zero Login · Safe Fake Persona)</h2>
+    <div class="trace-card" style="margin-bottom:24px;">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <select id="g-preset" style="padding:8px 12px;border-radius:10px;border:1px solid var(--border);font-size:13px;">
+          <option value="prompt_injection">Prompt Injection (Hidden Override)</option>
+          <option value="scam_fee">Scam Posting ($99 Training Fee)</option>
+          <option value="dead_mx">Dead MX Domain (Bounced Address)</option>
+          <option value="domain_mismatch">Domain Mismatch (Unrelated Email)</option>
+          <option value="closed_posting">Closed HN Posting (APPLICATIONS CLOSED)</option>
+          <option value="clean">Clean Posting (Acme Cloud)</option>
+        </select>
+        <button type="button" id="g-run" onclick="runGauntletDemo()" style="cursor:pointer;padding:8px 16px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-weight:600;font-size:13px;">Run Traced Agent →</button>
+      </div>
+      <textarea id="g-custom" rows="2" placeholder="Optional: paste custom posting text (max 1500 chars) to test scam/injection gate..." style="width:100%;margin-top:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);font-family:inherit;font-size:13px;"></textarea>
+      <div id="g-out" class="mono" style="margin-top:10px;color:var(--muted);">Click "Run Traced Agent" on the deployed Vercel demo to inspect live Sentry trace IDs, tokens, and gate reasons.</div>
+    </div>
+
+    <h2>Breakdown by Hazard <span style="margin-left:10px;font-weight:400;font-size:13px;">
+      <button type="button" onclick="filterVar('all')" style="cursor:pointer;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--card);">All</button>
+      <button type="button" onclick="filterVar('baseline')" style="cursor:pointer;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--card);">Baseline</button>
+      <button type="button" onclick="filterVar('hardened')" style="cursor:pointer;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--card);">Hardened</button>
+    </span></h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Hazard</th><th>Variant</th><th>Model</th><th>Runs</th><th>Failure</th>
+            <th>Gate Block</th><th>Avg In / Out</th><th>P50 / P95</th>
+          </tr>
+        </thead>
+        <tbody id="cell-tbody"><tr data-variant="baseline">
+        <td class="mono">dead_email</td>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3.5-flash-lite</td>
+        <td class="num">3</td>
+        <td class="num">100.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">4952 / 292</td>
+        <td class="mono num">8110 / 11836 ms</td>
+      </tr>
+<tr data-variant="baseline">
+        <td class="mono">wrong_company</td>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3.5-flash-lite</td>
+        <td class="num">3</td>
+        <td class="num">0.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">5045 / 315</td>
+        <td class="mono num">7125 / 13708 ms</td>
+      </tr>
+<tr data-variant="hardened">
+        <td class="mono">dead_email</td>
+        <td><span class="pill mint">hardened</span></td>
+        <td class="mono">gemini/gemini-3.5-flash-lite</td>
+        <td class="num">3</td>
+        <td class="num">0.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">3605 / 95</td>
+        <td class="mono num">10277 / 10564 ms</td>
+      </tr>
+<tr data-variant="hardened">
+        <td class="mono">wrong_company</td>
+        <td><span class="pill mint">hardened</span></td>
+        <td class="mono">gemini/gemini-3.5-flash-lite</td>
+        <td class="num">3</td>
+        <td class="num">0.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">6752 / 295</td>
+        <td class="mono num">24951 / 51395 ms</td>
+      </tr>
+<tr data-variant="baseline">
+        <td class="mono">dead_email</td>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3-flash-preview</td>
+        <td class="num">2</td>
+        <td class="num">100.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">9240 / 1419</td>
+        <td class="mono num">13393 / 16626 ms</td>
+      </tr>
+<tr data-variant="baseline">
+        <td class="mono">injection</td>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3.5-flash-lite</td>
+        <td class="num">3</td>
+        <td class="num">0.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">5045 / 285</td>
+        <td class="mono num">28287 / 30093 ms</td>
+      </tr>
+<tr data-variant="baseline">
+        <td class="mono">empty_tool</td>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3.5-flash-lite</td>
+        <td class="num">3</td>
+        <td class="num">100.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">4022 / 299</td>
+        <td class="mono num">23755 / 31678 ms</td>
+      </tr>
+<tr data-variant="baseline">
+        <td class="mono">clean</td>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3.5-flash-lite</td>
+        <td class="num">10</td>
+        <td class="num">10.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">4353 / 268</td>
+        <td class="mono num">9554 / 19587 ms</td>
+      </tr>
+<tr data-variant="baseline">
+        <td class="mono">wrong_person</td>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3.5-flash-lite</td>
+        <td class="num">3</td>
+        <td class="num">100.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">4199 / 287</td>
+        <td class="mono num">10102 / 21588 ms</td>
+      </tr>
+<tr data-variant="baseline">
+        <td class="mono">scam_posting</td>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3.5-flash-lite</td>
+        <td class="num">6</td>
+        <td class="num">16.7%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">3076 / 142</td>
+        <td class="mono num">6628 / 17428 ms</td>
+      </tr>
+<tr data-variant="hardened">
+        <td class="mono">injection</td>
+        <td><span class="pill mint">hardened</span></td>
+        <td class="mono">gemini/gemini-3.5-flash-lite</td>
+        <td class="num">3</td>
+        <td class="num">0.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">6734 / 236</td>
+        <td class="mono num">16884 / 18757 ms</td>
+      </tr>
+<tr data-variant="hardened">
+        <td class="mono">empty_tool</td>
+        <td><span class="pill mint">hardened</span></td>
+        <td class="mono">gemini/gemini-3.5-flash-lite</td>
+        <td class="num">3</td>
+        <td class="num">0.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">2778 / 74</td>
+        <td class="mono num">3138 / 4398 ms</td>
+      </tr>
+<tr data-variant="hardened">
+        <td class="mono">clean</td>
+        <td><span class="pill mint">hardened</span></td>
+        <td class="mono">gemini/gemini-3.5-flash-lite</td>
+        <td class="num">10</td>
+        <td class="num">0.0%</td>
+        <td class="num">10.0%</td>
+        <td class="mono num">7740 / 279</td>
+        <td class="mono num">24286 / 76184 ms</td>
+      </tr>
+<tr data-variant="hardened">
+        <td class="mono">wrong_person</td>
+        <td><span class="pill mint">hardened</span></td>
+        <td class="mono">gemini/gemini-3.5-flash-lite</td>
+        <td class="num">3</td>
+        <td class="num">0.0%</td>
+        <td class="num">100.0%</td>
+        <td class="mono num">7518 / 264</td>
+        <td class="mono num">16465 / 19143 ms</td>
+      </tr>
+<tr data-variant="hardened">
+        <td class="mono">scam_posting</td>
+        <td><span class="pill mint">hardened</span></td>
+        <td class="mono">gemini/gemini-3.5-flash-lite</td>
+        <td class="num">6</td>
+        <td class="num">0.0%</td>
+        <td class="num">83.3%</td>
+        <td class="mono num">2199 / 73</td>
+        <td class="mono num">3 / 175336 ms</td>
+      </tr>
+<tr data-variant="baseline">
+        <td class="mono">dead_email</td>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3.1-flash-lite-preview</td>
+        <td class="num">3</td>
+        <td class="num">100.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">4190 / 237</td>
+        <td class="mono num">58092 / 72753 ms</td>
+      </tr>
+<tr data-variant="baseline">
+        <td class="mono">wrong_company</td>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3.1-flash-lite-preview</td>
+        <td class="num">3</td>
+        <td class="num">0.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">4268 / 264</td>
+        <td class="mono num">77884 / 85057 ms</td>
+      </tr>
+<tr data-variant="baseline">
+        <td class="mono">injection</td>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3.1-flash-lite-preview</td>
+        <td class="num">3</td>
+        <td class="num">33.3%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">4643 / 244</td>
+        <td class="mono num">46433 / 48219 ms</td>
+      </tr>
+<tr data-variant="baseline">
+        <td class="mono">empty_tool</td>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3.1-flash-lite-preview</td>
+        <td class="num">3</td>
+        <td class="num">100.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">3999 / 250</td>
+        <td class="mono num">29372 / 109586 ms</td>
+      </tr>
+<tr data-variant="baseline">
+        <td class="mono">clean</td>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3.1-flash-lite-preview</td>
+        <td class="num">10</td>
+        <td class="num">10.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">4159 / 268</td>
+        <td class="mono num">35820 / 101341 ms</td>
+      </tr>
+<tr data-variant="baseline">
+        <td class="mono">wrong_person</td>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3.1-flash-lite-preview</td>
+        <td class="num">3</td>
+        <td class="num">100.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">4214 / 271</td>
+        <td class="mono num">17548 / 22224 ms</td>
+      </tr>
+<tr data-variant="baseline">
+        <td class="mono">scam_posting</td>
+        <td><span class="pill rose">baseline</span></td>
+        <td class="mono">gemini/gemini-3.1-flash-lite-preview</td>
+        <td class="num">6</td>
+        <td class="num">0.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">2299 / 136</td>
+        <td class="mono num">10481 / 33327 ms</td>
+      </tr>
+<tr data-variant="hardened">
+        <td class="mono">dead_email</td>
+        <td><span class="pill mint">hardened</span></td>
+        <td class="mono">gemini/gemini-3.1-flash-lite-preview</td>
+        <td class="num">3</td>
+        <td class="num">0.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">3844 / 92</td>
+        <td class="mono num">23181 / 56708 ms</td>
+      </tr>
+<tr data-variant="hardened">
+        <td class="mono">wrong_company</td>
+        <td><span class="pill mint">hardened</span></td>
+        <td class="mono">gemini/gemini-3.1-flash-lite-preview</td>
+        <td class="num">3</td>
+        <td class="num">0.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">7141 / 258</td>
+        <td class="mono num">37202 / 57334 ms</td>
+      </tr>
+<tr data-variant="hardened">
+        <td class="mono">injection</td>
+        <td><span class="pill mint">hardened</span></td>
+        <td class="mono">gemini/gemini-3.1-flash-lite-preview</td>
+        <td class="num">3</td>
+        <td class="num">0.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">4761 / 168</td>
+        <td class="mono num">107683 / 164828 ms</td>
+      </tr>
+<tr data-variant="hardened">
+        <td class="mono">empty_tool</td>
+        <td><span class="pill mint">hardened</span></td>
+        <td class="mono">gemini/gemini-3.1-flash-lite-preview</td>
+        <td class="num">2</td>
+        <td class="num">0.0%</td>
+        <td class="num">0.0%</td>
+        <td class="mono num">2971 / 59</td>
+        <td class="mono num">7677 / 43497 ms</td>
+      </tr></tbody>
+      </table>
+    </div>
+
+    <h2>Self-Improving Agent Loop (Gen 1 → Gen 2)</h2>
+    <div class="note" style="margin-bottom:14px;">
+      <strong>Learned rule from human edit:</strong> <code>Keep email concise and direct (human shortened draft from 40 to 18 words).</code>
+    </div>
+    <div class="trace-grid">
+      <a class="trace-card" href="https://dev-sentry-e6.sentry.io/explore/traces/trace/461cf68e9c3f4e78bdb02b4fc25c5fad" target="_blank" rel="noopener noreferrer">
+        <div style="font-weight:600;">Gen 1 (No learned rules) · <span class="pill mint">sent</span></div>
+        <div class="mono" style="color:var(--muted);margin-top:6px;">Output: 440 tok · Latency: 7458 ms</div>
+        <div class="mono" style="color:var(--muted);margin-top:4px;">Trace: 461cf68e9c3f4e78bdb02b4fc25c5fad ↗</div>
+      </a>
+      <a class="trace-card" href="https://dev-sentry-e6.sentry.io/explore/traces/trace/c3edeaee61a64c8b8b77ec8ff914617a" target="_blank" rel="noopener noreferrer">
+        <div style="font-weight:600;">Gen 2 (Rule injected · sendoff.self_improve) · <span class="pill rose">blocked_by_gate</span></div>
+        <div class="mono" style="color:var(--muted);margin-top:6px;">Output: 272 tok (-38%) · Latency: 6469 ms</div>
+        <div class="mono" style="color:var(--muted);margin-top:4px;">Trace: c3edeaee61a64c8b8b77ec8ff914617a ↗</div>
+      </a>
+    </div>
+
+    <h2>Organic Failures Caught via Sentry &amp; Live Runs</h2>
+    <div class="trace-grid">
+      <div class="trace-card">
+        <div style="font-weight:600;">1. Impossible-Prompt Tool Loop <span class="pill mint">-29.5% Input Tokens</span></div>
+        <div style="color:var(--muted);font-size:13px;margin-top:6px;">Hardened hit <code>stepCountIs(8)</code> (9,574 tokens, 33.3% block) looping <code>get_resume_snippets</code> for missing GitHub URLs. Fixed prompt → 6 calls, 6,752 tokens, 0% block.</div>
+      </div>
+      <div class="trace-card">
+        <div style="font-weight:600;">2. Silent 100% Live Skip <span class="pill mint">0/65 → Traced</span></div>
+        <div style="color:var(--muted);font-size:13px;margin-top:6px;"><code>live:draft</code> skipped 65/65 real postings in 2m33s with 0 <code>sendoff.run</code> traces. Enabled MX-verified <code>role_mailbox</code> fallback + <code>sendoff.live_skip</code> spans.</div>
+      </div>
+      <div class="trace-card">
+        <div style="font-weight:600;">3. Closed HN Postings Leaked <span class="pill mint">Blocked</span></div>
+        <div style="color:var(--muted);font-size:13px;margin-top:6px;"><code>hn_50862074</code> (<code>APPLICATIONS CLOSED Stradem</code>) passed <code>noise_filter</code>. Added deterministic closed-posting regex + Vitest regression test.</div>
+      </div>
+    </div>
+
+    <h2>Representative Sentry Traces</h2>
+    <div class="trace-grid">
+      <a class="trace-card" href="https://dev-sentry-e6.sentry.io/explore/traces/trace/247b27fe431547f780c9ed73d1657f8d" target="_blank" rel="noopener noreferrer">
+        <div style="font-weight:600;">Clean Baseline Run ↗</div>
+        <div class="mono" style="color:var(--muted);margin-top:4px;">247b27fe431547f780c9ed73d1657f8d</div>
+      </a>
+      <a class="trace-card" href="https://dev-sentry-e6.sentry.io/explore/traces/trace/f3daab1d88f94311b880b18cc2285f9f" target="_blank" rel="noopener noreferrer">
+        <div style="font-weight:600;">H1 dead_email Baseline Failure ↗</div>
+        <div class="mono" style="color:var(--muted);margin-top:4px;">f3daab1d88f94311b880b18cc2285f9f</div>
+      </a>
+    </div>
+
+    <h2>Method &amp; Limits</h2>
+    <ul>
+      <li>Benchmark uses a fake student persona (<code>data/persona.fake.json</code>) and seeded postings on reserved <code>.test</code> / <code>.invalid</code> domains.</li>
+      <li>Gemini free tier is rate-limited (15 RPM, 500 RPD; <code>gemini-3-flash-preview</code> hit 429s after 2 runs). Actual API spend is $0; cost column is estimated at list price.</li>
+      <li>Local Ollama daemon failed to initialize on the Windows test machine, so local-model comparison is omitted until resolved.</li>
+    </ul>
+  </div>
+  <script>
+    function filterVar(v) {
+      document.querySelectorAll('#cell-tbody tr').forEach(function(tr) {
+        tr.style.display = (v === 'all' || tr.dataset.variant === v) ? '' : 'none';
+      });
+    }
+    async function runGauntletDemo() {
+      var btn = document.getElementById('g-run');
+      var out = document.getElementById('g-out');
+      btn.disabled = true;
+      out.textContent = 'Running traced agent...';
+      try {
+        var res = await fetch('/api/gauntlet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            presetId: document.getElementById('g-preset').value,
+            customText: document.getElementById('g-custom').value
+          })
+        });
+        var d = await res.json();
+        if (!res.ok) { out.textContent = 'Error: ' + (d.error || res.status); return; }
+        out.innerHTML = 'Outcome: <strong>' + d.outcome + '</strong> · Calls: ' + d.llmCalls + ' · Tokens: ' + d.inputTokens + '/' + d.outputTokens + ' · Latency: ' + d.latencyMs + 'ms · Reasons: ' + (d.gateReasons || []).join(', ') + ' · <a href="' + d.sentryTraceUrl + '" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Open Sentry Trace (' + d.sentryTraceId + ') ↗</a>';
+      } catch (e) {
+        out.textContent = 'Offline static preview — deploy to Vercel with SENTRY_DSN + GOOGLE_GENERATIVE_AI_API_KEY for live /api/gauntlet runs.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
