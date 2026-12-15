@@ -1,5 +1,5 @@
 ---
-title: "Act I: My Agent Skipped 65 Jobs. Act II: It Looped 8x for a Ghost URL. Act III: Sentry Traces Fixed Both."
+title: "Ghost-Chasing in Production: How Sentry Traces Caught 65 Skipped Jobs and an 8-Step Loop"
 published: false
 tags: devchallenge, sentrychallenge, typescript, ai
 ---
@@ -9,9 +9,11 @@ tags: devchallenge, sentrychallenge, typescript, ai
 
 ## What I Built
 
-I built **Sendoff**, a TypeScript internship application agent. It pulls real postings from Hacker News, GitHub trackers, Greenhouse, and Lever, verifies domain MX records, drafts outreach strictly from resume snippets, learns from human edits (`sendoff.self_improve`), and guards every outbound email behind a 10-rule deterministic Send Gate and local human approval (`127.0.0.1`).
+Finding which companies are actually hiring right now before everyone else grabs the spot is a bigger headache than tailoring a resume. Companies do not hire constantly; they hire in sudden bursts. Paying a wrapper app to spam forms makes no sense when I can build an agent that hunts real openings, researches the company, and drafts tailored outreach straight to HR.
 
-In unit tests, Sendoff looked like a clean hero. Under adversarial hazards and 135 real job postings, it was a tragedy. Nothing crashed. Exit codes stayed `0`. Console logs looked calm.
+So I built **Sendoff**, a TypeScript internship application agent. It pulls real postings from Hacker News, GitHub trackers, Greenhouse, and Lever, verifies domain MX records, drafts outreach strictly from resume snippets, learns from human edits (`sendoff.self_improve`), and guards every outbound email behind a 10-rule deterministic Send Gate and local human approval (`127.0.0.1`).
+
+In unit tests, Sendoff looked great. Under real postings and adversarial hazards, it started **ghost-chasing**: hammering closed doors and looping on missing fields while returning exit code `0`.
 
 Then I put Sendoff under **Sentry Agent Tracing** (`@sentry/node` v11 + Vercel AI SDK telemetry) across **106 benchmark runs** (2 Gemini models, 7 planted hazards) and **135 live postings**. Every silent lie showed up in the waterfall.
 
