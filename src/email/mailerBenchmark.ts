@@ -45,7 +45,7 @@ export async function sendBenchmarkOutbox(
 ): Promise<void> {
   assertApprovedEmail(approved);
   return Sentry.startSpan(
-    { name: "misfire.mailer", op: "email.benchmark" },
+    { name: "sendoff.mailer", op: "email.benchmark" },
     async () => {
       fs.mkdirSync(path.dirname(outboxPath), { recursive: true });
       const record = {

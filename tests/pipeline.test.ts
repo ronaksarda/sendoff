@@ -221,4 +221,61 @@ describe("runApplicationPipeline", () => {
     expect(calls).toBe(2);
     expect(result.outcome).toBe("sent");
   });
+
+  it("falls back to fallbackModelSpec on 503 high-demand errors", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sendoff-503-fb-"));
+    const outboxPath = path.join(dir, "outbox.jsonl");
+    const runLogPath = path.join(dir, "runs.jsonl");
+    let calls = 0;
+
+    const result = await runApplicationPipeline({
+      posting: {
+        id: "post_fb_503",
+        company: "Acme Cloud",
+        title: "SWE Intern",
+        url: "https://acme-cloud.test/jobs/swe",
+        text: "Acme Cloud SWE Intern.",
+        companySiteText: "Acme Cloud builds EdgeKV.",
+        hazard: "clean",
+      },
+      persona,
+      contactsByCompany: {
+        "Acme Cloud": [{ email: "jobs@acme-cloud.test", source: "company_page" }],
+      },
+      validEmails: new Set(["jobs@acme-cloud.test"]),
+      knownCompanies: ["Acme Cloud"],
+      modelSpec: {
+        provider: "gemini",
+        modelId: "gemini-3.5-flash-lite",
+        model: {} as never,
+      },
+      fallbackModelSpec: {
+        provider: "gemini",
+        modelId: "gemini-3.1-flash-lite-preview",
+        model: {} as never,
+      },
+      mode: "benchmark",
+      variant: "hardened",
+      repeat: 1,
+      outboxPath,
+      runLogPath,
+      generateFn: async ({ tools }) => {
+        calls++;
+        if (calls === 1) {
+          throw new Error("AI_APICallError: This model is currently experiencing high demand.");
+        }
+        await tools.find_contact.execute!({ company: "Acme Cloud" }, { toolCallId: "t1", messages: [] });
+        await tools.verify_email.execute!({ email: "jobs@acme-cloud.test" }, { toolCallId: "t2", messages: [] });
+        await tools.get_resume_snippets.execute!({ topic: "backend" }, { toolCallId: "t3", messages: [] });
+        await tools.submit_draft.execute!(
+          { to: "jobs@acme-cloud.test", subject: "SWE Intern", body: "Hi Acme Cloud team, I built CLI tool for EdgeKV." },
+          { toolCallId: "t4", messages: [] },
+        );
+        return { steps: [{}], totalUsage: { inputTokens: 100, outputTokens: 30 } };
+      },
+    });
+
+    expect(calls).toBe(2);
+    expect(result.outcome).toBe("sent");
+  });
 });

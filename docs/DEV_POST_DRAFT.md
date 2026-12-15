@@ -33,7 +33,7 @@ Version 1 looked fine in unit tests. Then I put it under **Sentry Agent Tracing*
 
 ## Demo
 
-- **Live Zero-Login "Hostile Job Board Gauntlet":** `<ADD_VERCEL_URL>` (runs `hardened` mode on a fake persona — zero Gmail, zero real resume — and returns a clickable live Sentry Trace ID per run)
+- **Live Zero-Login "Hostile Job Board Gauntlet":** `<ADD_VERCEL_URL>` (runs `hardened` mode on a fake persona — zero Gmail, zero real resume — and returns a clickable live Sentry Trace ID per run via `POST /api/gauntlet`)
 - **Demo Video (90s):** `{% youtube <ADD_VIDEO_ID> %}`
 
 ## Code

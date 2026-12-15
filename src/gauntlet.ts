@@ -203,6 +203,7 @@ export async function runGauntlet(
     validEmails: new Set(input.customText?.trim() ? [] : preset.validEmails),
     knownCompanies: [posting.company],
     modelSpec: getModel("gemini"),
+    fallbackModelSpec: getModel("gemini", "gemini-3.1-flash-lite-preview"),
     mode: "benchmark",
     variant: "hardened",
     repeat: 1,

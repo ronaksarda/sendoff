@@ -1274,7 +1274,7 @@ export function startApprovalServer(opts: {
         const waitMs = Date.now() - Date.parse(item.queuedAt);
         await Sentry.startSpan(
           {
-            name: "misfire.approval_wait",
+            name: "sendoff.approval_wait",
             op: "human.approval",
             attributes: { "approval.wait_ms": waitMs, "approval.item_id": id },
           },

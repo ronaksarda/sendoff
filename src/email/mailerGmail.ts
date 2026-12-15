@@ -80,7 +80,7 @@ export async function sendGmailApproved(
   }
 
   return Sentry.startSpan(
-    { name: "misfire.mailer", op: "email.gmail" },
+    { name: "sendoff.mailer", op: "email.gmail" },
     async () => {
       if (opts.dryRun) {
         return { dryRun: true, messageId: `dry_run_${approved.id}_${Date.now()}` };

@@ -202,7 +202,10 @@ export async function runApplicationPipeline(
             res = await invokeModel(opts.modelSpec);
           } catch (primaryErr) {
             const msg = primaryErr instanceof Error ? primaryErr.message : String(primaryErr);
-            const isRateLimit = /429|rate.?limit|quota|too many requests/i.test(msg);
+            const isRateLimit =
+              /429|503|rate.?limit|quota|too many requests|high demand|overloaded|unavailable/i.test(
+                msg,
+              );
             if (!isRateLimit || !opts.fallbackModelSpec) {
               throw primaryErr;
             }

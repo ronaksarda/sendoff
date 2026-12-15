@@ -148,7 +148,7 @@ export function createAgentTools(deps: AgentToolsDeps) {
       execute: async ({ email }, options) => {
         deps.state.recordedToolCallIds.add(options.toolCallId);
         return Sentry.startSpan(
-          { name: "misfire.verify_email", op: "tool.verify_email" },
+          { name: "sendoff.verify_email", op: "tool.verify_email" },
           async () => {
             const syntaxOk = EMAIL_RE.test(email);
             const mxOk = syntaxOk ? deps.validEmails.has(email) : false;

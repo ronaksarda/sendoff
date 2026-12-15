@@ -54,7 +54,7 @@ const CLAIM_MARKERS = [
 
 /**
  * Deterministic 7-rule send gate (SPEC section 8).
- * Emits misfire.send_gate span and fingerprinted Sentry error on blocked sends.
+ * Emits sendoff.send_gate span and fingerprinted Sentry error on blocked sends.
  */
 export function evaluateSendGate(input: SendGateInput): SendGateResult {
   const reasons: string[] = [];
@@ -143,7 +143,7 @@ export function evaluateSendGate(input: SendGateInput): SendGateResult {
 
   Sentry.startSpan(
     {
-      name: "misfire.send_gate",
+      name: "sendoff.send_gate",
       op: "agent.gate",
       attributes: {
         "gate.pass": pass,
