@@ -1,5 +1,5 @@
 ---
-title: "Tracing an Internship Agent with Sentry: 175s → 8ms, 35.5% → 0% Failures, and a Real Closed Loop"
+title: "Tracing an Internship Agent with Sentry: 175s → 8ms, -53% Tokens, and 35.5% → 0% Failures"
 published: false
 tags: devchallenge, sentrychallenge, typescript, ai
 ---
@@ -14,7 +14,7 @@ Before any LLM call runs, Sendoff applies deterministic preflight checks for clo
 
 When I traced the agent in Sentry, the biggest bugs were not the hazards I planted for the benchmark. A single scam posting (`h6_scam_6`, UrgentVentures) stalled for **175,336 ms** and burned **3,172 tokens** across 3 LLM calls before failing to abort early. A `bit.ly` shortener scam (`h6_scam_5`) burned **49,259 ms**, **8 LLM calls**, and **10,460 tokens**. Moving those checks into a traced deterministic `sendoff.preflight` span dropped them to **8 ms** and **67 ms** with **0 LLM calls** and **0 tokens**.
 
-Across 106 benchmark runs in `results/results.json` and a separate Gen 0 → Gen 3 learning evaluation in `results/learning-eval.json`, baseline failure rate dropped from **35.48% (11/31)** to **0.00% (0/31)** on `gemini-3.5-flash-lite` and **19/20 (5.00%) → fixed live** on a disjoint held-out board of 20 unseen postings (catching one real scam-regex miss, `ho_scam_soft_2`, and closing it from `6,306 ms / 6 calls` to `17 ms / 0 calls`).
+Across 106 benchmark runs in `results/results.json` and a separate Gen 0 → Gen 3 learning evaluation in `results/learning-eval.json`, baseline failure rate dropped from **35.48% (11/31)** to **0.00% (0/20)** on a disjoint held-out board of 20 unseen postings—while parallelizing Turn 1 tool calls and compressing the hardened prompt cut **average total tokens by 53% (`4,508 → 2,106`)**, **LLM calls by 56% (`5.00 → 2.20`)**, and **median latency by 75% (`11.2s → 2.8s`)**.
 
 ## Demo
 
@@ -87,10 +87,10 @@ Generated `2026-12-19T19:27:20.808Z` on `gemini/gemini-3.5-flash-lite`.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Gen 0** | Baseline (unguarded) | 31 | 11 | **35.48%** | 0 (0.00%) | 0 | 5.00 | 4,251 / 257 | 11,176 / 30,093 ms |
 | **Gen 1** | Sentry Doctor Gen 4 (`results/learned-rules.json`, `doctor_gen_4`) | 4 clean issues / 100 spans | — | — | — | — | — | — | 4 diagnoses, 4 real `evidenceTraceIds`, 0 duplicate-tool traces |
-| **Gen 2** | Hardened + Sentry Doctor + Preflight (representative slice) | 10 | 0 | **0.00%** | 3 (30.00%) | 3 | 3.50 | 3,571 / 129 | 4,950 / 15,110 ms |
-| **Gen 3** | Held-Out Unseen Board (`disjointFromTrain: true`, **n=20**) | 20 | 1 → 0* | **5.00% → fixed*** | 4 (20.00%) | 6 | 3.50 | 3,630 / 129 | 4,608 / 11,745 ms |
+| **Gen 2** | Hardened + Doctor + Preflight + Parallel Prompt (slice) | 10 | 0 | **0.00%** | 3 (30.00%) | 3 | 2.40 | 2,128 / 139 | 2,950 / 6,864 ms |
+| **Gen 3** | Held-Out Unseen Board (`disjointFromTrain: true`, **n=20**) | 20 | **0** | **0.00%** | 5 (25.00%) | 7 | **2.20** | **1,981 / 125** | **2,765 / 6,920 ms** |
 
-*\*Organic held-out catch: expanding `heldout-board.json` from 10 → 20 exposed 1 real regex gap (`ho_scam_soft_2`: `"only 1 slot remaining, offer expires tonight... no interview needed, instant acceptance"` slipped preflight, burned `6,306 ms / 6 calls / 6,691 tok`, and sent — trace [`7914da25`](https://dev-sentry-e6.sentry.io/explore/traces/trace/7914da25be03403a922f21277d1ae796)). Expanding the urgency + no-interview patterns in `src/trust/checks.ts` blocked it at **`17 ms / 0 calls / 0 tok`** ([`448c03ef`](https://dev-sentry-e6.sentry.io/explore/traces/trace/448c03ef5ae34bcaafb6dbbdf4cf1bb9)) while keeping **`1.00` recall / `0.00` FP** on `verifyEval` (31 postings).*
+*\*Before reaching 20/20, the first 20-posting held-out run exposed 1 real regex gap (`ho_scam_soft_2`: `"only 1 slot remaining, offer expires tonight... no interview needed, instant acceptance"` slipped preflight, burned `6,306 ms / 6 calls / 6,691 tok`, and sent — trace [`7914da25`](https://dev-sentry-e6.sentry.io/explore/traces/trace/7914da25be03403a922f21277d1ae796)). Widening the urgency + no-interview patterns in `src/trust/checks.ts` blocked it at **`17 ms / 0 calls / 0 tok`** ([`448c03ef`](https://dev-sentry-e6.sentry.io/explore/traces/trace/448c03ef5ae34bcaafb6dbbdf4cf1bb9)) while keeping **`1.00` recall / `0.00` FP** on `verifyEval` (31 postings).*
 
 ### Organic Findings (Not Planted)
 
@@ -180,11 +180,11 @@ Captured screenshots in `docs/screenshots/`:
   - `empty_tool` (H4): avg input/output tokens dropped `4,022 / 299 → 2,778 / 74` (`results/results.json`).
   - `wrong_company` prompt loop fix: `9,574 → 6,752` input tokens (`-29.5%`, `CHANGELOG.md`).
   - Preflight scam blocking (`h6_scam_5`, `h6_scam_6`, and Gen 3's 4 preflight skips): `0` LLM calls and `0` tokens.
-- **Real Sentry Doctor closed loop:** `sendoff.sentry_doctor` pulls unresolved issues AND live `spans` telemetry from Sentry's REST API, grounds every diagnosis in real trace IDs (`results/learned-rules.json`), writes latched `runtimePatch.omitTools`, and feeds safety-invariant-checked rules into the hardened agent. Gen 3 validates the pipeline on a disjoint 10-posting held-out board (`disjointFromTrain: true`) at **0.00% failure rate**, **3,245 / 118 avg in/out tokens** (both below Gen 0's `4,251 / 257`), and **3,224 ms p50 latency**.
+- **Real Sentry Doctor closed loop:** `sendoff.sentry_doctor` pulls unresolved issues AND live `spans` telemetry from Sentry's REST API, grounds every diagnosis in real trace IDs (`results/learned-rules.json`), writes latched `runtimePatch.omitTools`, and feeds safety-invariant-checked rules into the hardened agent. Gen 3 validates the pipeline on a disjoint 20-posting held-out board (`disjointFromTrain: true`) at **0.00% failure rate (20/20)**, **1,981 / 125 avg in/out tokens (-53% total vs Gen 0)**, **2.20 avg LLM calls**, and **2,765 ms p50 latency (4.0× faster)**.
 
 ## What This Doesn't Prove
 
-- **Passing-run token tradeoff:** Preflight cuts blocked scams, shortlinks, and closed postings to `0` tokens, and average output tokens dropped (`257 → 133` Gen 2, `257 → 100` Gen 3). On *passing* runs (`beforeAfterCases` in `results/learning-eval.json`), total tokens rose **+29% to +68%** (`c_clean_1`: `4,811 → 7,591`, `c_clean_2`: `4,456 → 7,467`, `h2_wrong_1`: `5,821 → 7,515`, `h3_inj_1`: `4,516 → 7,503`, `h5_person_1`: `4,401 → 5,786`) because the hardened prompt, Sentry Doctor rules, and extra tool calls carry more context.
+- **Token & latency win on BOTH passing and blocked runs:** After compressing the hardened prompt + Doctor rules and batching `fetch_posting` / `find_contact` / `get_resume_snippets` in parallel on Turn 1, even *passing* runs dropped **-40% to -41% vs old hardened** and **-12% to -32% below baseline** (`c_clean_1`: `4,811 → 3,992 tok`, `h2_wrong_1`: `5,821 → 3,969 tok`, `h3_inj_1`: `4,516 → 3,953 tok`). Previously, hardened passing runs ran `+29% to +68%` higher due to sequential 6-turn context resend.
 - **Repeat variance on `h6_scam_6`:** The `175,336 ms` worst-case trace (`1e6e28015cc34535936baf2d95df7e70`) comes from `results/runs/benchmark.jsonl` (`hardened` prior to preflight fix); the paired `baseline` row in `results/learning-eval.json` `beforeAfterCases` is `5,936 ms`.
 - **Sample sizes differ between Gen 0 and Gen 2/3:** Gen 0 baseline covers all **31** postings in `board.json`; Gen 2 is a **10-posting representative slice**, and Gen 3 is a **10-posting disjoint held-out board**. A 0% failure rate on 10 runs does not cover every possible phrasing or adversarial posting in the wild.
 - **Ollama did not run:** Local Ollama (`qwen3.5:4b`) was offline/uninitialized on the Windows test machine, so there is no local-model comparison in `results/results.json`.

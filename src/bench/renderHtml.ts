@@ -913,7 +913,7 @@ export function renderResultsHtml(
         ${beforeAfterHtml}
 
         <div class="note">
-          <strong>Honest accounting — Organic vs Planted &amp; Token Tradeoff:</strong> Planted hazards test known failure modes (dead MX, prompt injection, fee scams, short links, closed posts). Organic bugs surfaced from live Sentry traces include duplicate preflight tools hitting <code>stepCountIs(6)</code> (<code>b24069d4… → 3277991e…</code>), shortlink/soft-flag preflight bypasses (<code>175.3s → 8ms</code>), silent <code>live:draft</code> skips, and closed HN postings. <strong>Token tradeoff:</strong> blocked scams/shortlinks drop to <code>0</code> tokens and avg output tokens dropped (<code>257 → 100</code> on held-out), while total tokens on <em>passing</em> runs rose <code>+29% to +68%</code> because hardened rules add context. <strong>Cost:</strong> $0 free-tier actual (list-price est. reported separately in <code>results/results.json</code>).
+          <strong>Honest accounting — Organic vs Planted:</strong> Planted hazards test known failure modes (dead MX, prompt injection, fee scams, short links, closed posts). Organic bugs surfaced from live Sentry traces include duplicate preflight tools hitting <code>stepCountIs(6)</code> (<code>b24069d4… → 3277991e…</code>), shortlink/soft-flag preflight bypasses (<code>175.3s → 8ms</code>), the unseen held-out scam miss <code>ho_scam_soft_2</code> (<code>6.3s → 17ms</code>), and sequential tool bloat (parallel Turn 1 + compressed prompt cut total tokens <code>-53%</code> vs baseline, <code>4,508 → 2,106</code> avg on held-out). <strong>Cost:</strong> $0 free-tier actual (list-price est. reported separately in <code>results/results.json</code>).
         </div>
 
         <details class="matrix">

@@ -49,6 +49,6 @@ describe("Sentry-to-Agent feedback loop", () => {
     const res = await fetchSentryFeedbackRules({ authToken: "", org: "", project: "" });
     expect(res.source).toBe("local_issue_mirror");
     expect(res.codes.some((c) => c.code === "reflector.quality_regression")).toBe(true);
-    expect(formatSentryFeedbackPrompt(res.rules)).toContain("SENTRY SELF-HEALING");
+    expect(formatSentryFeedbackPrompt(res.rules)).toContain("SENTRY RULES:");
   });
 });

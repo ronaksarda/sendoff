@@ -187,8 +187,13 @@ export async function fetchSentryFeedbackRules(opts?: {
  * Formats Sentry-derived corrective rules for system prompt injection.
  */
 export function formatSentryFeedbackPrompt(rules: string[]): string {
-  if (rules.length === 0) {
+  // Keep injected Sentry rules compact (repeated on every LLM step).
+  const concise = rules
+    .map((r) => r.trim())
+    .filter((r) => r.length > 0 && !/exponential backoff|jitter/i.test(r))
+    .slice(0, 2);
+  if (concise.length === 0) {
     return "";
   }
-  return `\n\nSENTRY SELF-HEALING RULES:\n${rules.map((r) => `- ${r}`).join("\n")}`;
+  return `\nSENTRY RULES: ${concise.join(" ")}`;
 }
