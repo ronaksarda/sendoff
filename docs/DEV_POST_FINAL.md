@@ -18,7 +18,7 @@ Across 106 benchmark runs in `results/results.json` and a separate Gen 0 → Gen
 
 ## Demo
 
-- **Live public web app (zero login, 3 tabs):** `[DEPLOY_URL]`
+- **Live public web app (zero login, 3 tabs):** https://sendoff-iota.vercel.app
   - Serves `results/index.html` with a public **Try It** tab backed by `POST /api/gauntlet` (paste any posting or pick a preset, watch preflight block a scam at 0 tokens or run a clean posting, and click directly into the Sentry trace URL).
   - Includes the **Results** tab (Gen 0 → Gen 2 → Gen 3 held-out SVG chart and before/after table) and trace links.
 - **2-minute video walkthrough:** `[VIDEO_URL]`
@@ -170,6 +170,8 @@ Captured screenshots in `docs/screenshots/`:
 - `docs/screenshots/04-loop-fix-hardened.png`
 - `docs/screenshots/05-dead-email-baseline-fail.png`
 - `docs/screenshots/06-ai-agents-overview.png`
+- `docs/screenshots/07-vercel-try-it.png`
+- `docs/screenshots/08-vercel-results.png`
 
 ## Bonus: Conversations, Broken Tool Calls, Wasted Tokens, and the Real Sentry Doctor Loop
 

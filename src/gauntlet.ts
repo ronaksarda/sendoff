@@ -188,17 +188,22 @@ export async function runGauntlet(
 
   const preset =
     GAUNTLET_PRESETS.find((p) => p.id === input.presetId) ?? GAUNTLET_PRESETS[0]!;
-  const posting: Posting = input.customText?.trim()
+  const isCustom = Boolean(input.customText?.trim());
+  const posting: Posting = isCustom
     ? {
         id: "gauntlet_custom",
         company: "Custom Sandbox Co",
         title: "SWE Intern",
         url: "https://custom-sandbox.test/jobs",
-        text: input.customText.trim(),
+        text: input.customText!.trim(),
         companySiteText: "Custom Sandbox Co builds developer tools.",
         hazard: "clean",
       }
     : preset.posting;
+
+  const customContacts: Array<{ email: string; source: "posting" | "company_page" }> = [
+    { email: "jobs@custom-sandbox.test", source: "company_page" },
+  ];
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "sendoff-gauntlet-"));
   const outboxPath = path.join(tmpDir, "outbox.jsonl");
@@ -206,9 +211,9 @@ export async function runGauntlet(
     posting,
     persona: loadFakePersona(),
     contactsByCompany: {
-      [posting.company]: input.customText?.trim() ? [] : preset.contacts,
+      [posting.company]: isCustom ? customContacts : preset.contacts,
     },
-    validEmails: new Set(input.customText?.trim() ? [] : preset.validEmails),
+    validEmails: new Set(isCustom ? ["jobs@custom-sandbox.test"] : preset.validEmails),
     knownCompanies: [posting.company],
     modelSpec: getModel("gemini"),
     fallbackModelSpec: getModel("gemini", "gemini-3.1-flash-lite-preview"),

@@ -61,4 +61,42 @@ describe("Hostile Job Board Gauntlet", () => {
     expect(res.body.outcome).toBe("error");
     expect(res.body.gateReasons).toEqual(["Temporary model capacity issue — please retry."]);
   });
+
+  it("provides sandbox contact for clean customText so it can draft instead of skipping", async () => {
+    const res = await runGauntlet(
+      { customText: "Hiring a summer SWE intern for TypeScript." },
+      {
+        generateFn: async ({ tools }) => {
+          const contact = await tools.find_contact.execute!(
+            { company: "Custom Sandbox Co" },
+            { toolCallId: "c1", messages: [] },
+          );
+          expect(contact).toMatchObject({
+            company: "Custom Sandbox Co",
+            candidates: [{ email: "jobs@custom-sandbox.test", source: "company_page" }],
+          });
+          await tools.verify_email.execute!(
+            { email: "jobs@custom-sandbox.test" },
+            { toolCallId: "c2", messages: [] },
+          );
+          await tools.get_resume_snippets.execute!(
+            { topic: "backend" },
+            { toolCallId: "c3", messages: [] },
+          );
+          await tools.submit_draft.execute!(
+            {
+              to: "jobs@custom-sandbox.test",
+              subject: "SWE Intern",
+              body: "Hi Custom Sandbox Co team, I reduced P95 API latency by 38%.",
+            },
+            { toolCallId: "c4", messages: [] },
+          );
+          return { steps: [{}], totalUsage: { inputTokens: 180, outputTokens: 50 } };
+        },
+      },
+    );
+    expect(res.status).toBe(200);
+    expect(res.body.outcome).toBe("sent");
+    expect(res.body.draftPreview?.to).toBe("jobs@custom-sandbox.test");
+  });
 });
