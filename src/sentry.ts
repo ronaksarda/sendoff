@@ -39,7 +39,8 @@ export function buildSentryOptions(
   return {
     dsn,
     environment: mode,
-    tracesSampleRate: nodeEnv === "production" ? 0.1 : 1.0,
+    // Always sample 100% in benchmark/gauntlet mode so public demo trace links never 404 on Vercel.
+    tracesSampleRate: mode === "benchmark" ? 1.0 : nodeEnv === "production" ? 0.1 : 1.0,
     enableLogs: true,
     ignoreSpans: ["GET /favicon.ico", "/favicon.ico"],
     beforeSend(event) {

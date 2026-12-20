@@ -13,6 +13,8 @@
     "bench:all": "tsx src/cli.ts bench:all",
     "bench:report": "tsx src/cli.ts bench:report",
     "bench:filter": "tsx src/bench/filterEval.ts",
+    "bench:learning": "tsx src/cli.ts bench:learning",
+    "sentry:doctor": "tsx src/cli.ts sentry:doctor",
     "live:collect": "tsx src/cli.ts live:collect",
     "live:draft": "tsx src/cli.ts live:draft",
     "live:review": "tsx src/cli.ts live:review",

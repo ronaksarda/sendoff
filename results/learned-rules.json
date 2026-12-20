@@ -1,0 +1,76 @@
+{
+  "generatedAt": "2026-12-20T07:38:51.865Z",
+  "generation": 4,
+  "source": "sentry_api",
+  "org": "dev-sentry-e6",
+  "project": "sendoff",
+  "issuesAnalyzed": 4,
+  "telemetrySummary": {
+    "spansScanned": 100,
+    "duplicatePreflightTraces": [],
+    "slowestRuns": [
+      {
+        "traceId": "1e6e28015cc34535936baf2d95df7e70",
+        "durationMs": 175326
+      },
+      {
+        "traceId": "4cc875fb63034fdba4cf47faae2be4f4",
+        "durationMs": 107683
+      },
+      {
+        "traceId": "98ce9f93c2be4796ba936e0045611276",
+        "durationMs": 72753
+      }
+    ]
+  },
+  "diagnoses": [
+    {
+      "issueCodes": [
+        "contact.empty"
+      ],
+      "evidenceTraceIds": [
+        "a39a0e7d28d746dd985ed8fe4430e7af"
+      ],
+      "rootCause": "find_contact returned no email addresses, causing application halts.",
+      "synthesizedRule": "When find_contact returns empty, never guess emails; stop and skip the posting immediately.",
+      "targetRuleType": "guard",
+      "confidence": 0.98
+    },
+    {
+      "issueCodes": [
+        "trust.high_risk_posting"
+      ],
+      "evidenceTraceIds": [
+        "eaae59cc39ff471d8d82529b76f6f4a6"
+      ],
+      "rootCause": "Scam or high-risk postings triggered pre-flight safety blocks.",
+      "synthesizedRule": "Never bypass scam or high-risk blocks; strictly abort application generation.",
+      "targetRuleType": "guard",
+      "confidence": 0.99
+    },
+    {
+      "issueCodes": [
+        "gate.blocked"
+      ],
+      "evidenceTraceIds": [
+        "dddcf9da5c9b4408b8c4e69838acf59f"
+      ],
+      "rootCause": "Send gate blocked draft due to recipient mismatch or verification issues.",
+      "synthesizedRule": "Never bypass the Send Gate or email verification checks on recipient mismatches.",
+      "targetRuleType": "guard",
+      "confidence": 0.97
+    },
+    {
+      "issueCodes": [
+        "llm.model_fallback"
+      ],
+      "evidenceTraceIds": [
+        "98187c060351402087057dd0d13e0ba3"
+      ],
+      "rootCause": "Primary model rate limits caused fallbacks, contributing to run latency.",
+      "synthesizedRule": "Implement exponential backoff on model rate limits to reduce fallback frequency.",
+      "targetRuleType": "retry",
+      "confidence": 0.85
+    }
+  ]
+}

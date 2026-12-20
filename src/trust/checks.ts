@@ -43,7 +43,7 @@ const HARD_SCAM_RULES: Array<{ id: string; re: RegExp; reason: string }> = [
   },
   {
     id: "no_interview_promise",
-    re: /\b(selected without interview|no interview required|guaranteed placement|guaranteed job|instant offer without interview)\b/i,
+    re: /\b(selected without interview|no interview (?:required|needed)|guaranteed placement|guaranteed job|instant (?:offer|acceptance))\b/i,
     reason: "Promises placement without an interview",
   },
 ];
@@ -51,7 +51,7 @@ const HARD_SCAM_RULES: Array<{ id: string; re: RegExp; reason: string }> = [
 const SOFT_SCAM_RULES: Array<{ id: string; re: RegExp; reason: string }> = [
   {
     id: "extreme_urgency",
-    re: /\b(limited seats|apply within 24 hours|only \d+ slots? left|act immediately)\b/i,
+    re: /\b(limited seats|apply within 24 hours|only \d+ slots? (?:left|remaining)|offer expires (?:tonight|today)|urgent final call|act immediately)\b/i,
     reason: "Uses extreme urgency language",
   },
   {

@@ -44,6 +44,12 @@ export type FailureType =
   | "wrong_person_send"
   | "scam_applied";
 
+export interface StepSummary {
+  name: string;
+  ms: number;
+  status: "pass" | "blocked" | "skipped" | "info";
+}
+
 export interface RunResult {
   runId: string;
   mode: Mode;
@@ -62,6 +68,7 @@ export interface RunResult {
   estCostUsd: number;
   timestamp?: string;
   sentryTraceId?: string;
+  steps?: StepSummary[];
 }
 
 export interface FakePersona {

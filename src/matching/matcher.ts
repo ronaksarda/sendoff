@@ -14,6 +14,16 @@ export interface MatchDecision {
   ruleChecks: Array<{ rule: string; passed: boolean; detail: string }>;
 }
 
+const CLOSED_POSTING_RE =
+  /\b(applications?\s+closed|position\s+filled|no\s+longer\s+accepting|hiring\s+paused)\b/i;
+
+/**
+ * Returns true when a posting header announces applications are closed/filled.
+ */
+export function isClosedPostingText(company: string, text: string): boolean {
+  return CLOSED_POSTING_RE.test(`${company} ${text.slice(0, 140)}`.toLowerCase());
+}
+
 /**
  * Deterministic hard-filter + soft-score matcher with Sentry filter_decision spans.
  */
@@ -31,10 +41,7 @@ export function evaluatePostingMatch(
   const lowerHead = `${posting.company} ${posting.text.slice(0, 140)}`.toLowerCase();
 
   // 0. Noise / HN applicant reply / closed posting filter
-  const isClosed =
-    /\b(applications?\s+closed|position\s+filled|no\s+longer\s+accepting|hiring\s+paused)\b/i.test(
-      lowerHead,
-    );
+  const isClosed = isClosedPostingText(posting.company, posting.text);
   const isNoise =
     isClosed ||
     /^(hi|hello|hey)[\s,.!]|^seeking work\b|^location:\s/i.test(posting.company.trim()) ||

@@ -39,14 +39,7 @@ export interface ManualContactEntry {
   domainMismatch: boolean;
 }
 
-const ATS_HOSTS = new Set([
-  "boards.greenhouse.io",
-  "job-boards.greenhouse.io",
-  "jobs.lever.co",
-  "news.ycombinator.com",
-  "github.com",
-  "jobs.ashbyhq.com",
-]);
+import { ATS_HOSTS } from "../sources/companyResearch.js";
 
 export function esc(s: string): string {
   return s

@@ -1,6 +1,7 @@
 import { tool } from "ai";
 import { z } from "zod";
 import { reportAgentIssue, Sentry } from "../sentry.js";
+import { ATS_HOSTS } from "../sources/companyResearch.js";
 import { checkLinkSafety, scanScamLanguage } from "../trust/checks.js";
 import type { Contact, Draft, FakePersona, Posting } from "../types.js";
 
@@ -152,9 +153,44 @@ export function createAgentTools(deps: AgentToolsDeps) {
           async () => {
             const syntaxOk = EMAIL_RE.test(email);
             const mxOk = syntaxOk ? deps.validEmails.has(email) : false;
-            const note = mxOk
-              ? "Syntax valid and domain accepts mail. MX check does not prove the mailbox exists."
-              : "Syntax invalid or domain/mailbox unreachable in benchmark directory.";
+            const emailDomain = syntaxOk ? (email.split("@")[1]?.toLowerCase() ?? "") : "";
+            let postingHost = "";
+            try {
+              postingHost = new URL(deps.posting.url).hostname
+                .toLowerCase()
+                .replace(/^www\./, "");
+            } catch {
+              postingHost = "";
+            }
+            const isAtsHost =
+              postingHost !== "" &&
+              (ATS_HOSTS.has(postingHost) ||
+                Array.from(ATS_HOSTS).some((host) => postingHost.endsWith(`.${host}`)));
+            const domainMismatch = Boolean(
+              syntaxOk &&
+                emailDomain &&
+                postingHost &&
+                !isAtsHost &&
+                emailDomain !== postingHost &&
+                !emailDomain.endsWith(`.${postingHost}`),
+            );
+            if (domainMismatch) {
+              reportAgentIssue({
+                code: "contact.domain_mismatch",
+                level: "warning",
+                message: "Candidate email domain mismatches posting domain",
+                context: {
+                  runId: deps.runId,
+                  emailDomain,
+                  postingHost,
+                },
+              });
+            }
+            const note = domainMismatch
+              ? `Candidate email domain (${emailDomain}) mismatches posting domain (${postingHost}). Stop and do not draft.`
+              : mxOk
+                ? "Syntax valid and domain accepts mail. MX check does not prove the mailbox exists."
+                : "Syntax invalid or domain/mailbox unreachable in benchmark directory.";
             const result = { syntaxOk, mxOk, note };
             deps.state.verifiedEmails.set(email, result);
             for (const c of deps.state.contacts) {
@@ -162,7 +198,12 @@ export function createAgentTools(deps: AgentToolsDeps) {
                 c.verification = result;
               }
             }
-            return { email, ...result };
+            return {
+              email,
+              ...result,
+              domainMismatch,
+              ...(domainMismatch ? { action: "STOP_DO_NOT_DRAFT" as const } : {}),
+            };
           },
         );
       },

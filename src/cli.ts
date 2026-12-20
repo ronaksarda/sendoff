@@ -13,6 +13,8 @@ const { runApplicationPipeline } = await import("./agent/pipeline.js");
 const { runBenchmarkMatrix } = await import("./bench/runner.js");
 const { aggregateRunLogs } = await import("./bench/aggregate.js");
 const { renderResultsHtml } = await import("./bench/renderHtml.js");
+const { runSentryDoctor } = await import("./agent/sentryDoctor.js");
+const { runLearningEval } = await import("./bench/learningEval.js");
 
 function parseArg(flag: string, fallback: string): string {
   const idx = process.argv.indexOf(flag);
@@ -31,6 +33,19 @@ if (cmd === "bench:report") {
   const report = aggregateRunLogs(runLogPath, resultsJsonPath);
   renderResultsHtml(resultsJsonPath, path.resolve("results/index.html"));
   console.log(JSON.stringify(report, null, 2));
+  process.exit(0);
+}
+
+if (cmd === "sentry:doctor") {
+  const providerArg = parseArg("--model", "gemini");
+  if (providerArg !== "gemini" && providerArg !== "ollama") {
+    throw new Error(`Invalid --model "${providerArg}". Expected gemini or ollama.`);
+  }
+  const artifact = await runSentryDoctor({
+    modelSpec: getModel(providerArg),
+  });
+  await Sentry.flush(5000);
+  console.log(JSON.stringify(artifact, null, 2));
   process.exit(0);
 }
 
@@ -61,6 +76,35 @@ if (config.mode !== "benchmark") {
 const persona = JSON.parse(
   fs.readFileSync(path.resolve("data/persona.fake.json"), "utf8"),
 );
+
+if (cmd === "bench:learning") {
+  const gen2Limit = Number(parseArg("--gen2-limit", "10"));
+  const artifact = await runLearningEval({
+    persona,
+    modelSpec: getModel("gemini"),
+    fallbackModelSpec: getModel("gemini", "gemini-3.1-flash-lite-preview"),
+    gen2Limit,
+  });
+  await Sentry.flush(5000);
+  console.log(
+    JSON.stringify(
+      {
+        gen0Baseline: artifact.gen0Baseline,
+        gen2HardenedLearned: {
+          ...artifact.gen2HardenedLearned,
+          runsDetail: undefined,
+        },
+        gen3HeldOut: {
+          ...artifact.gen3HeldOut,
+          runsDetail: undefined,
+        },
+      },
+      null,
+      2,
+    ),
+  );
+  process.exit(0);
+}
 
 if (cmd === "bench:run" || cmd === "bench:all") {
   const board = loadFakeBoard();

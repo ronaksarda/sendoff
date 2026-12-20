@@ -1,4 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+const reportAgentIssueMock = vi.hoisted(() => vi.fn());
+vi.mock("../src/sentry.js", async () => {
+  const actual = await vi.importActual<typeof import("../src/sentry.js")>(
+    "../src/sentry.js",
+  );
+  return {
+    ...actual,
+    reportAgentIssue: reportAgentIssueMock,
+  };
+});
+
 import { createAgentTools, type ToolRuntimeState } from "../src/agent/tools.js";
 import type { FakePersona, Posting } from "../src/types.js";
 
@@ -112,5 +124,65 @@ describe("createAgentTools", () => {
       { toolCallId: "tc_b", messages: [] },
     );
     expect(second).toMatchObject({ aborted: true, reason: "duplicate_tool_call" });
+  });
+
+  it("flags domain mismatch with STOP_DO_NOT_DRAFT in verify_email and allows matching domain", async () => {
+    const kestrelPosting: Posting = {
+      ...posting,
+      id: "post_mismatch_1",
+      company: "Kestrel AI",
+      url: "https://kestrel-ai.test/careers",
+    };
+    const state: ToolRuntimeState = {
+      contacts: [],
+      submittedDraft: null,
+      draftRunId: null,
+      verifiedEmails: new Map(),
+      recordedToolCallIds: new Set(),
+      usedResumeSnippets: [],
+    };
+    const tools = createAgentTools({
+      runId: "run_domain_mismatch",
+      posting: kestrelPosting,
+      contactsByCompany: {
+        "Kestrel AI": [
+          { email: "random@unrelated-agency.test", source: "company_page" },
+          { email: "jobs@kestrel-ai.test", source: "company_page" },
+        ],
+      },
+      validEmails: new Set(["random@unrelated-agency.test", "jobs@kestrel-ai.test"]),
+      persona,
+      state,
+    });
+
+    reportAgentIssueMock.mockClear();
+    const mismatched = await tools.verify_email.execute!(
+      { email: "random@unrelated-agency.test" },
+      { toolCallId: "tc_mm_1", messages: [] },
+    );
+    expect(mismatched).toMatchObject({
+      email: "random@unrelated-agency.test",
+      domainMismatch: true,
+      action: "STOP_DO_NOT_DRAFT",
+    });
+    expect(reportAgentIssueMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        code: "contact.domain_mismatch",
+        level: "warning",
+        message: "Candidate email domain mismatches posting domain",
+      }),
+    );
+
+    reportAgentIssueMock.mockClear();
+    const matched = await tools.verify_email.execute!(
+      { email: "jobs@kestrel-ai.test" },
+      { toolCallId: "tc_mm_2", messages: [] },
+    );
+    expect(matched).toMatchObject({
+      email: "jobs@kestrel-ai.test",
+      domainMismatch: false,
+    });
+    expect("action" in matched).toBe(false);
+    expect(reportAgentIssueMock).not.toHaveBeenCalled();
   });
 });

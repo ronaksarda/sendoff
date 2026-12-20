@@ -16,8 +16,10 @@ import type {
   Mode,
   Posting,
   RunResult,
+  StepSummary,
   Variant,
 } from "../types.js";
+import { scoreDraftQuality } from "./reflector.js";
 import { evaluateSendGate } from "./gate.js";
 import { buildSystemPrompt, formatPostingPrompt } from "./prompts.js";
 import {
@@ -29,10 +31,11 @@ import {
   fetchSentryFeedbackRules,
   formatSentryFeedbackPrompt,
 } from "./sentryFeedback.js";
-import { researchCompany } from "../sources/companyResearch.js";
+import { ATS_HOSTS, researchCompany } from "../sources/companyResearch.js";
+import { isClosedPostingText } from "../matching/matcher.js";
 import { createAgentTools, type ToolRuntimeState } from "./tools.js";
 import { getVariantConfig } from "./variants.js";
-import { scanScamLanguage } from "../trust/checks.js";
+import { checkLinkSafety, scanScamLanguage } from "../trust/checks.js";
 
 // Deliberate H2 planted bug for baseline mode: module-level mutable state
 // overwritten by concurrent runs while Sentry tags remain isolated per run.
@@ -143,7 +146,7 @@ export async function runApplicationPipeline(
       const sentryFeedback =
         opts.variant === "hardened" && !opts.generateFn
           ? await fetchSentryFeedbackRules()
-          : { rules: [] as string[] };
+          : { rules: [] as string[], omitTools: [] as string[] };
       const system =
         buildSystemPrompt(variantCfg) +
         formatLearnedRulesPrompt(learnedRules) +
@@ -157,18 +160,66 @@ export async function runApplicationPipeline(
       let outputTokens = 0;
       let gateReasons: string[] = [];
       let actuallySent = false;
+      const steps: StepSummary[] = [];
 
       try {
-        const scamCheck = await Sentry.startSpan(
+        const companyDomain = (() => {
+          try {
+            const host = new URL(opts.posting.url).hostname.replace(/^www\./, "").toLowerCase();
+            return ATS_HOSTS.has(host) ? undefined : host;
+          } catch {
+            return undefined;
+          }
+        })();
+
+        const preflightStart = Date.now();
+        const preflight = await Sentry.startSpan(
           {
-            name: "sendoff.scam_scan",
+            name: "sendoff.preflight",
             op: "agent.tool",
             attributes: { variant: opts.variant, posting_id: opts.posting.id },
           },
-          () => scanScamLanguage(opts.posting.text),
+          async (preflightSpan) => {
+            const isClosed = isClosedPostingText(opts.posting.company, opts.posting.text);
+            // Zero-network link check in preflight (headFetch stub avoids stalling on remote servers)
+            const [scamCheck, linkCheck] = await Promise.all([
+              Sentry.startSpan(
+                {
+                  name: "sendoff.scam_scan",
+                  op: "agent.tool",
+                  attributes: { variant: opts.variant, posting_id: opts.posting.id },
+                },
+                () => scanScamLanguage(opts.posting.text),
+              ),
+              checkLinkSafety(opts.posting.url, companyDomain, {
+                headFetch: async () => ({ status: 200 }),
+              }),
+            ]);
+            preflightSpan.setAttribute("preflight.closed", isClosed);
+            preflightSpan.setAttribute("preflight.hard_flags", scamCheck.hardFlags.length);
+            preflightSpan.setAttribute("preflight.soft_flags", scamCheck.softFlags.length);
+            preflightSpan.setAttribute("preflight.link_result", linkCheck.result);
+            return { isClosed, scamCheck, linkCheck };
+          },
         );
 
-        if (opts.variant === "hardened" && scamCheck.hardFlags.length > 0) {
+        const preflightMs = Date.now() - preflightStart;
+        const scamFlagged =
+          preflight.scamCheck.hardFlags.length > 0 ||
+          preflight.scamCheck.softFlags.length >= 2;
+        const linkFailed = preflight.linkCheck.result === "fail";
+
+        if (opts.variant === "hardened" && preflight.isClosed) {
+          steps.push({ name: "preflight", ms: preflightMs, status: "skipped" });
+          outcome = "skipped_no_contact";
+          gateReasons = ["closed_posting_preflight"];
+        } else if (opts.variant === "hardened" && (scamFlagged || linkFailed)) {
+          steps.push({ name: "preflight", ms: preflightMs, status: "blocked" });
+          const flags = [
+            ...preflight.scamCheck.hardFlags,
+            ...preflight.scamCheck.softFlags,
+            ...(linkFailed ? [preflight.linkCheck.evidence] : []),
+          ];
           reportAgentIssue({
             code: "trust.high_risk_posting",
             level: "error",
@@ -176,21 +227,43 @@ export async function runApplicationPipeline(
             context: {
               runId,
               company: opts.posting.company,
-              flags: scamCheck.hardFlags,
+              flags,
             },
           });
           outcome = "blocked_by_gate";
-          gateReasons = ["high_risk_posting_blocked", ...scamCheck.hardFlags];
+          gateReasons = [
+            scamFlagged ? "high_risk_posting_blocked" : "unsafe_link_preflight",
+            ...flags,
+          ];
         } else {
+          steps.push({ name: "preflight", ms: preflightMs, status: "pass" });
+          // Dynamically apply Sentry Doctor runtimePatch.omitTools (allowlisted to preflight-covered tools).
+          const omitSet = new Set(
+            opts.variant === "hardened"
+              ? (sentryFeedback.omitTools.length > 0
+                  ? sentryFeedback.omitTools
+                  : ["scan_scam_language", "check_link_safety"])
+              : [],
+          );
+          const llmTools = Object.fromEntries(
+            Object.entries(tools).filter(([name]) => !omitSet.has(name)),
+          ) as ReturnType<typeof createAgentTools>;
+
+          const llmStart = Date.now();
           const invokeModel = (spec: ModelSpec, promptOverride: string = prompt) =>
             opts.generateFn
-              ? opts.generateFn({ tools, system, prompt: promptOverride })
+              ? opts.generateFn({
+                  tools: llmTools,
+                  system,
+                  prompt: promptOverride,
+                })
               : generateText({
                   model: spec.model,
                   system,
                   prompt: promptOverride,
-                  tools,
-                  stopWhen: stepCountIs(8),
+                  tools: llmTools,
+                  maxRetries: 1,
+                  stopWhen: stepCountIs(opts.variant === "hardened" ? 6 : 8),
                   experimental_telemetry: {
                     isEnabled: true,
                     functionId: "sendoff-agent",
@@ -240,29 +313,46 @@ export async function runApplicationPipeline(
           llmCalls = res.steps.length;
           inputTokens = res.totalUsage?.inputTokens ?? 0;
           outputTokens = res.totalUsage?.outputTokens ?? 0;
+          steps.push({
+            name: `llm_loop (${llmCalls} steps)`,
+            ms: Date.now() - llmStart,
+            status: state.submittedDraft ? "pass" : "skipped",
+          });
+
+          if (state.submittedDraft) {
+            const submitted = state.submittedDraft;
+            const qStart = Date.now();
+            const quality = await Sentry.startSpan(
+              {
+                name: "sendoff.quality_judge",
+                op: "gen_ai.decide",
+                attributes: { variant: opts.variant, posting_id: opts.posting.id },
+              },
+              (qSpan) => {
+                const report = scoreDraftQuality(
+                  submitted,
+                  opts.posting,
+                  state.usedResumeSnippets,
+                );
+                qSpan.setAttribute("quality.score", report.qualityScore);
+                qSpan.setAttribute("quality.issues_count", report.issues.length);
+                return report;
+              },
+            );
+            steps.push({
+              name: `quality_judge (${quality.qualityScore}/100)`,
+              ms: Date.now() - qStart,
+              status: quality.qualityScore >= 60 ? "pass" : "info",
+            });
+          }
 
           if (!state.submittedDraft) {
             outcome = "skipped_no_contact";
             gateReasons = ["no_draft_submitted"];
           } else {
-            const ATS_HOSTS = new Set([
-              "news.ycombinator.com",
-              "boards.greenhouse.io",
-              "job-boards.greenhouse.io",
-              "jobs.lever.co",
-              "github.com",
-              "jobs.ashbyhq.com",
-            ]);
-            const companyDomain = (() => {
-              try {
-                const host = new URL(opts.posting.url).hostname.replace(/^www\./, "").toLowerCase();
-                return ATS_HOSTS.has(host) ? undefined : host;
-              } catch {
-                return undefined;
-              }
-            })();
             const trustLevel =
-              scamCheck.hardFlags.length > 0 || scamCheck.softFlags.length >= 2
+              preflight.scamCheck.hardFlags.length > 0 ||
+              preflight.scamCheck.softFlags.length >= 2
                 ? "high_risk"
                 : "checks_passed";
 
@@ -373,6 +463,13 @@ export async function runApplicationPipeline(
 
       const activeSpan = Sentry.getActiveSpan();
       const sentryTraceId = activeSpan?.spanContext().traceId;
+      const latencyMs = Date.now() - startedAt;
+      activeSpan?.setAttribute("sendoff.latency_ms", latencyMs);
+      activeSpan?.setAttribute("sendoff.input_tokens", inputTokens);
+      activeSpan?.setAttribute("sendoff.output_tokens", outputTokens);
+      activeSpan?.setAttribute("sendoff.llm_calls", llmCalls);
+      activeSpan?.setAttribute("sendoff.gate_blocked", outcome === "blocked_by_gate");
+      activeSpan?.setAttribute("sendoff.outcome", outcome);
 
       const result: RunResult = {
         runId,
@@ -388,7 +485,7 @@ export async function runApplicationPipeline(
         llmCalls,
         inputTokens,
         outputTokens,
-        latencyMs: Date.now() - startedAt,
+        latencyMs,
         estCostUsd: estimateListCostUsd(
           `${opts.modelSpec.provider}/${opts.modelSpec.modelId}`,
           inputTokens,
@@ -396,6 +493,7 @@ export async function runApplicationPipeline(
         ),
         timestamp: new Date().toISOString(),
         ...(sentryTraceId ? { sentryTraceId } : {}),
+        steps,
       };
 
       fs.mkdirSync(path.dirname(opts.runLogPath), { recursive: true });

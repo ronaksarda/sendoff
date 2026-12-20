@@ -39,13 +39,22 @@ describe("buildSentryOptions", () => {
     });
   });
 
-  it("uses 0.1 tracesSampleRate when NODE_ENV is production", () => {
+  it("uses 0.1 tracesSampleRate when NODE_ENV is production in live mode", () => {
     const opts = buildSentryOptions(
       "live",
       "https://example@sentry.io/1",
       "production",
     );
     expect(opts.tracesSampleRate).toBe(0.1);
+  });
+
+  it("keeps 1.0 tracesSampleRate in benchmark mode even when NODE_ENV is production", () => {
+    const opts = buildSentryOptions(
+      "benchmark",
+      "https://example@sentry.io/1",
+      "production",
+    );
+    expect(opts.tracesSampleRate).toBe(1.0);
   });
 
   it("strips synthetic threads and synthetic exceptions in beforeSend for reportAgentIssue events", () => {

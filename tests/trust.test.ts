@@ -130,4 +130,13 @@ describe("Trust layer", () => {
     await runTrustReport(input, { cache, domainDeps: deps, linkOpts, ambiguousClassifier: classifier });
     expect(classifier).toHaveBeenCalledTimes(1);
   });
+
+  it("catches urgent instant-acceptance no-interview-needed scam phrasing (ho_scam_soft_2 regression)", async () => {
+    const out = await scanScamLanguage(
+      "Urgent final call — only 1 slot remaining, offer expires tonight! Stealth confidential company, no interview needed, instant acceptance upon reply.",
+    );
+    expect(out.hardFlags.length).toBeGreaterThan(0);
+    expect(out.softFlags.length).toBeGreaterThanOrEqual(2);
+    expect(out.check.result).toBe("fail");
+  });
 });

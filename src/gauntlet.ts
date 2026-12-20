@@ -5,7 +5,8 @@ import { runApplicationPipeline, type GenerateOutput } from "./agent/pipeline.js
 import type { createAgentTools } from "./agent/tools.js";
 import { getModel } from "./models.js";
 import { buildSentryTraceUrl } from "./sentry.js";
-import type { FakePersona, Posting } from "./types.js";
+import { scoreDraftQuality } from "./agent/reflector.js";
+import type { Draft, FakePersona, Posting, StepSummary } from "./types.js";
 
 export interface GauntletPreset {
   id: string;
@@ -142,6 +143,14 @@ function loadFakePersona(): FakePersona {
   return FALLBACK_PERSONA;
 }
 
+export interface GauntletDraftPreview {
+  to: string;
+  subject: string;
+  body: string;
+  qualityScore: number;
+  qualityIssues: string[];
+}
+
 export interface GauntletResponse {
   status: number;
   body: {
@@ -152,6 +161,8 @@ export interface GauntletResponse {
     llmCalls?: number;
     latencyMs?: number;
     sentryTraceUrl?: string;
+    steps?: StepSummary[];
+    draftPreview?: GauntletDraftPreview;
   };
 }
 
@@ -190,6 +201,7 @@ export async function runGauntlet(
     : preset.posting;
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "sendoff-gauntlet-"));
+  const outboxPath = path.join(tmpDir, "outbox.jsonl");
   const run = await runApplicationPipeline({
     posting,
     persona: loadFakePersona(),
@@ -203,10 +215,37 @@ export async function runGauntlet(
     mode: "benchmark",
     variant: "hardened",
     repeat: 1,
-    outboxPath: path.join(tmpDir, "outbox.jsonl"),
+    outboxPath,
     runLogPath: path.join(tmpDir, "runs.jsonl"),
     ...(opts?.generateFn ? { generateFn: opts.generateFn } : {}),
   });
+
+  let draftPreview: GauntletDraftPreview | undefined;
+  if (fs.existsSync(outboxPath)) {
+    const firstLine = fs.readFileSync(outboxPath, "utf8").trim().split("\n")[0];
+    if (firstLine) {
+      const saved = JSON.parse(firstLine) as Partial<Draft>;
+      if (saved.to && saved.subject && saved.body) {
+        const quality = scoreDraftQuality(
+          { to: saved.to, subject: saved.subject, body: saved.body },
+          posting,
+          [],
+        );
+        // Prefer the pipeline's own quality_judge step score (evaluated with real usedResumeSnippets).
+        const stepScoreMatch = run.steps
+          ?.find((s) => s.name.startsWith("quality_judge ("))
+          ?.name.match(/\((\d+)\/100\)/);
+        const judgedScore = stepScoreMatch ? Number(stepScoreMatch[1]) : quality.qualityScore;
+        draftPreview = {
+          to: saved.to,
+          subject: saved.subject,
+          body: saved.body,
+          qualityScore: judgedScore,
+          qualityIssues: judgedScore >= quality.qualityScore ? [] : quality.issues,
+        };
+      }
+    }
+  }
 
   const safeReasons =
     run.outcome === "error"
@@ -221,6 +260,8 @@ export async function runGauntlet(
       gateReasons: safeReasons,
       llmCalls: run.llmCalls,
       latencyMs: run.latencyMs,
+      ...(run.steps ? { steps: run.steps } : {}),
+      ...(draftPreview ? { draftPreview } : {}),
       ...(run.sentryTraceId
         ? { sentryTraceUrl: buildSentryTraceUrl(run.sentryTraceId) }
         : {}),
