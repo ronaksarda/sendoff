@@ -77,6 +77,22 @@ const persona = JSON.parse(
   fs.readFileSync(path.resolve("data/persona.fake.json"), "utf8"),
 );
 
+if (cmd.startsWith("bench:grounding")) {
+  const g = await import("./bench/grounding.js");
+  if (cmd === "bench:grounding:one") {
+    const [, , , postingId, grounding, repeat] = process.argv;
+    await g.runOne(persona, getModel("gemini"), postingId!, grounding as "a" | "b" | "c", Number(repeat));
+    await Sentry.flush(5000);
+  } else if (cmd === "bench:grounding:sheet") {
+    g.writeLabelSheet(persona);
+  } else if (cmd === "bench:grounding:report") {
+    g.writeReport();
+  } else {
+    await g.runAll(Number(parseArg("--max-runs", "200")));
+  }
+  process.exit(0);
+}
+
 if (cmd === "bench:learning") {
   const gen2Limit = Number(parseArg("--gen2-limit", "10"));
   const artifact = await runLearningEval({

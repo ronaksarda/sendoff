@@ -94,7 +94,9 @@ export type AgentIssueCode =
   | "approval.rejected"
   | "pipeline.unhandled"
   | "agent.loop_aborted"
-  | "llm.model_fallback";
+  | "llm.model_fallback"
+  | "resume.topic_miss"
+  | "claim.unsupported";
 
 export interface ReportAgentIssueParams {
   code: AgentIssueCode;

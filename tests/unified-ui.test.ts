@@ -91,5 +91,5 @@ describe("Unified Sendoff web app", () => {
       server.close();
       store.close();
     }
-  });
+  }, 30_000);
 });

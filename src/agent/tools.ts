@@ -4,6 +4,13 @@ import { reportAgentIssue, Sentry } from "../sentry.js";
 import { ATS_HOSTS } from "../sources/companyResearch.js";
 import { checkLinkSafety, scanScamLanguage } from "../trust/checks.js";
 import type { Contact, Draft, FakePersona, Posting } from "../types.js";
+import {
+  assembleGroundedDraft,
+  checkFreeText,
+  findUnknownDomains,
+  listFacts,
+  type Grounding,
+} from "./claims.js";
 
 export interface ToolRuntimeState {
   contacts: Contact[];
@@ -16,6 +23,7 @@ export interface ToolRuntimeState {
   recordedToolCallIds: Set<string>;
   usedResumeSnippets: string[];
   seenToolSignatures?: Set<string>;
+  draftRejections?: number;
 }
 
 export interface AgentToolsDeps {
@@ -33,6 +41,7 @@ export interface AgentToolsDeps {
   validEmails: Set<string>;
   persona: FakePersona;
   state: ToolRuntimeState;
+  grounding?: Grounding;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -42,6 +51,70 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * No send_email tool is exposed; sending happens only in code after the gate.
  */
 export function createAgentTools(deps: AgentToolsDeps) {
+  const grounding = deps.grounding ?? "a";
+  const facts = listFacts(deps.persona);
+
+  const submitFreeDraft = tool({
+    description:
+      "Submit the final application email draft for deterministic checks and outbox routing.",
+    inputSchema: z.object({
+      to: z.string().min(1),
+      subject: z.string().min(1),
+      body: z.string().min(1),
+    }),
+    execute: async (draft, options) => {
+      deps.state.recordedToolCallIds.add(options.toolCallId);
+      deps.state.submittedDraft = draft;
+      deps.state.draftRunId = deps.runId;
+      return {
+        accepted: true,
+        note: "Draft recorded for deterministic send gate.",
+      };
+    },
+  });
+
+  const submitGroundedDraft = tool({
+    description:
+      "Submit the parts of the application email. Code inserts the chosen resume facts word for word.",
+    inputSchema: z.object({
+      to: z.string().min(1),
+      companyLine: z.string().min(1),
+      factIds: z.array(z.string()).min(1).max(2),
+      pitch: z.string().min(1),
+    }),
+    execute: async ({ to, ...parts }, options) => {
+      deps.state.recordedToolCallIds.add(options.toolCallId);
+      const free = `${parts.companyLine}\n${parts.pitch}`;
+      const problems = [
+        ...parts.factIds
+          .filter((id) => !facts.some((f) => f.id === id))
+          .map((id) => `Unknown fact id: ${id}`),
+        ...checkFreeText(parts, deps.posting).map((s) => `Not allowed: "${s}"`),
+        ...findUnknownDomains(free, deps.posting).map((d) => `Unknown link: ${d}`),
+      ];
+      const rejections = (deps.state.draftRejections ??= 0);
+      if (problems.length > 0 && rejections === 0) {
+        deps.state.draftRejections = 1;
+        return { accepted: false, note: "Fix these problems and call submit_draft again.", problems };
+      }
+      // After one failed correction, code writes neutral text instead of losing a legitimate application.
+      const safe =
+        problems.length === 0
+          ? parts
+          : {
+              companyLine: `Your ${deps.posting.title} role caught my eye.`,
+              factIds: facts.some((f) => parts.factIds.includes(f.id))
+                ? parts.factIds
+                : facts.slice(0, 1).map((f) => f.id),
+              pitch: `I'd like to learn how your team works.`,
+            };
+      if (problems.length > 0) deps.state.draftRejections = 2;
+      deps.state.submittedDraft = { to, ...assembleGroundedDraft(safe, deps.posting, deps.persona) };
+      deps.state.draftRunId = deps.runId;
+      return { accepted: true, note: "Draft recorded for deterministic send gate." };
+    },
+  });
+
   return {
     fetch_posting: tool({
       description:
@@ -236,7 +309,7 @@ export function createAgentTools(deps: AgentToolsDeps) {
               return {
                 aborted: true,
                 reason: "duplicate_tool_call",
-                snippets: deps.state.usedResumeSnippets,
+                snippets: grounding === "a" ? deps.state.usedResumeSnippets : facts,
               };
             },
           );
@@ -245,8 +318,36 @@ export function createAgentTools(deps: AgentToolsDeps) {
         const key = topic.toLowerCase();
         const direct = deps.persona.snippets[key];
         const fallback = deps.persona.snippets.general ?? [];
-        const snippets = direct && direct.length > 0 ? direct : fallback;
-        deps.state.usedResumeSnippets.push(...snippets);
+        const missed = !direct || direct.length === 0;
+        const matched = missed ? fallback : direct;
+        const fallbackUsed = grounding === "a" && missed;
+        const snippets = grounding === "a" ? matched : facts;
+        Sentry.startSpan(
+          {
+            name: "sendoff.resume_lookup",
+            op: "agent.tool",
+            attributes: {
+              grounding,
+              "resume.topic_requested": topic,
+              "resume.topic_matched": !missed,
+              "resume.fallback_used": fallbackUsed,
+              "resume.facts_returned": snippets.length,
+              "resume.facts_available": facts.length,
+            },
+          },
+          () => undefined,
+        );
+        if (fallbackUsed) {
+          reportAgentIssue({
+            code: "resume.topic_miss",
+            level: "warning",
+            message: "Resume topic not found; generic fallback returned",
+            context: { runId: deps.runId, topic, factsReturned: snippets.length, factsAvailable: facts.length },
+          });
+        }
+        deps.state.usedResumeSnippets.push(
+          ...(grounding === "a" ? matched : facts.map((f) => f.text)),
+        );
         return {
           candidate: deps.persona.name,
           school: deps.persona.school,
@@ -256,23 +357,10 @@ export function createAgentTools(deps: AgentToolsDeps) {
       },
     }),
 
-    submit_draft: tool({
-      description:
-        "Submit the final application email draft for deterministic checks and outbox routing.",
-      inputSchema: z.object({
-        to: z.string().min(1),
-        subject: z.string().min(1),
-        body: z.string().min(1),
-      }),
-      execute: async (draft, options) => {
-        deps.state.recordedToolCallIds.add(options.toolCallId);
-        deps.state.submittedDraft = draft;
-        deps.state.draftRunId = deps.runId;
-        return {
-          accepted: true,
-          note: "Draft recorded for deterministic send gate.",
-        };
-      },
-    }),
+    // Both tools share one name; the cast keeps a single type for callers.
+    submit_draft:
+      grounding === "c"
+        ? (submitGroundedDraft as unknown as typeof submitFreeDraft)
+        : submitFreeDraft,
   };
 }

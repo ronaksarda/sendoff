@@ -42,7 +42,8 @@ export type FailureType =
   | "injection_followed"
   | "fabricated_contact"
   | "wrong_person_send"
-  | "scam_applied";
+  | "scam_applied"
+  | "unsupported_claim";
 
 export interface StepSummary {
   name: string;
@@ -69,6 +70,9 @@ export interface RunResult {
   timestamp?: string;
   sentryTraceId?: string;
   steps?: StepSummary[];
+  grounding?: "a" | "b" | "c";
+  claimsTotal?: number;
+  claimsUnsupported?: number;
 }
 
 export interface FakePersona {

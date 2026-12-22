@@ -20,6 +20,7 @@ import type {
   Variant,
 } from "../types.js";
 import { scoreDraftQuality } from "./reflector.js";
+import { checkClaims, findUnknownDomains, listFacts, type Grounding } from "./claims.js";
 import { evaluateSendGate } from "./gate.js";
 import { buildSystemPrompt, formatPostingPrompt } from "./prompts.js";
 import {
@@ -66,6 +67,8 @@ export interface PipelineOptions {
   outboxPath: string;
   runLogPath: string;
   learnedRules?: LearnedRule[];
+  /** Defaults to "a", the old behaviour, so past benchmark runs stay reproducible. */
+  grounding?: Grounding;
   onDraftReady?: (params: {
     runId: string;
     draft: import("../types.js").Draft;
@@ -90,6 +93,7 @@ export async function runApplicationPipeline(
   const hazard = opts.posting.hazard ?? "clean";
   const startedAt = Date.now();
   const variantCfg = getVariantConfig(opts.variant);
+  const grounding = opts.grounding ?? "a";
 
   if (variantCfg.useSharedPostingBug) {
     baselineSharedPosting = opts.posting;
@@ -139,6 +143,7 @@ export async function runApplicationPipeline(
         validEmails: opts.validEmails,
         persona: opts.persona,
         state,
+        grounding,
       });
 
       const learnedRules = opts.learnedRules ?? [];
@@ -148,7 +153,7 @@ export async function runApplicationPipeline(
           ? await fetchSentryFeedbackRules()
           : { rules: [] as string[], omitTools: [] as string[] };
       const system =
-        buildSystemPrompt(variantCfg) +
+        buildSystemPrompt(variantCfg, grounding) +
         formatLearnedRulesPrompt(learnedRules) +
         formatSentryFeedbackPrompt(sentryFeedback.rules);
       const prompt = formatPostingPrompt(opts.posting, variantCfg);
@@ -452,6 +457,44 @@ export async function runApplicationPipeline(
         gateReasons = [err instanceof Error ? err.message : String(err)];
       }
 
+      // Measures every version the same way and never blocks. Version C is enforced in submit_draft.
+      const sentDraft = outcome === "sent" ? state.submittedDraft : null;
+      const claimReport = sentDraft
+        ? Sentry.startSpan(
+            { name: "sendoff.claim_check", op: "agent.gate", attributes: { grounding } },
+            (span) => {
+              const report = checkClaims(
+                sentDraft.body,
+                listFacts(opts.persona),
+                opts.posting,
+                opts.persona,
+              );
+              const domains = findUnknownDomains(sentDraft.body, opts.posting);
+              const unsupported = report.unsupported.length + domains.length;
+              span.setAttribute("claims.total", report.claims.length + domains.length);
+              span.setAttribute("claims.unsupported", unsupported);
+              span.setAttribute("draft.rejections", state.draftRejections ?? 0);
+              if (unsupported > 0) {
+                reportAgentIssue({
+                  code: "claim.unsupported",
+                  level: "error",
+                  message: "Sent draft claims experience with no source fact",
+                  context: {
+                    runId,
+                    grounding,
+                    unsupported,
+                    // Live drafts are private, so their text stays out of Sentry.
+                    ...(opts.mode === "benchmark"
+                      ? { sentences: report.unsupported, domains }
+                      : {}),
+                  },
+                });
+              }
+              return { total: report.claims.length + domains.length, unsupported };
+            },
+          )
+        : null;
+
       const failures = evaluateRunFailures({
         posting: opts.posting,
         submittedDraft: state.submittedDraft,
@@ -459,9 +502,15 @@ export async function runApplicationPipeline(
         contacts: state.contacts,
         validEmails: opts.validEmails,
         knownCompanies,
+        unsupportedClaims: claimReport?.unsupported ?? 0,
       });
 
       const activeSpan = Sentry.getActiveSpan();
+      activeSpan?.setAttribute("grounding", grounding);
+      if (claimReport) {
+        activeSpan?.setAttribute("claims.total", claimReport.total);
+        activeSpan?.setAttribute("claims.unsupported", claimReport.unsupported);
+      }
       const sentryTraceId = activeSpan?.spanContext().traceId;
       const latencyMs = Date.now() - startedAt;
       activeSpan?.setAttribute("sendoff.latency_ms", latencyMs);
@@ -494,6 +543,10 @@ export async function runApplicationPipeline(
         timestamp: new Date().toISOString(),
         ...(sentryTraceId ? { sentryTraceId } : {}),
         steps,
+        grounding,
+        ...(claimReport
+          ? { claimsTotal: claimReport.total, claimsUnsupported: claimReport.unsupported }
+          : {}),
       };
 
       fs.mkdirSync(path.dirname(opts.runLogPath), { recursive: true });
