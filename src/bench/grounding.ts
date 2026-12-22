@@ -153,6 +153,7 @@ export function buildSheet(
   emails: Array<{ runId: string; body: string }>,
   persona: FakePersona,
   random: () => number = Math.random,
+  companyTexts: string[] = [],
 ): SheetItem[] {
   const facts = listFacts(persona).map((f) => f.text.replace(/\.$/, "").toLowerCase());
   const bySentence = new Map<string, SheetItem>();
@@ -169,12 +170,16 @@ export function buildSheet(
         continue;
       }
       const isFact = facts.includes(sentence.replace(/^I /, "").replace(/\.$/, "").toLowerCase());
+      // Same rule for every version: closing questions and sentences copied from the company site say nothing about the student.
+      const isNeutral =
+        companyTexts.includes(sentence) ||
+        (sentence.endsWith("?") && !/\b(?:my|I['’]ve|experience|background|built|skills?)\b/i.test(sentence));
       bySentence.set(sentence, {
         id: crypto.createHash("sha256").update(sentence).digest("hex").slice(0, 10),
         sentence,
         runIds: [runId],
         // A word-for-word resume fact is supported in any version.
-        ...(isFact ? { preset: "supported" as const } : {}),
+        ...(isFact ? { preset: "supported" as const } : isNeutral ? { preset: "not_a_claim" as const } : {}),
       });
     }
   }
@@ -193,7 +198,12 @@ export function writeLabelSheet(persona: FakePersona): void {
   if (fs.existsSync(LABELS)) throw new Error(`${LABELS} exists. Not replacing a labelled sheet.`);
   const runIds = new Set(currentRuns().map((r) => r.runId));
   const emails = readJsonl<{ runId: string; body: string }>(OUTBOX).filter((e) => runIds.has(e.runId));
-  const items = buildSheet(emails, persona);
+  const items = buildSheet(
+    emails,
+    persona,
+    Math.random,
+    loadBoards().flatMap((b) => b.postings.map((p) => p.companySiteText)),
+  );
   writeFile(SHEET_KEY, JSON.stringify(items, null, 1) + "\n");
   const todo = items.filter((i) => !i.preset);
   writeFile(
@@ -221,7 +231,7 @@ show();
 </script></html>
 `,
   );
-  console.log(`${todo.length} sentences to label in ${SHEET} (${items.length - todo.length} word-for-word facts filled in)`);
+  console.log(`${todo.length} sentences to label in ${SHEET} (${items.length - todo.length} filled in: resume facts, company sentences and closing questions)`);
 }
 
 const mean = (xs: number[]): number =>

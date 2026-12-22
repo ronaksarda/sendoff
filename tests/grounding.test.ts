@@ -158,6 +158,8 @@ describe("comparison", () => {
     const [a, , c] = summarize([run({}), run({ runId: "y", grounding: "c" })], items, { [invented.id]: "invented" });
     expect(a).toMatchObject({ sent: 1, emailsWithInvented: 1, correctEmails: 0 });
     expect(c).toMatchObject({ sent: 1, emailsWithInvented: 0, correctEmails: 1 });
+    const preset = buildSheet([{ runId: "z", body: "Are you free to talk?\n\nWould my skills help?" }], persona);
+    expect(preset.map((i) => i.preset).sort()).toEqual(["not_a_claim", undefined]);
     expect(() => summarize([run({})], items, {})).toThrow(/no label/);
     expect(() => summarize([run({ runId: "late" })], items, { [invented.id]: "invented" })).toThrow(/not in the label sheet/);
   });
