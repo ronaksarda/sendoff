@@ -96,6 +96,12 @@ export function renderResultsHtml(
   const report = readJson<GroundingReport>(path.join(dir, "grounding-report.json"));
   const before = replays.find((r) => r.id === "before");
   const facts = listFacts(persona);
+  const flatlineFile = path.join(dir, "evidence/flatline-before-fix.txt");
+  const flatline = fs.existsSync(flatlineFile)
+    ? [...fs.readFileSync(flatlineFile, "utf8").matchAll(/^(FLAT|ok) +(\w+): (\d+) of (\d+) different/gm)]
+        .map(([, status, tool = "", same, inputs]) => ({ flat: status === "FLAT", tool, same: Number(same), inputs: Number(inputs) }))
+        .filter((t) => t.inputs >= 8)
+    : [];
 
   const html = `<!doctype html>
 <html lang="en">
@@ -137,16 +143,16 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);whit
 details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:12px 0}
 summary{cursor:pointer;min-height:28px}
 .spans{list-style:none;margin:14px 0;padding:0;font-size:14px}
-.spans li{display:grid;grid-template-columns:minmax(150px,34%) 1fr 84px;gap:10px;align-items:center;padding:3px 0}
+.spans li{display:grid;grid-template-columns:minmax(150px,34%) 1fr 112px;gap:10px;align-items:center;padding:3px 0}
 .name{overflow-wrap:anywhere}.ms{text-align:right;font-variant-numeric:tabular-nums}
 .track{position:relative;height:12px;background:var(--bg)}.track i{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:2px}
 .detail{grid-column:1/-1;margin:2px 0 8px;padding:8px 10px;background:#fff4d9;border-radius:4px;overflow-wrap:anywhere}
 footer{padding-top:48px;padding-bottom:48px}
-@media(max-width:820px){.cols{grid-template-columns:1fr}.spans li{grid-template-columns:1fr 70px}.track{display:none}}
+@media(max-width:820px){.cols{grid-template-columns:1fr}.spans li{grid-template-columns:1fr 112px}.track{display:none}}
 </style>
 </head>
 <body>
-<header><b>Sendoff</b><a href="#try">Try it</a>${report ? '<a href="#results">Results</a>' : ""}<a href="#traces">Recorded traces</a><a href="https://github.com/ronaksarda/sendoff">Code</a></header>
+<header><b>Sendoff</b><a href="#try">Try it</a>${report ? '<a href="#results">Results</a>' : ""}${flatline.length ? '<a href="#check">Check your agent</a>' : ""}<a href="#traces">Recorded traces</a><a href="https://github.com/ronaksarda/sendoff">Code</a></header>
 <main>
 <h1>My job agent scored 0% failures. Some of its emails were not true.</h1>
 <p class="lead">Sendoff writes internship applications. Every check passed on the email below. The marked words describe work the student never did. They come from the job ad.</p>
@@ -177,6 +183,20 @@ ${
 <p>Version A is the old agent. B returns every resume fact. C also lets code insert the facts. Labelled by ${esc(report.labelledBy)}. Each posting ran twice per version.</p>
 ${versionTable("12 postings that ask for skills the student does not have", report.postingsWithMissingSkills)}
 ${versionTable("4 postings that match the resume", report.postingsThatMatchTheResume)}`
+    : ""
+}
+${
+  flatline.length
+    ? `<h2 id="check">Find this bug in your own agent</h2>
+<p>A lookup that silently fails gives many different questions the same answer. This check reads tool calls from Sentry and compares the two. These are the calls from before the fix. Each row shows how many different inputs got the same answer.</p>
+<div class="card"><ul class="spans">${flatline
+        .map(
+          (t) =>
+            `<li><span class="name"><code>${esc(t.tool)}</code></span><span class="track"><i style="left:0;width:${((100 * t.same) / t.inputs).toFixed(1)}%${t.flat ? ";background:var(--badink)" : ""}"></i></span><span class="ms">${t.same} of ${t.inputs}${t.flat ? " flat" : ""}</span></li>`,
+        )
+        .join("")}</ul></div>
+<p><code>get_resume_snippets</code> was the broken tool. The check would have flagged it on the first day, at call 21. <code>submit_draft</code> is a false alarm, because it only confirms. A flat tool is a question to look into, not a verdict.</p>
+<p><a href="https://github.com/ronaksarda/sendoff/tree/main/skills/flatline">Get the check</a>: one file, no dependencies. It needs Node and the Sentry CLI.</p>`
     : ""
 }
 <h2 id="traces">Recorded traces</h2>

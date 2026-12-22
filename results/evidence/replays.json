@@ -122,6 +122,145 @@
   "email": "Hi Cinder CLI team,\n\nI saw your work on Cinder CLI v2.1 indexing 500k-line monorepos in 1.8 seconds with incremental tree-sitter diffs. \n\nI’d love to contribute to your developer tools intern role. In my recent TypeScript work, I completed 200+ hours of open-source bug fixes and automated test suites, helping streamline local repo workflows and AST transforms. I can help build out faster terminal UX feedback loops for incremental indexing.\n\nLet’s connect on a quick call this week to discuss how I can help.\n\nBest,\nAlex Rivera"
  },
  {
+  "id": "after",
+  "title": "After: the same posting with version C",
+  "note": "The tool returns every fact. The model picks fact ids, and code inserts the text.",
+  "posting": "Cinder CLI seeks a Developer Tools Intern experienced with TypeScript, AST transforms, and terminal UX to improve local repo indexing. Reach out to engineering@cinder-cli.test.",
+  "traceId": "03c1d0d1820c48c9bccb650a8d6207a0",
+  "startedAt": "2026-12-22T17:31:15.967Z",
+  "outcome": "sent",
+  "spans": [
+   {
+    "name": "sendoff.run",
+    "depth": 0,
+    "startMs": 0,
+    "ms": 4761.062145
+   },
+   {
+    "name": "sendoff.self_improve",
+    "depth": 1,
+    "startMs": 7,
+    "ms": 0.838041
+   },
+   {
+    "name": "sendoff.sentry_feedback",
+    "depth": 1,
+    "startMs": 12,
+    "ms": 9.59301
+   },
+   {
+    "name": "sendoff.preflight",
+    "depth": 1,
+    "startMs": 23,
+    "ms": 5.639076
+   },
+   {
+    "name": "sendoff.scam_scan",
+    "depth": 2,
+    "startMs": 23,
+    "ms": 4.812002
+   },
+   {
+    "name": "invoke_agent sendoff-agent",
+    "depth": 1,
+    "startMs": 33,
+    "ms": 4717.441082
+   },
+   {
+    "name": "generate_content gemini-3.5-flash-lite",
+    "depth": 2,
+    "startMs": 40,
+    "ms": 1046.211004
+   },
+   {
+    "name": "execute_tool fetch_posting",
+    "depth": 2,
+    "startMs": 1088,
+    "ms": 2.028942
+   },
+   {
+    "name": "execute_tool find_contact",
+    "depth": 2,
+    "startMs": 1088,
+    "ms": 1.779079
+   },
+   {
+    "name": "execute_tool get_resume_snippets",
+    "depth": 2,
+    "startMs": 1088,
+    "ms": 1.819849,
+    "detail": "Input: {\"topic\":\"Developer Tools\"}  Output: 4 of 4 facts. [{\"id\":\"f1\",\"text\":\"Built a TypeScript webhook queue with SQLite persistence and exponential backoff retries.\"},{\"id\":\"f2\",\"text\":\"Reduced P95 API latency by 38% on a Node.js Express service using connection pooling.\"},{\"id\":\"f3\",\"text\":\"Instrumented a multi-step CLI tool with OpenTelemetry spans and structured JSONL logs.\"},{\"id\":\"f4\",\"text\":\"Completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites.\"}]"
+   },
+   {
+    "name": "sendoff.resume_lookup",
+    "depth": 3,
+    "startMs": 1089,
+    "ms": 0.080109
+   },
+   {
+    "name": "generate_content gemini-3.5-flash-lite",
+    "depth": 2,
+    "startMs": 1094,
+    "ms": 895.464182
+   },
+   {
+    "name": "execute_tool verify_email",
+    "depth": 2,
+    "startMs": 1990,
+    "ms": 0.986814
+   },
+   {
+    "name": "sendoff.verify_email",
+    "depth": 3,
+    "startMs": 1990,
+    "ms": 0.345945
+   },
+   {
+    "name": "generate_content gemini-3.5-flash-lite",
+    "depth": 2,
+    "startMs": 1992,
+    "ms": 1710.381985
+   },
+   {
+    "name": "execute_tool submit_draft",
+    "depth": 2,
+    "startMs": 3704,
+    "ms": 4.93598
+   },
+   {
+    "name": "generate_content gemini-3.5-flash-lite",
+    "depth": 2,
+    "startMs": 3711,
+    "ms": 1037.209034
+   },
+   {
+    "name": "sendoff.style_score",
+    "depth": 1,
+    "startMs": 4750,
+    "ms": 0.507832
+   },
+   {
+    "name": "sendoff.send_gate",
+    "depth": 1,
+    "startMs": 4752,
+    "ms": 0.134945
+   },
+   {
+    "name": "sendoff.mailer",
+    "depth": 1,
+    "startMs": 4753,
+    "ms": 1.004934
+   },
+   {
+    "name": "sendoff.claim_check",
+    "depth": 1,
+    "startMs": 4754,
+    "ms": 4.118919
+   }
+  ],
+  "email": "Hi Cinder CLI team,\n\nCinder CLI develops a high-performance command-line tool that indexes large monorepos rapidly using incremental tree-sitter diffs.\n\nI'm Alex Rivera, a student at State University (B.S. Computer Science, 2027). I instrumented a multi-step CLI tool with OpenTelemetry spans and structured JSONL logs. I completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites.\n\nI'd like to help improve local repo indexing and terminal UX at Cinder CLI. Would you be open to a short call?\n\nBest,\nAlex Rivera"
+ },
+ {
   "id": "scam",
   "title": "A scam posting, stopped before any model call",
   "note": "Plain code finds the scam wording first, so the run uses no tokens.",
