@@ -1361,6 +1361,19 @@ export function startApprovalServer(opts: {
                 res.end("Refused: this draft was decided by another request.");
                 return;
               }
+              const inFlight = opts.store.listInFlight();
+              const refusal =
+                opts.store.shouldSkipCompany(item.company, 90) ||
+                inFlight.some((i) => i.company.trim().toLowerCase() === item.company.trim().toLowerCase())
+                  ? `${item.company} was already contacted or rejected in the last 90 days.`
+                  : opts.store.getTodaySendCount() + inFlight.length >= opts.dailyCap
+                    ? `the daily limit of ${opts.dailyCap} emails is reached.`
+                    : null;
+              if (refusal) {
+                res.writeHead(409, { "Content-Type": "text/plain; charset=utf-8" });
+                res.end(`Refused: ${refusal}`);
+                return;
+              }
               const approved = opts.store.approveItem(id, subject, body);
               const editRule = deriveEditRule({
                 originalSubject: item.subject,

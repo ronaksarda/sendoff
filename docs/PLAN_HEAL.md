@@ -19,8 +19,8 @@ Every step is a span in Sentry, so the repair can be traced like any other agent
 No model judges the result. A case passes when all of these are true:
 
 - Every returned fact is word for word in the resume.
-- A topic that shares a word with a fact or its topic name returns at least one such fact, with `matched: true`.
-- A topic that shares no word returns `matched: false` and the list of valid topics. It never looks like a match.
+- A topic that shares a word with a fact or its topic name returns only such facts, at least one, with `matched: true`.
+- A topic that shares no word returns `matched: false`, no facts, and the list of valid topics. It never looks like a match.
 
 ## What this does not prove
 

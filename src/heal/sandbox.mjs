@@ -12,4 +12,7 @@ JSON.stringify(${JSON.stringify(topics)}.map((topic) => {
   try { return { value: lookupResume(topic, ${JSON.stringify(snippets)}) }; }
   catch (err) { return { error: String(err).slice(0, 200) }; }
 }))`);
-process.stdout.write(String(script.runInContext(context, { timeout: 5000 })));
+const out = script.runInContext(context, { timeout: 5000 });
+// Never convert the result: an object from the context could run code out here during the conversion.
+if (typeof out !== "string") process.exit(1);
+process.stdout.write(out);

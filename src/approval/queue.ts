@@ -325,6 +325,11 @@ export class LiveQueueStore {
     this.markCompanyContacted(item.company);
   }
 
+  /** Approved items whose email is on its way right now. */
+  listInFlight(): QueuedItem[] {
+    return this.listItems("approved");
+  }
+
   getTodaySendCount(): number {
     const todayPrefix = new Date().toISOString().slice(0, 10) + "%";
     const row = this.db

@@ -115,6 +115,11 @@ export async function runLiveDraft(
       break;
     }
 
+    // The student may act on the page while this loop runs, and one company can have several postings.
+    const alreadyHandled = () =>
+      store.shouldSkipCompany(posting.company, 90) || store.hasHandledPosting(posting.company, posting.url);
+    if (alreadyHandled()) continue;
+
     const researched = await researchCompany({
       company: posting.company,
       postingUrl: posting.url,
@@ -177,6 +182,7 @@ export async function runLiveDraft(
       runLogPath: LIVE_LOG_PATH,
       learnedRules: rules,
       onDraftReady: async ({ draft, contacts, gatePass, gateReasons }) => {
+        if (alreadyHandled()) return;
         const matched = contacts.find((c) => c.email === draft.to);
         const cand = contactRes.candidates.find((c) => c.email === draft.to);
         const q = scoreDraftQuality(draft, posting, resumeBullets, {

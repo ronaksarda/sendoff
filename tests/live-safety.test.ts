@@ -117,8 +117,7 @@ describe("M4 live safety, queue dedupe, and verify", () => {
       });
     try {
       const approve = await post("approve");
-      // The gate may refuse against a real local resume. In both cases nothing may count as sent.
-      expect([303, 400]).toContain(approve.status);
+      expect(approve.status).toBe(303);
       expect(store.getItem(id)).toMatchObject({ status: "pending", approvalToken: null });
       expect(store.getTodaySendCount()).toBe(0);
       expect(store.shouldSkipCompany("Acme", 90)).toBe(false);
@@ -128,6 +127,47 @@ describe("M4 live safety, queue dedupe, and verify", () => {
       expect((await post("approve")).status).toBe(409);
       expect((await post("reject")).status).toBe(409);
       expect(store.getTodaySendCount()).toBe(1);
+    } finally {
+      server.closeAllConnections?.();
+      server.close();
+      store.close();
+    }
+  }, 30_000);
+
+  it("refuses an approval over the daily limit or for a company that was already contacted", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sendoff-cap-"));
+    const store = new LiveQueueStore(path.join(dir, "sendoff.db"));
+    const add = (company: string) =>
+      store.enqueueDraft({
+        company,
+        postingUrl: `https://${company.toLowerCase()}.test/job`,
+        to: `jobs@${company.toLowerCase()}.test`,
+        provenance: "posting",
+        verificationNote: "MX ok",
+        gatePass: true,
+        gateReasons: [],
+        subject: "Intern",
+        body: `Hi ${company} team, I completed 200+ hours of open-source TypeScript bug fixes.`,
+      });
+    const [sending, waiting, first, second] = [add("Alpha"), add("Beta"), add("Gamma"), add("Gamma")];
+    store.approveItem(sending, "Intern", "On its way");
+    const server = await startApprovalServer({ store, dryRun: true, dailyCap: 1, port: 0, sessionToken: "tok-2" });
+    const addr = server.address();
+    const port = typeof addr === "object" && addr ? addr.port : 0;
+    const approve = async (id: number) => {
+      const res = await fetch(`http://127.0.0.1:${port}/approve/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "sessionToken=tok-2",
+        redirect: "manual",
+      });
+      return `${res.status} ${await res.text()}`;
+    };
+    try {
+      expect(await approve(waiting)).toMatch(/^409 .*daily limit/);
+      store.markSent(first, "by_hand");
+      expect(await approve(second)).toMatch(/^409 .*already contacted/);
+      expect(store.getItem(waiting)?.status).toBe("pending");
     } finally {
       server.closeAllConnections?.();
       server.close();

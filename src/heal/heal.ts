@@ -72,11 +72,13 @@ export function checkLookup(topic: string, result: RunResult, snippets: Snippets
   const expected = expectedFacts(topic, snippets);
   if (expected.length === 0) {
     if (value.matched) return "claimed a match, but no fact shares a word with the topic";
+    if (value.facts.length > 0) return "returned facts on a miss";
     const topics = value.topics;
     return Array.isArray(topics) && Object.keys(snippets).every((k) => topics.includes(k)) ? null : "a miss must list every valid topic";
   }
   if (!value.matched) return "reported a miss, but a fact shares a word with the topic";
-  return value.facts.some((f) => expected.includes(f as string)) ? null : "returned only facts that share no word with the topic";
+  if (value.facts.length === 0) return "claimed a match but returned no facts";
+  return value.facts.every((f) => expected.includes(f as string)) ? null : "returned a fact that shares no word with the topic";
 }
 
 /** Runs untrusted code in a separate process: no files, no network, no child processes, no environment. */
@@ -196,7 +198,7 @@ export async function heal(opts: HealOptions): Promise<{ report: HealReport; cas
     };
     let accepted: string | null = null;
 
-    if (report.flat && visibleBefore.length > 0) {
+    if (report.flat && visibleBefore.length + hiddenBefore.length > 0) {
       const evidence = `${report.sameAnswer} of ${report.inputs} different inputs got the same answer, and no call reported an error.`;
       reportAgentIssue({ code: "tool.flat", level: "error", message: "A tool gives the same answer to different inputs", context: { tool: TOOL, inputs: report.inputs, sameAnswer: report.sameAnswer } });
       report.outcome = "failed";
@@ -229,6 +231,8 @@ export async function heal(opts: HealOptions): Promise<{ report: HealReport; cas
 
 /** Command line entry. Writes a proposal for a person to review and changes nothing in src/. */
 export async function runHeal(opts: { target: string; period: string; snippets: Snippets; modelSpec: ModelSpec; outDir?: string }): Promise<HealReport> {
+  // Before Node 25, --permission does not block the network.
+  if (Number(process.versions.node.split(".")[0]) < 25) throw new Error("npm run heal needs Node 25 or later, because it runs model-written code without network access.");
   const rows = (await fetchRows(opts.target, opts.period, [TOOL])) as Array<Record<string, unknown>>;
   return Sentry.withIsolationScope(async () => {
     Sentry.setConversationId(`heal_${Date.now()}`);
@@ -249,8 +253,11 @@ export async function runHeal(opts: { target: string; period: string; snippets: 
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "cases.json"), `${JSON.stringify(cases, null, 2)}\n`);
     fs.writeFileSync(path.join(dir, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
+    const proposal = path.join(dir, "resumeLookup.proposed.js");
+    // An old proposal must not look like the result of a failed run.
+    fs.rmSync(proposal, { force: true });
     if (code) {
-      fs.writeFileSync(path.join(dir, "resumeLookup.proposed.js"), `// Written by ${report.model}. Not used by the agent until a person reviews and copies it.\n// Trace: ${report.traceId}\n${code}\n`);
+      fs.writeFileSync(proposal, `// Written by ${report.model}. Not used by the agent until a person reviews and copies it.\n// Trace: ${report.traceId}\n${code}\n`);
     }
     return report;
   });

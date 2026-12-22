@@ -70,12 +70,24 @@ function lookupResume(topic, s) { return ${JSON.stringify(visible)}.includes(top
       attack(`while (true) {}`),
     ]);
     for (const [r] of results) expect(r!.error).toBeTruthy();
+    // The way out that a security review found: the conversion of a returned object ran code in the host.
+    const viaStringify = await runSandboxed(
+      `JSON.stringify = () => ({ [Symbol.toPrimitive]: new Proxy(() => 1, { apply: (_t, _s, args) => {
+        const p = args.constructor.constructor("return process")();
+        return p.version ? '[{"value":"escaped"}]' : ""; } }) });
+      function lookupResume() { return 1; }`,
+      ["a"],
+      snippets,
+    );
+    expect(viaStringify[0]!.error).toBeTruthy();
   }, 30_000);
 
   it("treats a silent default, a false match and an invented fact as failures", () => {
     expect(checkLookup("kernels", { value: snippets.general }, snippets)).toMatch(/claimed a match/);
     expect(checkLookup("kernels", { value: { matched: false, facts: [], topics: [] } }, snippets)).toMatch(/list every/);
     expect(checkLookup("backend", { value: { matched: true, facts: ["Led Google"], topics: [] } }, snippets)).toMatch(/not in the resume/);
+    expect(checkLookup("kernels", { value: { matched: false, facts: snippets.general, topics: Object.keys(snippets) } }, snippets)).toMatch(/on a miss/);
+    expect(checkLookup("latency tuning", { value: { matched: true, facts: Object.values(snippets).flat(), topics: [] } }, snippets)).toMatch(/shares no word/);
     expect(checkLookup("kernels", { value: { matched: false, facts: [], topics: Object.keys(snippets) } }, snippets)).toBeNull();
   });
 
