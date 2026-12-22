@@ -120,11 +120,21 @@ ok    find_contact: 26 of 45 different inputs got the same answer
 ok    fetch_posting: 1 of 51 different inputs got the same answer
 ```
 
-It would have fired on the first day. I ran it ten days later, when I already knew the answer, so this shows that the check works on my bug and not that it works on every agent.
+It would have fired on the first day. But I ran it ten days later, when I already knew the answer. So I tried it on agents that I did not build.
 
 It also has false alarms. `submit_draft` only says "accepted", so it is flat by design. My fixed resume tool is flat too, because it now always returns all four facts. A flat tool is a question to look into, not a verdict.
 
 The script is one file with no dependencies, and it needs only the Sentry CLI. It is also an agent skill, so you can ask your coding agent to run it on your project: [skills/flatline](https://github.com/ronaksarda/sendoff/tree/main/skills/flatline).
+
+### It found a real failure in someone else's agent
+
+I wrote the rules down first, then ran the check with default settings on 26,387 public tool calls: tau-bench, AgentDojo and the logs of 8 other contest projects.
+
+It flagged 6 different tools. Five only confirm an action. The sixth was real.
+
+AgentDojo publishes runs with a defence that removes a tool's answer when it looks like a prompt injection. In 97 tasks **without any attack**, it removed 229 of 420 answers. The bank transactions tool lost 27 of 27, and the agent kept asking for them.
+
+The authors already knew that this detector has too many false positives, and [their paper](https://arxiv.org/html/2406.13352v3) says so. My check found it from inputs and answers alone. It also missed a tool that lost 74 of 74 answers, because that tool takes no input. [All results are here](https://github.com/ronaksarda/sendoff/blob/main/results/outside/FINDINGS.md).
 
 ### A loop that repairs the tool from its own traces
 

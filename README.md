@@ -46,6 +46,8 @@ node skills/flatline/flatline.mjs <org>/<project> --period 14d
 
 On the calls from before the fix, it flags the resume tool: 222 of 226 different inputs got the same answer ([output](results/evidence/flatline-before-fix.txt)). It also flags tools that are flat by design, such as `submit_draft`, so read each result before you act on it.
 
+On 26,387 public tool calls from other projects, it flagged 6 different tools. One was a real failure in published AgentDojo runs, which the authors already knew about. Five only confirm an action. See [the findings](results/outside/FINDINGS.md).
+
 To use it as an agent skill, copy the `skills/flatline` folder into your agent's skills folder.
 
 ## The healing loop
