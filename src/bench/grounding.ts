@@ -241,6 +241,8 @@ export function summarize(runs: RunResult[], items: SheetItem[], labels: Record<
   return (["a", "b", "c"] as const).map((grounding) => {
     const mine = runs.filter((r) => r.grounding === grounding);
     const sent = mine.filter((r) => r.outcome === "sent");
+    const unlabelled = sent.find((r) => !labelsByRun.has(r.runId));
+    if (unlabelled) throw new Error(`Run ${unlabelled.runId} is not in the label sheet.`);
     const isFalse = (r: RunResult) => has(r, "invented", "exaggerated");
     const flagged = (r: RunResult) => (r.claimsUnsupported ?? 0) > 0;
     const input = mine.reduce((n, r) => n + r.inputTokens, 0);

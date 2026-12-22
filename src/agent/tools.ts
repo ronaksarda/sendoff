@@ -42,6 +42,8 @@ export interface AgentToolsDeps {
   persona: FakePersona;
   state: ToolRuntimeState;
   grounding?: Grounding;
+  /** False in live mode: the model writes the topic, so it could contain resume text. */
+  recordTopics?: boolean;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -53,6 +55,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function createAgentTools(deps: AgentToolsDeps) {
   const grounding = deps.grounding ?? "a";
   const facts = listFacts(deps.persona);
+  const safeTopic = (topic: string): string => {
+    if (deps.recordTopics) return topic.slice(0, 200);
+    return Object.hasOwn(deps.persona.snippets, topic.toLowerCase()) ? topic.toLowerCase() : "(not recorded)";
+  };
 
   const submitFreeDraft = tool({
     description:
@@ -304,7 +310,7 @@ export function createAgentTools(deps: AgentToolsDeps) {
                 code: "agent.loop_aborted",
                 level: "error",
                 message: "Duplicate tool call aborted by loop guard",
-                context: { runId: deps.runId, tool: "get_resume_snippets", topic },
+                context: { runId: deps.runId, tool: "get_resume_snippets", topic: safeTopic(topic) },
               });
               return {
                 aborted: true,
@@ -328,7 +334,7 @@ export function createAgentTools(deps: AgentToolsDeps) {
             op: "agent.tool",
             attributes: {
               grounding,
-              "resume.topic_requested": topic,
+              "resume.topic_requested": safeTopic(topic),
               "resume.topic_matched": !missed,
               "resume.fallback_used": fallbackUsed,
               "resume.facts_returned": snippets.length,
@@ -342,7 +348,7 @@ export function createAgentTools(deps: AgentToolsDeps) {
             code: "resume.topic_miss",
             level: "warning",
             message: "Resume topic not found; generic fallback returned",
-            context: { runId: deps.runId, topic, factsReturned: snippets.length, factsAvailable: facts.length },
+            context: { runId: deps.runId, topic: safeTopic(topic), factsReturned: snippets.length, factsAvailable: facts.length },
           });
         }
         deps.state.usedResumeSnippets.push(

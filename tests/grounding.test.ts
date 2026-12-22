@@ -64,6 +64,13 @@ describe("resume lookup", () => {
   });
 });
 
+describe("privacy", () => {
+  it("keeps the model's topic text out of Sentry unless recording is on", async () => {
+    await setup("a").tools.get_resume_snippets.execute!({ topic: "Alex phone 555" }, call);
+    expect(JSON.stringify(reportAgentIssueMock.mock.calls)).not.toContain("555");
+  });
+});
+
 describe("claim detector", () => {
   const check = (body: string) => checkClaims(body, facts, posting, persona);
 
@@ -79,6 +86,7 @@ describe("claim detector", () => {
 
   it("finds a link with no https prefix but allows Node.js and the posting's own domain", () => {
     expect(findUnknownDomains("Best,\ngithub.com/arivera-code", posting)).toEqual(["github.com/arivera-code"]);
+    expect(findUnknownDomains("See kernel.test and bit.ly/x", posting)).toEqual(["kernel.test", "bit.ly/x"]);
     expect(findUnknownDomains("Node.js work, harrow-kernel.test, jobs@other.test", posting)).toEqual([]);
   });
 });
@@ -104,8 +112,13 @@ describe("version C draft", () => {
     "I'd like to help test drivers. That queue also ran Kafka.",
     "I'd like to help cut power use by 40%.",
     "I'd like to build another FreeRTOS scheduler.",
+    "I'd like to learn your stack, having written parsers before.",
   ])("refuses: %s", (pitch) => {
     expect(checkFreeText({ ...good, pitch }, posting)).not.toEqual([]);
+  });
+
+  it("allows an honest wish to learn more", () => {
+    expect(checkFreeText({ ...good, pitch: "I'd like to learn more about the I2C drivers." }, posting)).toEqual([]);
   });
 
   it("asks for one correction, then sends neutral text", async () => {
@@ -146,5 +159,6 @@ describe("comparison", () => {
     expect(a).toMatchObject({ sent: 1, emailsWithInvented: 1, correctEmails: 0 });
     expect(c).toMatchObject({ sent: 1, emailsWithInvented: 0, correctEmails: 1 });
     expect(() => summarize([run({})], items, {})).toThrow(/no label/);
+    expect(() => summarize([run({ runId: "late" })], items, { [invented.id]: "invented" })).toThrow(/not in the label sheet/);
   });
 });

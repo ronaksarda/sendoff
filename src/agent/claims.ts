@@ -133,7 +133,7 @@ export function checkClaims(
 const PITCH_SHAPE =
   /^I(?:['’]d| would) (?:like|love) to (?:learn|help|build|test|write|add|measure|work|contribute|improve|explore|try|create|design)\b/i;
 const IMPLIED =
-  /\b(?:my|we|our|experience\w*|background|skills?|expertise|proficien\w+|familiar\w*|years?|previous(?:ly)?|already|again|another|more|same|like the|track record|portfolio|proven|used|built|wrote|made|shipped|trained|learned|led|ran)\b/i;
+  /\b(?:my|we|our|experience\w*|background|skills?|expertise|proficien\w+|familiar\w*|years?|previous(?:ly)?|already|again|another|(?<!learn )more|same|having|have|had|been|written|taught|done|worked|interned|studied|contributed|like the|track record|portfolio|proven|used|built|wrote|made|shipped|trained|learned|led|ran)\b/i;
 
 /** Strict check for the only text the model writes in version C. Returns the sentences it refuses. */
 export function checkFreeText(parts: GroundedParts, posting: Posting): string[] {
@@ -153,11 +153,14 @@ export function checkFreeText(parts: GroundedParts, posting: Posting): string[] 
   return [...bad];
 }
 
-const BARE_DOMAIN = /\b(?:[a-z0-9-]+\.)+(?:com|org|net|io|dev|ai|app|me|co|test|invalid)\b(?:\/[^\s)>"']*)?/gi;
+const BARE_DOMAIN = /\b(?:[a-z0-9-]+\.)+(?:com|org|net|io|dev|ai|app|me|co|xyz|gg|ly|uk|in|tech|page|link|site|test|invalid)\b(?:\/[^\s)>"']*)?/gi;
 
 /** Links without https://, such as github.com/x, that appear nowhere in the posting. */
 export function findUnknownDomains(text: string, posting: Posting): string[] {
   const allowed = `${posting.url} ${posting.text} ${posting.companySiteText} ${posting.company}`.toLowerCase();
   const withoutEmails = text.replace(/[^\s@]+@[^\s@]+/g, " ");
-  return (withoutEmails.match(BARE_DOMAIN) ?? []).filter((d) => !allowed.includes(d.toLowerCase()));
+  return (withoutEmails.match(BARE_DOMAIN) ?? []).filter((d) => {
+    const literal = d.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return !new RegExp(`(?:^|[^a-z0-9.-])${literal}(?![a-z0-9-])`).test(allowed);
+  });
 }

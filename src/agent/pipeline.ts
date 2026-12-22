@@ -144,6 +144,7 @@ export async function runApplicationPipeline(
         persona: opts.persona,
         state,
         grounding,
+        recordTopics: opts.mode === "benchmark",
       });
 
       const learnedRules = opts.learnedRules ?? [];
