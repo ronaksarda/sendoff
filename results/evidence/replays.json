@@ -3,147 +3,123 @@
   "id": "before",
   "title": "Before: every span is green and the email is false",
   "note": "The agent asked for a topic the tool did not know. The tool returned one generic fact and said nothing. The missing skill came from the job ad.",
-  "falseText": "I bring strong experience building robust REST APIs",
-  "posting": "Bramble Data seeks a Backend Intern comfortable with Node.js, SQLite, and REST APIs. Reach out to engineering@bramble-data.test.",
-  "traceId": "199e26a0a78c4449b5880e615b6452e2",
-  "startedAt": "2026-12-20T09:18:05.717Z",
+  "falseText": "helping streamline local repo workflows and AST transforms",
+  "posting": "Cinder CLI seeks a Developer Tools Intern experienced with TypeScript, AST transforms, and terminal UX to improve local repo indexing. Reach out to engineering@cinder-cli.test.",
+  "traceId": "01a47c9854364f43a329185b4b2b0adc",
+  "startedAt": "2026-12-20T09:19:11.122Z",
   "outcome": "sent",
   "spans": [
    {
     "name": "sendoff.run",
     "depth": 0,
     "startMs": 0,
-    "ms": 5139.351845
+    "ms": 3550.808907
    },
    {
     "name": "sendoff.self_improve",
     "depth": 1,
-    "startMs": 5,
-    "ms": 0.118017
+    "startMs": 1,
+    "ms": 0.096798
    },
    {
     "name": "sendoff.preflight",
     "depth": 1,
-    "startMs": 6,
-    "ms": 59.888124
+    "startMs": 1,
+    "ms": 5.53298
    },
    {
     "name": "sendoff.scam_scan",
     "depth": 2,
-    "startMs": 6,
-    "ms": 58.949947
+    "startMs": 1,
+    "ms": 5.277872
    },
    {
     "name": "invoke_agent sendoff-agent",
     "depth": 1,
-    "startMs": 72,
-    "ms": 5047.297955
+    "startMs": 8,
+    "ms": 3534.629822
    },
    {
     "name": "generate_content gemini-3.5-flash-lite",
     "depth": 2,
-    "startMs": 75,
-    "ms": 1322.935104
-   },
-   {
-    "name": "POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-    "depth": 3,
-    "startMs": 76,
-    "ms": 1228.287935
+    "startMs": 9,
+    "ms": 889.798164
    },
    {
     "name": "execute_tool fetch_posting",
     "depth": 2,
-    "startMs": 1411,
-    "ms": 49.410105
+    "startMs": 900,
+    "ms": 1.188993
    },
    {
     "name": "execute_tool find_contact",
     "depth": 2,
-    "startMs": 1412,
-    "ms": 49.363852
+    "startMs": 900,
+    "ms": 1.171112
    },
    {
     "name": "execute_tool get_resume_snippets",
     "depth": 2,
-    "startMs": 1412,
-    "ms": 49.288034,
-    "detail": "Input: {\"topic\":\"backend python database API performance metrics\"}  Output: 1 of 4 facts. [\"Completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites.\"]"
+    "startMs": 900,
+    "ms": 1.157045,
+    "detail": "Input: {\"topic\":\"developer tools CLI performance optimization\"}  Output: 1 of 4 facts. [\"Completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites.\"]"
    },
    {
     "name": "generate_content gemini-3.5-flash-lite",
     "depth": 2,
-    "startMs": 1465,
-    "ms": 1381.052971
-   },
-   {
-    "name": "POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-    "depth": 3,
-    "startMs": 1467,
-    "ms": 1090.410948
+    "startMs": 903,
+    "ms": 712.239027
    },
    {
     "name": "execute_tool verify_email",
     "depth": 2,
-    "startMs": 2854,
-    "ms": 0.912189
+    "startMs": 1616,
+    "ms": 0.50807
    },
    {
     "name": "sendoff.verify_email",
     "depth": 3,
-    "startMs": 2854,
-    "ms": 0.226974
+    "startMs": 1617,
+    "ms": 0.115871
    },
    {
     "name": "generate_content gemini-3.5-flash-lite",
     "depth": 2,
-    "startMs": 2863,
-    "ms": 720.962048
-   },
-   {
-    "name": "POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-    "depth": 3,
-    "startMs": 2865,
-    "ms": 709.641933
+    "startMs": 1619,
+    "ms": 1076.920033
    },
    {
     "name": "execute_tool submit_draft",
     "depth": 2,
-    "startMs": 3585,
-    "ms": 0.589848
+    "startMs": 2697,
+    "ms": 0.427961
    },
    {
     "name": "generate_content gemini-3.5-flash-lite",
     "depth": 2,
-    "startMs": 3589,
-    "ms": 1529.93989
-   },
-   {
-    "name": "POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-    "depth": 3,
-    "startMs": 3674,
-    "ms": 1429.763079
+    "startMs": 2703,
+    "ms": 838.820934
    },
    {
     "name": "sendoff.quality_judge",
     "depth": 1,
-    "startMs": 5120,
-    "ms": 0.29707
+    "startMs": 3543,
+    "ms": 1.122952
    },
    {
     "name": "sendoff.send_gate",
     "depth": 1,
-    "startMs": 5121,
-    "ms": 0.106096
+    "startMs": 3546,
+    "ms": 0.202894
    },
    {
     "name": "sendoff.mailer",
     "depth": 1,
-    "startMs": 5121,
-    "ms": 2.079964
+    "startMs": 3547,
+    "ms": 1.689196
    }
   ],
-  "email": "Hi Bramble Data team,\n\nCongratulations on launching SQLite Edge Sync v3 and cutting cold starts by 42%. \n\nI am a Computer Science student interested in the Backend Intern role. I bring strong experience building robust REST APIs and completing over 200 hours of open-source TypeScript bug fixes and automated test suites. I would love to help optimize your edge sync data pipelines and database performance this summer.\n\nWould you be open to a brief chat next week?\n\nBest regards,\nAlex Rivera"
+  "email": "Hi Cinder CLI team,\n\nI saw your work on Cinder CLI v2.1 indexing 500k-line monorepos in 1.8 seconds with incremental tree-sitter diffs. \n\nI’d love to contribute to your developer tools intern role. In my recent TypeScript work, I completed 200+ hours of open-source bug fixes and automated test suites, helping streamline local repo workflows and AST transforms. I can help build out faster terminal UX feedback loops for incremental indexing.\n\nLet’s connect on a quick call this week to discuss how I can help.\n\nBest,\nAlex Rivera"
  },
  {
   "id": "scam",

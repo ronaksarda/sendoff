@@ -10,7 +10,7 @@ export interface ModelPricePer1M {
  * Free-tier Gemini and local Ollama runs cost $0 actual.
  */
 export const MODEL_LIST_PRICES_PER_1M: Record<string, ModelPricePer1M> = {
-  "gemini/gemini-3.5-flash-lite": { inputUsd: 0.1, outputUsd: 0.4 },
+  "gemini/gemini-3.5-flash-lite": { inputUsd: 0.3, outputUsd: 2.5 },
   "gemini/gemini-2.5-flash": { inputUsd: 0.15, outputUsd: 0.6 },
   "ollama/qwen3.5:4b": { inputUsd: 0, outputUsd: 0 },
 };

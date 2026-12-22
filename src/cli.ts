@@ -88,7 +88,7 @@ if (cmd.startsWith("bench:grounding")) {
   } else if (cmd === "bench:grounding:report") {
     g.writeReport();
   } else {
-    await g.runAll(Number(parseArg("--max-runs", "200")));
+    await g.runAll(Number(parseArg("--max-runs", "200")), process.argv.includes("--older"));
   }
   process.exit(0);
 }

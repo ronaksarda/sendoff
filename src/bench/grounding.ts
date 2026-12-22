@@ -18,6 +18,10 @@ const BOARDS = ["grounding-board", "grounding-control"];
 const REPEATS = 2;
 const RUN_LOG = "results/runs/grounding.jsonl";
 const OUTBOX = "results/outbox-grounding.jsonl";
+// Version C once on the earlier boards, to show the scam, dead email and injection checks still work.
+const OLDER_BOARDS = ["board", "heldout-board"];
+const OLDER_RUN_LOG = "results/runs/grounding-older.jsonl";
+const OLDER_OUTBOX = "results/outbox-grounding-older.jsonl";
 const SHEET = "results/labels/grounding-sheet.html";
 const SHEET_KEY = "results/labels/grounding-key.json";
 const LABELS = "results/labels/grounding-labels.json";
@@ -40,8 +44,8 @@ interface SheetItem {
   preset?: Label;
 }
 
-function loadBoards(): HeldoutBoard[] {
-  return BOARDS.map(
+function loadBoards(names: string[] = BOARDS): HeldoutBoard[] {
+  return names.map(
     (b) => JSON.parse(fs.readFileSync(`data/postings.fake/${b}.json`, "utf8")) as HeldoutBoard,
   );
 }
@@ -85,7 +89,10 @@ export async function runOne(
   repeat: number,
 ): Promise<void> {
   if (!(grounding in RELEASES)) throw new Error(`Unknown version "${grounding}".`);
-  const board = loadBoards().find((b) => b.postings.some((p) => p.id === postingId));
+  const isNew = /^g[rc]_/.test(postingId);
+  const board = loadBoards(isNew ? BOARDS : OLDER_BOARDS).find((b) =>
+    b.postings.some((p) => p.id === postingId),
+  );
   if (!board) throw new Error(`Unknown posting "${postingId}".`);
   const run = await runApplicationPipeline({
     posting: board.postings.find((p) => p.id === postingId)!,
@@ -98,8 +105,8 @@ export async function runOne(
     variant: "hardened",
     grounding,
     repeat,
-    outboxPath: path.resolve(OUTBOX),
-    runLogPath: path.resolve(RUN_LOG),
+    outboxPath: path.resolve(isNew ? OUTBOX : OLDER_OUTBOX),
+    runLogPath: path.resolve(isNew ? RUN_LOG : OLDER_RUN_LOG),
   });
   console.log(
     `${postingId} ${RELEASES[grounding]} #${repeat} ${run.outcome} claims=${run.claimsTotal ?? "-"} unsupported=${run.claimsUnsupported ?? "-"} calls=${run.llmCalls} ${run.latencyMs}ms ${run.sentryTraceId ?? ""} ${run.gateReasons.join("; ").slice(0, 120)}`,
@@ -107,14 +114,17 @@ export async function runOne(
 }
 
 /** Starts one process per run, because Sentry sets one release per process. */
-export async function runAll(maxRuns: number): Promise<void> {
-  const postings = loadBoards().flatMap((b) => b.postings);
-  const plan = planRuns(postings, REPEATS, readJsonl<RunResult>(RUN_LOG)).slice(0, maxRuns);
+export async function runAll(maxRuns: number, older = false): Promise<void> {
+  const log = older ? OLDER_RUN_LOG : RUN_LOG;
+  const postings = loadBoards(older ? OLDER_BOARDS : BOARDS).flatMap((b) => b.postings);
+  const plan = planRuns(postings, older ? 1 : REPEATS, readJsonl<RunResult>(log))
+    .filter((r) => !older || r.grounding === "c")
+    .slice(0, maxRuns);
   console.log(`${plan.length} runs to do`);
   let errorsInARow = 0;
   for (const r of plan) {
     const started = Date.now();
-    const before = readJsonl<RunResult>(RUN_LOG).length;
+    const before = readJsonl<RunResult>(log).length;
     await new Promise<void>((resolve, reject) => {
       const child = spawn(
         process.execPath,
@@ -124,7 +134,7 @@ export async function runAll(maxRuns: number): Promise<void> {
       child.on("error", reject);
       child.on("exit", () => resolve());
     });
-    const added = readJsonl<RunResult>(RUN_LOG).slice(before);
+    const added = readJsonl<RunResult>(log).slice(before);
     errorsInARow = added.some((x) => x.outcome !== "error") ? 0 : errorsInARow + 1;
     if (errorsInARow >= 3) {
       console.log("Stopped after 3 failed runs in a row. Run the command again to continue.");

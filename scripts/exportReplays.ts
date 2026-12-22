@@ -30,7 +30,7 @@ const TEXT = {
   before: {
     title: "Before: every span is green and the email is false",
     note: "The agent asked for a topic the tool did not know. The tool returned one generic fact and said nothing. The missing skill came from the job ad.",
-    falseText: "I bring strong experience building robust REST APIs",
+    falseText: "helping streamline local repo workflows and AST transforms",
   },
   after: {
     title: "After: the same posting with version C",
@@ -59,6 +59,7 @@ const replays: Replay[] = (["before", "after", "scam"] as const).flatMap((id, i)
     const result = isLookup
       ? (JSON.parse(String(a["gen_ai.tool.call.result"])) as { output: { snippets: unknown[] } }).output.snippets
       : null;
+    if (s.op.startsWith("http")) return; // The model call span above it shows the same time.
     spans.push({
       name: s.description || s.op,
       depth,

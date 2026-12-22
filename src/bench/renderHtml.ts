@@ -149,7 +149,7 @@ footer{padding-top:48px;padding-bottom:48px}
 <header><b>Sendoff</b><a href="#try">Try it</a>${report ? '<a href="#results">Results</a>' : ""}<a href="#traces">Recorded traces</a><a href="https://github.com/ronaksarda/sendoff">Code</a></header>
 <main>
 <h1>My job agent scored 0% failures. Its emails were not true.</h1>
-<p class="lead">Sendoff writes internship applications. Every check passed on the email below, but the student never built REST APIs. The words came from the job ad.</p>
+<p class="lead">Sendoff writes internship applications. Every check passed on the email below. The marked words describe work the student never did. They come from the job ad.</p>
 ${
   before
     ? `<div class="cols">

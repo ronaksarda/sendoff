@@ -11,9 +11,9 @@ describe("renderResultsHtml", () => {
   const html = fs.readFileSync(outPath, "utf8");
 
   it("shows the ad, all four resume facts and the false sentence highlighted", () => {
-    expect(html).toContain("Node.js, SQLite, and REST APIs");
+    expect(html).toContain("AST transforms");
     expect(html).toContain("Reduced P95 API latency by 38%");
-    expect(html).toContain("<mark>I bring strong experience building robust REST APIs</mark>");
+    expect(html).toContain("<mark>helping streamline local repo workflows and AST transforms</mark>");
   });
 
   it("offers every preset, a company field and the privacy note", () => {
