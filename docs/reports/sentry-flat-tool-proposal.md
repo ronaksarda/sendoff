@@ -6,7 +6,7 @@ An agent tool can be broken with status `ok`. My resume lookup returned the same
 
 `gen_ai.tool.call.arguments` and `gen_ai.tool.call.result` are enough to find this. For each tool, compare the number of different inputs with the share that got the most common answer.
 
-I wrote it as one file on top of `sentry explore`: https://github.com/ronaksarda/sendoff/tree/main/skills/flatline
+I wrote it as one file on top of `sentry explore`: https://github.com/ronaksarda/sendoff/tree/grounding/skills/flatline
 
 **What I measured**
 

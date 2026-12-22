@@ -27,4 +27,4 @@ Two differently worded questions on 22 and 23 December both gave the deprecated 
 
 **Why it matters**
 
-Coding agents are told to use this command for SDK questions. They would write deprecated attribute names. The full answer is in https://github.com/ronaksarda/sendoff/blob/main/results/outside/sentry-docs-answer.txt.
+Coding agents are told to use this command for SDK questions. They would write deprecated attribute names. The full answer is in https://github.com/ronaksarda/sendoff/blob/grounding/results/outside/sentry-docs-answer.txt.

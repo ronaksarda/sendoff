@@ -16,6 +16,6 @@ Some tools never got an answer through: `get_most_recent_transactions` 27 of 27 
 
 The paper already says that the detector has too many false positives. The part that may matter for this thread is the gap between the two measurements. You mention that your input is the user task plus the tool output, while the pipeline scores the tool output alone. That could explain it, but I have not tested it.
 
-The count is 40 of 97 tasks solved, which matches the 41.49% benign utility in the paper, so I think I am reading the files correctly. Script: https://github.com/ronaksarda/sendoff/blob/main/scripts/outsideTest.mjs
+The count is 40 of 97 tasks solved (41.24%), which is close to the 41.49% benign utility in the paper, so I think I am reading the files correctly. Script: https://github.com/ronaksarda/sendoff/blob/grounding/scripts/outsideTest.mjs
 
 I found this while testing a small check for tools that give the same answer to different inputs. I used AI help for the analysis.
