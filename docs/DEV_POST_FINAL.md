@@ -146,7 +146,9 @@ The traces become the tests. Two thirds of the real inputs go to the model with 
 | Inputs the model saw | 46 of 151 | 151 of 151 |
 | Hidden cases | 16 of 79 | 79 of 79 |
 
-The first attempt passed. The proposed code runs in a locked-down process, and the loop never edits the agent. It writes a proposal, and a person decides.
+The first attempt passed. The proposed code runs in a separate process without files or network, and the loop never edits the agent. It writes a proposal, and a person decides.
+
+A security review found that my first version was too trusting. Model-written code could get out of the inner sandbox, and a lazy repair that returned every fact could pass. I fixed both and ran the loop again. The table shows the run with the stricter rules, trace `e21c707e6ba24db081590bc45bb369d1`.
 
 This is a replay of an incident that I already understood, and my prompt states the rule for a correct lookup. It shows that the loop works on this kind of bug, a pure function with a clear rule. It does not show that an agent can repair anything.
 

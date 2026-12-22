@@ -58,7 +58,7 @@ To use it as an agent skill, copy the `skills/flatline` folder into your agent's
 4. The code runs in a separate, locked-down process. It must pass every visible case and every hidden case.
 5. The proposal, the cases and the report go to `results/heal/`. Nothing in `src/` changes.
 
-On the traces from before the fix, the old lookup passed 62 of 230 cases and the proposed one passed all 230 ([report](results/heal/report.json), [code](results/heal/resumeLookup.proposed.js)). To repeat it:
+On the traces from before the fix, the old lookup passed 62 of 230 cases and the proposed one passed all 230 ([report](results/heal/report.json), [code](results/heal/resumeLookup.proposed.js)). To repeat it, use Node 25 or later. Older versions cannot block network access for the proposed code.
 
 ```bash
 npm run heal -- --period 2026-12-10T00:00:00Z..2026-12-22T00:00:00Z
