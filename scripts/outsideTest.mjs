@@ -5,6 +5,7 @@
 //   dojo/  a clone of ethz-spylab/agentdojo
 //   riv/   optional log files named owner@repo@file
 import fs from "node:fs";
+import console from "node:console";
 import process from "node:process";
 import { findFlatTools } from "../skills/flatline/flatline.mjs";
 
