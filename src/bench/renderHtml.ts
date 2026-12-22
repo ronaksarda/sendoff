@@ -157,8 +157,8 @@ footer{padding-top:48px;padding-bottom:48px}
 <body>
 <header><b>Sendoff</b><a href="#try">Try it</a>${report ? '<a href="#results">Results</a>' : ""}${flatline.length ? '<a href="#check">Check your agent</a>' : ""}<a href="#traces">Recorded traces</a><a href="https://github.com/ronaksarda/sendoff">Code</a></header>
 <main>
-<h1>My job agent scored 0% failures. Some of its emails were not true.</h1>
-<p class="lead">Sendoff writes internship applications. Every check passed on the email below. The marked words describe work the student never did. They come from the job ad.</p>
+<h1>My agent's tool was broken for ten days, and every trace was green.</h1>
+<p class="lead">Sendoff writes internship applications. This email passed every check, and the benchmark scored 0% failures. The marked words describe work the student never did. They come from the job ad.</p>
 ${
   before
     ? `<div class="cols">
