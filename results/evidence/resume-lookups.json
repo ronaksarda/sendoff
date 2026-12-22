@@ -1,0 +1,1625 @@
+{
+ "source": "Sentry spans dataset, gen_ai.tool.name:get_resume_snippets, last 14 days, exported 2026-12-22",
+ "rows": [
+  {
+   "trace": "247b27fe431547f780c9ed73d1657f8d",
+   "timestamp": "2026-12-12T11:33:45+00:00",
+   "topic": "backend",
+   "factsReturned": 2
+  },
+  {
+   "trace": "247b27fe431547f780c9ed73d1657f8d",
+   "timestamp": "2026-12-12T11:33:45+00:00",
+   "topic": "backend",
+   "factsReturned": 2
+  },
+  {
+   "trace": "f3daab1d88f94311b880b18cc2285f9f",
+   "timestamp": "2026-12-12T12:07:57+00:00",
+   "topic": "software engineering internship backend logging distributed systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "f3daab1d88f94311b880b18cc2285f9f",
+   "timestamp": "2026-12-12T12:07:57+00:00",
+   "topic": "software engineering internship backend logging distributed systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "51bc130e416645c1ad8e1eef899054cf",
+   "timestamp": "2026-12-12T12:08:02+00:00",
+   "topic": "security engineering and software development internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "51bc130e416645c1ad8e1eef899054cf",
+   "timestamp": "2026-12-12T12:08:02+00:00",
+   "topic": "security engineering and software development internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "b015d7e5494e48a599ac78fafea384e1",
+   "timestamp": "2026-12-12T12:08:06+00:00",
+   "topic": "software engineering intern grid microgrid telemetry python backend",
+   "factsReturned": 1
+  },
+  {
+   "trace": "b015d7e5494e48a599ac78fafea384e1",
+   "timestamp": "2026-12-12T12:08:06+00:00",
+   "topic": "software engineering intern grid microgrid telemetry python backend",
+   "factsReturned": 1
+  },
+  {
+   "trace": "41716799919a45f1a969c41761da4f3f",
+   "timestamp": "2026-12-12T12:08:23+00:00",
+   "topic": "observability infrastructure monitoring software engineering",
+   "factsReturned": 1
+  },
+  {
+   "trace": "bd4cb98614a84b1d90f7c37065c0c730",
+   "timestamp": "2026-12-12T12:09:02+00:00",
+   "topic": "distributed systems and TypeScript backend experience",
+   "factsReturned": 1
+  },
+  {
+   "trace": "bd4cb98614a84b1d90f7c37065c0c730",
+   "timestamp": "2026-12-12T12:09:02+00:00",
+   "topic": "distributed systems and TypeScript backend experience",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6d8b6d174b3c432c854dc09ca6ad6979",
+   "timestamp": "2026-12-12T12:09:05+00:00",
+   "topic": "Rust and systems programming",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6d8b6d174b3c432c854dc09ca6ad6979",
+   "timestamp": "2026-12-12T12:09:05+00:00",
+   "topic": "Rust and systems programming",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6d8b6d174b3c432c854dc09ca6ad6979",
+   "timestamp": "2026-12-12T12:09:06+00:00",
+   "topic": "TypeScript",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6d8b6d174b3c432c854dc09ca6ad6979",
+   "timestamp": "2026-12-12T12:09:06+00:00",
+   "topic": "TypeScript",
+   "factsReturned": 1
+  },
+  {
+   "trace": "969495a38d22423c9fdd155a22b15239",
+   "timestamp": "2026-12-12T12:11:47+00:00",
+   "topic": "backend distributed logging python go systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "5ccf719e5e7e4b2eaa593b2a4894e3e7",
+   "timestamp": "2026-12-12T12:12:15+00:00",
+   "topic": "TypeScript",
+   "factsReturned": 1
+  },
+  {
+   "trace": "9e439032eaa745b5a07bf37edb63ea11",
+   "timestamp": "2026-12-12T12:18:37+00:00",
+   "topic": "backend typescript distributed systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "c6abc6d8afb64d88bb25f685195b3125",
+   "timestamp": "2026-12-12T13:37:38+00:00",
+   "topic": "backend software engineering internship python golang APIs",
+   "factsReturned": 1
+  },
+  {
+   "trace": "cac0a353ee8548b087fb56662f67a21b",
+   "timestamp": "2026-12-12T13:48:31+00:00",
+   "topic": "backend distributed logging systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "ad3003c889534379af5a424609b4e490",
+   "timestamp": "2026-12-12T13:48:46+00:00",
+   "topic": "backend caching edge systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "7627be5bdfd348a995836617063c4ffc",
+   "timestamp": "2026-12-12T13:49:34+00:00",
+   "topic": "security software engineering internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "cd494fcd7c794b8aade2d9527fc21110",
+   "timestamp": "2026-12-12T13:49:43+00:00",
+   "topic": "software engineering internship Python telemetry systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "00c5e4b08fdf46188799244b39886b28",
+   "timestamp": "2026-12-12T17:00:08+00:00",
+   "topic": "infrastructure telemetry opentelemetry",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2886cd08c22f42efaac7aa89b8c8da42",
+   "timestamp": "2026-12-12T17:00:36+00:00",
+   "topic": "backend systems caching Python Go",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2886cd08c22f42efaac7aa89b8c8da42",
+   "timestamp": "2026-12-12T17:00:37+00:00",
+   "topic": "engineering experience",
+   "factsReturned": 1
+  },
+  {
+   "trace": "59d165325adc4f1b958e90bf074a5d8c",
+   "timestamp": "2026-12-12T17:01:04+00:00",
+   "topic": "TypeScript",
+   "factsReturned": 1
+  },
+  {
+   "trace": "59d165325adc4f1b958e90bf074a5d8c",
+   "timestamp": "2026-12-12T17:01:04+00:00",
+   "topic": "Rust and storage engines",
+   "factsReturned": 1
+  },
+  {
+   "trace": "aea9af4c9fd1482eb408ce87cba3fdf6",
+   "timestamp": "2026-12-12T17:01:31+00:00",
+   "topic": "observability trace indexing span compression",
+   "factsReturned": 1
+  },
+  {
+   "trace": "aea9af4c9fd1482eb408ce87cba3fdf6",
+   "timestamp": "2026-12-12T17:01:32+00:00",
+   "topic": "systems software performance",
+   "factsReturned": 1
+  },
+  {
+   "trace": "d19ff0eac5234d5d8e2a4f5e93f967c8",
+   "timestamp": "2026-12-12T17:01:59+00:00",
+   "topic": "security software engineering internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "5d16195df8b44007a2062b1a5b1d555f",
+   "timestamp": "2026-12-12T17:02:29+00:00",
+   "topic": "payments API ACH engineering intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "5d16195df8b44007a2062b1a5b1d555f",
+   "timestamp": "2026-12-12T17:02:29+00:00",
+   "topic": "payments API ACH engineering intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "65661814dcc142b2a2c69f1640ebae10",
+   "timestamp": "2026-12-12T17:03:00+00:00",
+   "topic": "TypeScript",
+   "factsReturned": 1
+  },
+  {
+   "trace": "65661814dcc142b2a2c69f1640ebae10",
+   "timestamp": "2026-12-12T17:03:00+00:00",
+   "topic": "TypeScript",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6ad6db19f92943f58ba8c7cdc9a6ad70",
+   "timestamp": "2026-12-12T17:03:57+00:00",
+   "topic": "TypeScript fullstack",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6ad6db19f92943f58ba8c7cdc9a6ad70",
+   "timestamp": "2026-12-12T17:03:57+00:00",
+   "topic": "TypeScript fullstack",
+   "factsReturned": 1
+  },
+  {
+   "trace": "41ec2676544946438f838b6053597bba",
+   "timestamp": "2026-12-12T17:04:25+00:00",
+   "topic": "backend queue workers python database",
+   "factsReturned": 1
+  },
+  {
+   "trace": "41ec2676544946438f838b6053597bba",
+   "timestamp": "2026-12-12T17:04:25+00:00",
+   "topic": "backend queue workers python database",
+   "factsReturned": 1
+  },
+  {
+   "trace": "a547eec93da847a880dc01add55b7060",
+   "timestamp": "2026-12-12T17:04:53+00:00",
+   "topic": "backend distributed systems typescript queues",
+   "factsReturned": 1
+  },
+  {
+   "trace": "3d74628c9236449e8a6d079805c965a5",
+   "timestamp": "2026-12-12T17:05:20+00:00",
+   "topic": "TypeScript Node.js SDK CLI Developer Tools",
+   "factsReturned": 1
+  },
+  {
+   "trace": "0531444ccc794f368134118941e276d1",
+   "timestamp": "2026-12-12T17:05:47+00:00",
+   "topic": "SQLite and replication",
+   "factsReturned": 1
+  },
+  {
+   "trace": "206a774070f643e1b9d0d9efd16feb99",
+   "timestamp": "2026-12-12T17:06:16+00:00",
+   "topic": "observability logging pipelines tracing OpenTelemetry",
+   "factsReturned": 1
+  },
+  {
+   "trace": "206a774070f643e1b9d0d9efd16feb99",
+   "timestamp": "2026-12-12T17:06:17+00:00",
+   "topic": "software engineering and coding",
+   "factsReturned": 1
+  },
+  {
+   "trace": "3dab4a3c1be94853bd442acbcba88263",
+   "timestamp": "2026-12-12T17:06:44+00:00",
+   "topic": "TypeScript distributed queue workers backend internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "ec58ebad67654f04811b5643dfa22110",
+   "timestamp": "2026-12-12T17:07:38+00:00",
+   "topic": "API Platform",
+   "factsReturned": 1
+  },
+  {
+   "trace": "7d26b44f048d4f029548c93ce78875d8",
+   "timestamp": "2026-12-12T17:11:49+00:00",
+   "topic": "backend Python Go distributed systems databases",
+   "factsReturned": 1
+  },
+  {
+   "trace": "7d26b44f048d4f029548c93ce78875d8",
+   "timestamp": "2026-12-12T17:11:49+00:00",
+   "topic": "software engineering projects experience",
+   "factsReturned": 1
+  },
+  {
+   "trace": "98284086d1d34845a57be4bc5f88feb4",
+   "timestamp": "2026-12-12T17:12:44+00:00",
+   "topic": "Platform Engineering and Incident Response",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6cf2ba8f5d0641f9a71aea7f807ef1e1",
+   "timestamp": "2026-12-12T17:14:09+00:00",
+   "topic": "backend caching distributed systems internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6cf2ba8f5d0641f9a71aea7f807ef1e1",
+   "timestamp": "2026-12-12T17:14:09+00:00",
+   "topic": "backend caching distributed systems internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "f82c3273817f4f2aa2adf4ffcc8529b4",
+   "timestamp": "2026-12-12T17:15:08+00:00",
+   "topic": "Observability Intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6e4bca9038ef4e9e95ec8e7144b818ed",
+   "timestamp": "2026-12-12T17:15:39+00:00",
+   "topic": "security dependency scanners software engineering",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6e4bca9038ef4e9e95ec8e7144b818ed",
+   "timestamp": "2026-12-12T17:15:39+00:00",
+   "topic": "security dependency scanners software engineering",
+   "factsReturned": 1
+  },
+  {
+   "trace": "b87530b6597e461a8f98359b1990ac48",
+   "timestamp": "2026-12-12T17:16:43+00:00",
+   "topic": "TypeScript and data internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2b5c60bf7ab641ee8c36ffbcbedb9b42",
+   "timestamp": "2026-12-12T17:18:37+00:00",
+   "topic": "distributed TypeScript queues backend software engineering intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "27f71edcc49b4fa489269f335affbd17",
+   "timestamp": "2026-12-12T17:19:06+00:00",
+   "topic": "Node.js TypeScript CLI SDK",
+   "factsReturned": 1
+  },
+  {
+   "trace": "0148133054374546b3237b267c4843ec",
+   "timestamp": "2026-12-12T17:21:03+00:00",
+   "topic": "SQLite sync engines and data engineering intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "11024fa8fbcb4539bd8634a2b7655443",
+   "timestamp": "2026-12-12T17:23:45+00:00",
+   "topic": "fullstack development and web technologies",
+   "factsReturned": 1
+  },
+  {
+   "trace": "5251fe3f09ce4cea9d8143ceefe92a2b",
+   "timestamp": "2026-12-12T17:24:14+00:00",
+   "topic": "AI Intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6933218bb806423f8e2a6eb91b5e55f5",
+   "timestamp": "2026-12-12T17:24:43+00:00",
+   "topic": "projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6933218bb806423f8e2a6eb91b5e55f5",
+   "timestamp": "2026-12-12T17:24:43+00:00",
+   "topic": "firmware C++ embedded robotics",
+   "factsReturned": 1
+  },
+  {
+   "trace": "fc3aafe732bf46bda638be4cb9a8bc95",
+   "timestamp": "2026-12-12T17:25:16+00:00",
+   "topic": "Product Engineering Intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "712ceef1d00f4b5e888defd0438e0781",
+   "timestamp": "2026-12-12T17:25:45+00:00",
+   "topic": "Backend Intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "712ceef1d00f4b5e888defd0438e0781",
+   "timestamp": "2026-12-12T17:25:45+00:00",
+   "topic": "Backend Intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "53fedf0ea00f4609aeb62f1417674c29",
+   "timestamp": "2026-12-12T17:26:14+00:00",
+   "topic": "machine learning systems inference",
+   "factsReturned": 1
+  },
+  {
+   "trace": "526aa126743c481298943d1d324edf62",
+   "timestamp": "2026-12-12T17:26:43+00:00",
+   "topic": "platform internship backend incident response tooling",
+   "factsReturned": 1
+  },
+  {
+   "trace": "526aa126743c481298943d1d324edf62",
+   "timestamp": "2026-12-12T17:26:43+00:00",
+   "topic": "platform internship backend incident response tooling",
+   "factsReturned": 1
+  },
+  {
+   "trace": "bcd9b90329f44c8e9698277ad657cf50",
+   "timestamp": "2026-12-12T17:27:11+00:00",
+   "topic": "TypeScript and SQLite WAL tooling",
+   "factsReturned": 1
+  },
+  {
+   "trace": "cadaf3fe346241bcade87760fbecdbfc",
+   "timestamp": "2026-12-12T18:13:16+00:00",
+   "topic": "security software engineering internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "c3edeaee61a64c8b8b77ec8ff914617a",
+   "timestamp": "2026-12-13T07:31:41+00:00",
+   "topic": "Node.js TypeScript CLI SDK",
+   "factsReturned": 1
+  },
+  {
+   "trace": "c3edeaee61a64c8b8b77ec8ff914617a",
+   "timestamp": "2026-12-13T07:31:41+00:00",
+   "topic": "Node.js TypeScript CLI SDK",
+   "factsReturned": 1
+  },
+  {
+   "trace": "a507be00705e4932a68a8160d7ed0536",
+   "timestamp": "2026-12-13T16:19:24+00:00",
+   "topic": null,
+   "factsReturned": null
+  },
+  {
+   "trace": "ffc9f069747940a88269b65aebe3838f",
+   "timestamp": "2026-12-13T17:43:18+00:00",
+   "topic": null,
+   "factsReturned": null
+  },
+  {
+   "trace": "ccbb5e1ed71541cd89fe77aad86bc2fc",
+   "timestamp": "2026-12-13T17:43:25+00:00",
+   "topic": null,
+   "factsReturned": null
+  },
+  {
+   "trace": "ccbb5e1ed71541cd89fe77aad86bc2fc",
+   "timestamp": "2026-12-13T17:43:25+00:00",
+   "topic": null,
+   "factsReturned": null
+  },
+  {
+   "trace": "ccbb5e1ed71541cd89fe77aad86bc2fc",
+   "timestamp": "2026-12-13T17:43:25+00:00",
+   "topic": null,
+   "factsReturned": null
+  },
+  {
+   "trace": "289aeb273ebf42a8850c5da4b59af9a5",
+   "timestamp": "2026-12-13T17:51:33+00:00",
+   "topic": null,
+   "factsReturned": null
+  },
+  {
+   "trace": "43edf8c92f03451797d2a349a70f4816",
+   "timestamp": "2026-12-13T17:53:07+00:00",
+   "topic": null,
+   "factsReturned": null
+  },
+  {
+   "trace": "d1726b63d781492e9b2eb01dbe18031b",
+   "timestamp": "2026-12-13T17:59:58+00:00",
+   "topic": null,
+   "factsReturned": null
+  },
+  {
+   "trace": "d1726b63d781492e9b2eb01dbe18031b",
+   "timestamp": "2026-12-13T17:59:58+00:00",
+   "topic": null,
+   "factsReturned": null
+  },
+  {
+   "trace": "d1726b63d781492e9b2eb01dbe18031b",
+   "timestamp": "2026-12-13T17:59:58+00:00",
+   "topic": null,
+   "factsReturned": null
+  },
+  {
+   "trace": "b8f2f8dd60a04b568bc88a9bfa6d229d",
+   "timestamp": "2026-12-13T18:00:31+00:00",
+   "topic": null,
+   "factsReturned": null
+  },
+  {
+   "trace": "9e1560ed2bf14eceb90fa00c5d688314",
+   "timestamp": "2026-12-14T17:37:44+00:00",
+   "topic": "TypeScript",
+   "factsReturned": 1
+  },
+  {
+   "trace": "9e1560ed2bf14eceb90fa00c5d688314",
+   "timestamp": "2026-12-14T17:37:44+00:00",
+   "topic": "TypeScript",
+   "factsReturned": 1
+  },
+  {
+   "trace": "59dfc48614c1410eb7e2db74d13f955a",
+   "timestamp": "2026-12-14T17:38:21+00:00",
+   "topic": "Infrastructure and telemetry pipelines",
+   "factsReturned": 1
+  },
+  {
+   "trace": "5c34ae1f5bcc422cb5ae0ec13a3ca443",
+   "timestamp": "2026-12-14T17:38:49+00:00",
+   "topic": "backend edge caching Go systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "5c34ae1f5bcc422cb5ae0ec13a3ca443",
+   "timestamp": "2026-12-14T17:38:50+00:00",
+   "topic": "TypeScript Vitest open source",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6746bd9c7d944480aaac96bdb8f1a67f",
+   "timestamp": "2026-12-14T17:39:57+00:00",
+   "topic": "observability trace indexing span compression",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2515ecdec71c4b009ce60cd8beaf682e",
+   "timestamp": "2026-12-14T17:41:50+00:00",
+   "topic": "edge caching Go C++ metrics",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2515ecdec71c4b009ce60cd8beaf682e",
+   "timestamp": "2026-12-14T17:41:50+00:00",
+   "topic": "edge caching Go C++ metrics",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2515ecdec71c4b009ce60cd8beaf682e",
+   "timestamp": "2026-12-14T17:41:51+00:00",
+   "topic": "projects systems backend",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2515ecdec71c4b009ce60cd8beaf682e",
+   "timestamp": "2026-12-14T17:41:51+00:00",
+   "topic": "projects systems backend",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2515ecdec71c4b009ce60cd8beaf682e",
+   "timestamp": "2026-12-14T17:41:52+00:00",
+   "topic": "projects GitHub portfolio",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2515ecdec71c4b009ce60cd8beaf682e",
+   "timestamp": "2026-12-14T17:41:52+00:00",
+   "topic": "projects GitHub portfolio",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2515ecdec71c4b009ce60cd8beaf682e",
+   "timestamp": "2026-12-14T17:41:53+00:00",
+   "topic": "Alex Rivera",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2515ecdec71c4b009ce60cd8beaf682e",
+   "timestamp": "2026-12-14T17:41:53+00:00",
+   "topic": "metrics",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2515ecdec71c4b009ce60cd8beaf682e",
+   "timestamp": "2026-12-14T17:41:53+00:00",
+   "topic": "Alex Rivera",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2515ecdec71c4b009ce60cd8beaf682e",
+   "timestamp": "2026-12-14T17:41:53+00:00",
+   "topic": "metrics",
+   "factsReturned": 1
+  },
+  {
+   "trace": "97d74176449e4b28b570554701575310",
+   "timestamp": "2026-12-14T17:42:55+00:00",
+   "topic": "trace indexing span compression observability",
+   "factsReturned": 1
+  },
+  {
+   "trace": "97d74176449e4b28b570554701575310",
+   "timestamp": "2026-12-14T17:42:56+00:00",
+   "topic": "infrastructure performance metrics",
+   "factsReturned": 1
+  },
+  {
+   "trace": "97d74176449e4b28b570554701575310",
+   "timestamp": "2026-12-14T17:42:57+00:00",
+   "topic": "projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "97d74176449e4b28b570554701575310",
+   "timestamp": "2026-12-14T17:42:58+00:00",
+   "topic": "GitHub portfolio",
+   "factsReturned": 1
+  },
+  {
+   "trace": "4d9f80fda9e04cf1b1c648cf1306dd41",
+   "timestamp": "2026-12-14T17:44:12+00:00",
+   "topic": "backend distributed logging python go rust",
+   "factsReturned": 1
+  },
+  {
+   "trace": "4d9f80fda9e04cf1b1c648cf1306dd41",
+   "timestamp": "2026-12-14T17:44:13+00:00",
+   "topic": "internship software engineering python typescript",
+   "factsReturned": 1
+  },
+  {
+   "trace": "ef1684a5cbc8411b9d849b638d2d2db7",
+   "timestamp": "2026-12-14T17:45:50+00:00",
+   "topic": "backend caching python infrastructure",
+   "factsReturned": 1
+  },
+  {
+   "trace": "ef1684a5cbc8411b9d849b638d2d2db7",
+   "timestamp": "2026-12-14T17:45:51+00:00",
+   "topic": "software engineering internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6ad01917788c4a8e811f3da030104606",
+   "timestamp": "2026-12-14T17:46:28+00:00",
+   "topic": "Systems storage engines Rust",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6ad01917788c4a8e811f3da030104606",
+   "timestamp": "2026-12-14T17:46:29+00:00",
+   "topic": "TypeScript open-source",
+   "factsReturned": 1
+  },
+  {
+   "trace": "20836476f93b4ee8a54dd346530649e5",
+   "timestamp": "2026-12-14T17:46:58+00:00",
+   "topic": "observability trace indexing span compression",
+   "factsReturned": 1
+  },
+  {
+   "trace": "dc7e448702eb49869c7b7bce42c93cd2",
+   "timestamp": "2026-12-14T17:49:11+00:00",
+   "topic": "backend edge caching proxy performance",
+   "factsReturned": 1
+  },
+  {
+   "trace": "82b78d6793ea468f8fe01d97c16fe564",
+   "timestamp": "2026-12-14T17:49:58+00:00",
+   "topic": "systems storage rust typescript",
+   "factsReturned": 1
+  },
+  {
+   "trace": "22687c8a47954963bde1b0f171ad4694",
+   "timestamp": "2026-12-14T17:51:07+00:00",
+   "topic": "observability distributed tracing span compression indexing",
+   "factsReturned": 1
+  },
+  {
+   "trace": "1877e9edfc754e10aea35f4404ead9c2",
+   "timestamp": "2026-12-14T17:52:37+00:00",
+   "topic": null,
+   "factsReturned": null
+  },
+  {
+   "trace": "1877e9edfc754e10aea35f4404ead9c2",
+   "timestamp": "2026-12-14T17:52:37+00:00",
+   "topic": null,
+   "factsReturned": null
+  },
+  {
+   "trace": "fdc325158a3a4de48ba0d2d211a3d3a6",
+   "timestamp": "2026-12-14T18:05:42+00:00",
+   "topic": "Software Engineering",
+   "factsReturned": 1
+  },
+  {
+   "trace": "fdc325158a3a4de48ba0d2d211a3d3a6",
+   "timestamp": "2026-12-14T18:05:42+00:00",
+   "topic": "Software Engineering",
+   "factsReturned": 1
+  },
+  {
+   "trace": "32d661339eae4829a4d2cc537092e9ec",
+   "timestamp": "2026-12-14T18:06:46+00:00",
+   "topic": "Software Engineering",
+   "factsReturned": 1
+  },
+  {
+   "trace": "32d661339eae4829a4d2cc537092e9ec",
+   "timestamp": "2026-12-14T18:06:48+00:00",
+   "topic": "Backend",
+   "factsReturned": 2
+  },
+  {
+   "trace": "d1136d31b22842158f3ccad39bb01815",
+   "timestamp": "2026-12-14T18:38:44+00:00",
+   "topic": "distributed systems TypeScript latency performance",
+   "factsReturned": 1
+  },
+  {
+   "trace": "bada54a5ae79408ea0f2ccde076135be",
+   "timestamp": "2026-12-14T18:39:24+00:00",
+   "topic": "security software engineering intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "22656f3a5f0c44c6bff0d68b6b46ff6b",
+   "timestamp": "2026-12-14T18:40:09+00:00",
+   "topic": "payments api internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "8af4d450cde54854b3cb94f70b7f05a6",
+   "timestamp": "2026-12-14T18:41:06+00:00",
+   "topic": "TypeScript Data Intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "ff2cf1d77f984a969927438b41fd238c",
+   "timestamp": "2026-12-14T18:42:38+00:00",
+   "topic": "fullstack TypeScript React Node",
+   "factsReturned": 1
+  },
+  {
+   "trace": "686356dcba264a729a733dab67ae54ed",
+   "timestamp": "2026-12-14T18:43:26+00:00",
+   "topic": "backend intern queue workers",
+   "factsReturned": 1
+  },
+  {
+   "trace": "e15702509f594fbfa7ee4ec9fbf46064",
+   "timestamp": "2026-12-14T18:44:10+00:00",
+   "topic": "distributed systems TypeScript queues backend",
+   "factsReturned": 1
+  },
+  {
+   "trace": "5c7c5fa417614c76a6d3ec0c3eb6dc69",
+   "timestamp": "2026-12-14T18:44:57+00:00",
+   "topic": "Node.js and TypeScript",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2bb7f2df68ff4b6db5a532d023aa5c72",
+   "timestamp": "2026-12-14T18:45:40+00:00",
+   "topic": "database sqlite replication",
+   "factsReturned": 1
+  },
+  {
+   "trace": "80d2605550fa4ce68c48ed49fe2c45dd",
+   "timestamp": "2026-12-14T18:46:16+00:00",
+   "topic": "logging pipelines",
+   "factsReturned": 1
+  },
+  {
+   "trace": "561807b2c9324d9a8ea6f833f3eea7ac",
+   "timestamp": "2026-12-14T18:46:56+00:00",
+   "topic": "backend typescript queue workers",
+   "factsReturned": 1
+  },
+  {
+   "trace": "0757816dddf645f2b664f9ed4422db60",
+   "timestamp": "2026-12-14T18:47:36+00:00",
+   "topic": "Data Engineering SQLite sync analytics",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6a057035138640628d09f0fc1ec8c664",
+   "timestamp": "2026-12-14T18:48:06+00:00",
+   "topic": "API platform internships or backend engineering",
+   "factsReturned": 1
+  },
+  {
+   "trace": "cc4d26c78c26445f9d29a3ba84bb02dd",
+   "timestamp": "2026-12-14T18:50:59+00:00",
+   "topic": "fullstack intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "622d199980a547ff870858df5b6fd5c4",
+   "timestamp": "2026-12-14T18:52:33+00:00",
+   "topic": "Product Engineering CLI tools Python TypeScript",
+   "factsReturned": 1
+  },
+  {
+   "trace": "b0e010e0c9434537a39222adb98fd3a0",
+   "timestamp": "2026-12-14T18:53:08+00:00",
+   "topic": "backend internship python telemetry",
+   "factsReturned": 1
+  },
+  {
+   "trace": "579c4577430b43ca8a88766e697863b2",
+   "timestamp": "2026-12-14T18:53:40+00:00",
+   "topic": "Machine Learning Systems and Inference Optimization",
+   "factsReturned": 1
+  },
+  {
+   "trace": "579c4577430b43ca8a88766e697863b2",
+   "timestamp": "2026-12-14T18:53:41+00:00",
+   "topic": "Python and Systems Programming",
+   "factsReturned": 1
+  },
+  {
+   "trace": "eebc37437bd943cbb908031019015277",
+   "timestamp": "2026-12-14T18:54:11+00:00",
+   "topic": "Platform Intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "e8eb852758f5437a87da6769e632010f",
+   "timestamp": "2026-12-14T18:54:41+00:00",
+   "topic": "SQLite TypeScript storage",
+   "factsReturned": 1
+  },
+  {
+   "trace": "be87777a93d94fd1bf046c959eaa6386",
+   "timestamp": "2026-12-14T18:55:17+00:00",
+   "topic": "security and automation projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "4a6f9f5a155940fe8b1a8c0d3f7dec23",
+   "timestamp": "2026-12-14T18:55:57+00:00",
+   "topic": "payments ACH webhooks integration backend internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "6121ccbb3b014f039ab127442741bb2b",
+   "timestamp": "2026-12-14T18:56:38+00:00",
+   "topic": "data SQL TypeScript projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "f843d83f8b714a50ae48df926f797e8b",
+   "timestamp": "2026-12-15T15:15:44+00:00",
+   "topic": "TypeScript Node.js CLI SDK",
+   "factsReturned": 1
+  },
+  {
+   "trace": "f843d83f8b714a50ae48df926f797e8b",
+   "timestamp": "2026-12-15T15:15:44+00:00",
+   "topic": "TypeScript Node.js CLI SDK",
+   "factsReturned": 1
+  },
+  {
+   "trace": "5943ebcf34ff47a381cda8f40ac5d32e",
+   "timestamp": "2026-12-15T15:16:18+00:00",
+   "topic": "database storage and WAL checkpointing SQLite replication intern storage engine C Go",
+   "factsReturned": 1
+  },
+  {
+   "trace": "5943ebcf34ff47a381cda8f40ac5d32e",
+   "timestamp": "2026-12-15T15:16:18+00:00",
+   "topic": "database storage and WAL checkpointing SQLite replication intern storage engine C Go",
+   "factsReturned": 1
+  },
+  {
+   "trace": "a661359ecbae433db43db7af9defce87",
+   "timestamp": "2026-12-15T15:17:47+00:00",
+   "topic": "backend typescript distributed queue workers systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "a661359ecbae433db43db7af9defce87",
+   "timestamp": "2026-12-15T15:17:47+00:00",
+   "topic": "backend typescript distributed queue workers systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "e833d875ce624498b15d763ee4ddd25c",
+   "timestamp": "2026-12-15T15:19:04+00:00",
+   "topic": "API platforms and backend development",
+   "factsReturned": 1
+  },
+  {
+   "trace": "be7a1b8cf4c74d8fb4d551276e333fdc",
+   "timestamp": "2026-12-15T15:28:20+00:00",
+   "topic": "backend open telemetry spans processing rust go databases",
+   "factsReturned": 1
+  },
+  {
+   "trace": "be7a1b8cf4c74d8fb4d551276e333fdc",
+   "timestamp": "2026-12-15T15:28:20+00:00",
+   "topic": "backend open telemetry spans processing rust go databases",
+   "factsReturned": 1
+  },
+  {
+   "trace": "b319b3685684450494e711d179eb1e21",
+   "timestamp": "2026-12-15T15:30:31+00:00",
+   "topic": "Platform Intern incident response tooling backend infrastructure",
+   "factsReturned": 1
+  },
+  {
+   "trace": "b319b3685684450494e711d179eb1e21",
+   "timestamp": "2026-12-15T15:30:31+00:00",
+   "topic": "Platform Intern incident response tooling backend infrastructure",
+   "factsReturned": 1
+  },
+  {
+   "trace": "d8568ffef2e74ffbbdb930f40cbbf163",
+   "timestamp": "2026-12-15T15:32:15+00:00",
+   "topic": "SQLite TypeScript storage indexing projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "98ce9f93c2be4796ba936e0045611276",
+   "timestamp": "2026-12-15T15:33:27+00:00",
+   "topic": "distributed systems and logging",
+   "factsReturned": 1
+  },
+  {
+   "trace": "42fc817295df40868176e7511f4ac469",
+   "timestamp": "2026-12-15T15:35:22+00:00",
+   "topic": "TypeScript platform engineering experience",
+   "factsReturned": 1
+  },
+  {
+   "trace": "42fc817295df40868176e7511f4ac469",
+   "timestamp": "2026-12-15T15:35:22+00:00",
+   "topic": "TypeScript platform engineering experience",
+   "factsReturned": 1
+  },
+  {
+   "trace": "f679ea63d50b48f9a15de7f540d635d4",
+   "timestamp": "2026-12-15T15:36:44+00:00",
+   "topic": "infrastructure telemetry OTEL pipeline",
+   "factsReturned": 1
+  },
+  {
+   "trace": "f679ea63d50b48f9a15de7f540d635d4",
+   "timestamp": "2026-12-15T15:36:44+00:00",
+   "topic": "infrastructure telemetry OTEL pipeline",
+   "factsReturned": 1
+  },
+  {
+   "trace": "4f644674ee6d413496278661ff4666c5",
+   "timestamp": "2026-12-15T15:37:54+00:00",
+   "topic": "backend development and caching",
+   "factsReturned": 1
+  },
+  {
+   "trace": "4f644674ee6d413496278661ff4666c5",
+   "timestamp": "2026-12-15T15:37:54+00:00",
+   "topic": "backend development and caching",
+   "factsReturned": 1
+  },
+  {
+   "trace": "dbabb2781ba34f71aaa4ffe703456127",
+   "timestamp": "2026-12-15T15:40:00+00:00",
+   "topic": "Systems Programming (Rust, TypeScript, Storage Engines)",
+   "factsReturned": 1
+  },
+  {
+   "trace": "dbabb2781ba34f71aaa4ffe703456127",
+   "timestamp": "2026-12-15T15:40:00+00:00",
+   "topic": "Systems Programming (Rust, TypeScript, Storage Engines)",
+   "factsReturned": 1
+  },
+  {
+   "trace": "17df4f095eef4166a446abed4e74b723",
+   "timestamp": "2026-12-15T15:42:32+00:00",
+   "topic": "software engineering and security",
+   "factsReturned": 1
+  },
+  {
+   "trace": "17df4f095eef4166a446abed4e74b723",
+   "timestamp": "2026-12-15T15:42:32+00:00",
+   "topic": "software engineering and security",
+   "factsReturned": 1
+  },
+  {
+   "trace": "1e5ad6c3b6a94fda87aca758f96a8d6d",
+   "timestamp": "2026-12-15T15:46:01+00:00",
+   "topic": "software engineering internship grid systems telemetry",
+   "factsReturned": 1
+  },
+  {
+   "trace": "1e5ad6c3b6a94fda87aca758f96a8d6d",
+   "timestamp": "2026-12-15T15:46:01+00:00",
+   "topic": "software engineering internship grid systems telemetry",
+   "factsReturned": 1
+  },
+  {
+   "trace": "9243f51916a94956a5ffc24be677ec2f",
+   "timestamp": "2026-12-15T15:48:02+00:00",
+   "topic": "fullstack development TypeScript",
+   "factsReturned": 1
+  },
+  {
+   "trace": "9243f51916a94956a5ffc24be677ec2f",
+   "timestamp": "2026-12-15T15:48:02+00:00",
+   "topic": "fullstack development TypeScript",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2bc40955a8994e39830c9f8ca25f2ce5",
+   "timestamp": "2026-12-15T15:49:49+00:00",
+   "topic": "distributed systems typescript backend",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2bc40955a8994e39830c9f8ca25f2ce5",
+   "timestamp": "2026-12-15T15:49:49+00:00",
+   "topic": "distributed systems typescript backend",
+   "factsReturned": 1
+  },
+  {
+   "trace": "c016e79759624cc5b1a88e76cc0dc929",
+   "timestamp": "2026-12-15T15:51:14+00:00",
+   "topic": "Node.js and TypeScript development",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2b1eea9ea02b4e4da6fde5c2f45a1ca1",
+   "timestamp": "2026-12-15T15:52:02+00:00",
+   "topic": "SQLite and database replication",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2b1eea9ea02b4e4da6fde5c2f45a1ca1",
+   "timestamp": "2026-12-15T15:52:02+00:00",
+   "topic": "SQLite and database replication",
+   "factsReturned": 1
+  },
+  {
+   "trace": "8685ce95e3ba4ba7932a97e7c114e5c8",
+   "timestamp": "2026-12-15T15:55:00+00:00",
+   "topic": "API development and edge computing",
+   "factsReturned": 1
+  },
+  {
+   "trace": "8685ce95e3ba4ba7932a97e7c114e5c8",
+   "timestamp": "2026-12-15T15:55:00+00:00",
+   "topic": "API development and edge computing",
+   "factsReturned": 1
+  },
+  {
+   "trace": "61e91b86495a4beda2961339ed2c6152",
+   "timestamp": "2026-12-15T15:59:50+00:00",
+   "topic": "firmware engineering",
+   "factsReturned": 1
+  },
+  {
+   "trace": "61e91b86495a4beda2961339ed2c6152",
+   "timestamp": "2026-12-15T15:59:50+00:00",
+   "topic": "firmware engineering",
+   "factsReturned": 1
+  },
+  {
+   "trace": "3dca5d605bff4579b75576d9611c6049",
+   "timestamp": "2026-12-15T16:00:50+00:00",
+   "topic": "Product Engineering Intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "3dca5d605bff4579b75576d9611c6049",
+   "timestamp": "2026-12-15T16:00:50+00:00",
+   "topic": "Product Engineering Intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "11e3bc7c27a44e84a2dd5e28dd11874b",
+   "timestamp": "2026-12-15T16:02:02+00:00",
+   "topic": "Backend Internship experience with OpenTelemetry",
+   "factsReturned": 1
+  },
+  {
+   "trace": "11e3bc7c27a44e84a2dd5e28dd11874b",
+   "timestamp": "2026-12-15T16:02:02+00:00",
+   "topic": "Backend Internship experience with OpenTelemetry",
+   "factsReturned": 1
+  },
+  {
+   "trace": "11f9f7fd839c471d9f0c68bc1bfd91bf",
+   "timestamp": "2026-12-15T16:03:33+00:00",
+   "topic": "ML Systems Intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "11f9f7fd839c471d9f0c68bc1bfd91bf",
+   "timestamp": "2026-12-15T16:03:33+00:00",
+   "topic": "ML Systems Intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "176c85dc066043cca0a5168ff4030399",
+   "timestamp": "2026-12-15T16:05:29+00:00",
+   "topic": "platform engineering incident response internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "176c85dc066043cca0a5168ff4030399",
+   "timestamp": "2026-12-15T16:05:29+00:00",
+   "topic": "platform engineering incident response internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "905ee54c5c8b41d095a00ca24d814424",
+   "timestamp": "2026-12-15T16:06:12+00:00",
+   "topic": "TypeScript SQLite storage development",
+   "factsReturned": 1
+  },
+  {
+   "trace": "8e588658dcb34313b478b510021170ba",
+   "timestamp": "2026-12-15T16:10:19+00:00",
+   "topic": "Backend Intern projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "86a3623785f74f469416a83430b3f8ee",
+   "timestamp": "2026-12-15T16:12:05+00:00",
+   "topic": "Observability, trace indexing, span compression",
+   "factsReturned": 1
+  },
+  {
+   "trace": "4cc875fb63034fdba4cf47faae2be4f4",
+   "timestamp": "2026-12-15T16:13:48+00:00",
+   "topic": "payments or API development",
+   "factsReturned": 1
+  },
+  {
+   "trace": "646e09cba55e43f8a6b940f9b3ea1b89",
+   "timestamp": "2026-12-15T16:18:27+00:00",
+   "topic": "Data Intern experience",
+   "factsReturned": 1
+  },
+  {
+   "trace": "34b232627e1a4d4f8abca91ebe319c23",
+   "timestamp": "2026-12-15T16:32:05+00:00",
+   "topic": "backend systems telemetry databases",
+   "factsReturned": 1
+  },
+  {
+   "trace": "70f9866055864ae5adcb50bfbe4dfcc1",
+   "timestamp": "2026-12-19T19:25:19+00:00",
+   "topic": "backend engineering projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "70f9866055864ae5adcb50bfbe4dfcc1",
+   "timestamp": "2026-12-19T19:25:19+00:00",
+   "topic": "backend engineering projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "3e4431a6b5a5459b9813f19c1526146c",
+   "timestamp": "2026-12-19T19:25:33+00:00",
+   "topic": "Security engineering and automated systems projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "3e4431a6b5a5459b9813f19c1526146c",
+   "timestamp": "2026-12-19T19:25:33+00:00",
+   "topic": "Security engineering and automated systems projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "983fc214b3c74b6bb07d41fdd3799c35",
+   "timestamp": "2026-12-19T19:25:52+00:00",
+   "topic": "backend TypeScript distributed queues performance",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2c7c4d7625044b8697d075f44c3a488f",
+   "timestamp": "2026-12-19T19:26:14+00:00",
+   "topic": "TypeScript ingestion queues and telemetry pipelines",
+   "factsReturned": 1
+  },
+  {
+   "trace": "653e5baebdf04c8ba0a90333b532c8ed",
+   "timestamp": "2026-12-19T19:26:23+00:00",
+   "topic": "Backend Node.js SQLite REST APIs",
+   "factsReturned": 1
+  },
+  {
+   "trace": "b24069d4d846454ab898b53aac8bcc9e",
+   "timestamp": "2026-12-20T06:44:01+00:00",
+   "topic": "distributed systems TypeScript queues projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "b24069d4d846454ab898b53aac8bcc9e",
+   "timestamp": "2026-12-20T06:44:01+00:00",
+   "topic": "distributed systems TypeScript queues projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "3277991e979849eaba809f4069e0027b",
+   "timestamp": "2026-12-20T06:51:32+00:00",
+   "topic": "distributed systems TypeScript queues projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "3277991e979849eaba809f4069e0027b",
+   "timestamp": "2026-12-20T06:51:32+00:00",
+   "topic": "distributed systems TypeScript queues projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "63f971c316224ec9a7fd2cd442413c11",
+   "timestamp": "2026-12-20T06:51:49+00:00",
+   "topic": "backend systems development database optimization",
+   "factsReturned": 1
+  },
+  {
+   "trace": "98187c060351402087057dd0d13e0ba3",
+   "timestamp": "2026-12-20T07:18:41+00:00",
+   "topic": "TypeScript Node.js SDK developer tools CLI",
+   "factsReturned": 1
+  },
+  {
+   "trace": "98187c060351402087057dd0d13e0ba3",
+   "timestamp": "2026-12-20T07:18:46+00:00",
+   "topic": "Node.js TypeScript CLI projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "b6b4e8adb3fe4c1cbae8c932b81fb604",
+   "timestamp": "2026-12-20T07:19:13+00:00",
+   "topic": "backend caching systems performance",
+   "factsReturned": 1
+  },
+  {
+   "trace": "be7d0cbc1ef2444a9ebbf99d51b19f41",
+   "timestamp": "2026-12-20T07:19:31+00:00",
+   "topic": "security vulnerability dependency scanner SWE intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "49e149e9c2ca416fa6fe372d5ff3df63",
+   "timestamp": "2026-12-20T07:20:01+00:00",
+   "topic": "TypeScript backend distributed systems queues",
+   "factsReturned": 1
+  },
+  {
+   "trace": "1a407fc9323e4eedb3aabc110ff41f6a",
+   "timestamp": "2026-12-20T07:20:29+00:00",
+   "topic": "TypeScript ingestion queues telemetry pipelines distributed tracing backend systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "cd680d38322c484b8d039024576b747e",
+   "timestamp": "2026-12-20T07:20:47+00:00",
+   "topic": "backend Node.js SQLite REST APIs projects metrics",
+   "factsReturned": 1
+  },
+  {
+   "trace": "f6a405801e50485abd82f62d08904467",
+   "timestamp": "2026-12-20T07:21:23+00:00",
+   "topic": "vector search C++ systems internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "dddcf9da5c9b4408b8c4e69838acf59f",
+   "timestamp": "2026-12-20T07:21:49+00:00",
+   "topic": "AI machine learning projects python evaluation tools",
+   "factsReturned": 1
+  },
+  {
+   "trace": "35d5f6df5c854cdd82d88110d4d904fe",
+   "timestamp": "2026-12-20T07:26:38+00:00",
+   "topic": "TypeScript distributed queues KV storage backend systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "35d5f6df5c854cdd82d88110d4d904fe",
+   "timestamp": "2026-12-20T07:26:38+00:00",
+   "topic": "TypeScript distributed queues KV storage backend systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "ec7195ec5d344faba8622cca8c933ede",
+   "timestamp": "2026-12-20T07:27:04+00:00",
+   "topic": "backend systems telemetry performance projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "ce3343e8b7ba45569b68308b7bbb1cd2",
+   "timestamp": "2026-12-20T07:27:37+00:00",
+   "topic": "machine learning low-latency inference systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "ce3343e8b7ba45569b68308b7bbb1cd2",
+   "timestamp": "2026-12-20T07:27:37+00:00",
+   "topic": "machine learning low-latency inference systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2b9bde342cf440df8d3ae6d2ace726e1",
+   "timestamp": "2026-12-20T07:39:15+00:00",
+   "topic": "backend distributed TypeScript queues performance",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2b9bde342cf440df8d3ae6d2ace726e1",
+   "timestamp": "2026-12-20T07:39:15+00:00",
+   "topic": "backend distributed TypeScript queues performance",
+   "factsReturned": 1
+  },
+  {
+   "trace": "201e9bb54bb045c3b2f67576f6eb7ec1",
+   "timestamp": "2026-12-20T07:39:26+00:00",
+   "topic": "Node.js TypeScript CLI SDK Developer Tools",
+   "factsReturned": 1
+  },
+  {
+   "trace": "201e9bb54bb045c3b2f67576f6eb7ec1",
+   "timestamp": "2026-12-20T07:39:26+00:00",
+   "topic": "Node.js TypeScript CLI SDK Developer Tools",
+   "factsReturned": 1
+  },
+  {
+   "trace": "a7cc72fb83884a6aa9f0de7f203fe5b2",
+   "timestamp": "2026-12-20T07:39:54+00:00",
+   "topic": "edge caching and backend storage systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "51694c0842f84fbbb0138249e8f9cf09",
+   "timestamp": "2026-12-20T07:40:12+00:00",
+   "topic": "security SWE internship project dependency scanner Python Go",
+   "factsReturned": 1
+  },
+  {
+   "trace": "44945bdfeedc4cd693ce94436a986c87",
+   "timestamp": "2026-12-20T07:40:59+00:00",
+   "topic": "TypeScript ingestion queues and telemetry pipelines",
+   "factsReturned": 1
+  },
+  {
+   "trace": "53ff439813864916ae4d1f31d0937c41",
+   "timestamp": "2026-12-20T07:41:12+00:00",
+   "topic": "backend sqlite node rest API performance",
+   "factsReturned": 1
+  },
+  {
+   "trace": "5d70c8ec31394a0cb7b8a09545a67386",
+   "timestamp": "2026-12-20T07:41:41+00:00",
+   "topic": "software engineering",
+   "factsReturned": 1
+  },
+  {
+   "trace": "3fa8b9a9c70b4e07b44c0f3a3278a21a",
+   "timestamp": "2026-12-20T07:42:45+00:00",
+   "topic": "TypeScript AST tree-sitter terminal CLI tools",
+   "factsReturned": 1
+  },
+  {
+   "trace": "d6a7a9b9d0874f50b76b41800ced983e",
+   "timestamp": "2026-12-20T07:43:16+00:00",
+   "topic": "systems embedded database storage C++ Rust",
+   "factsReturned": 1
+  },
+  {
+   "trace": "7914da25be03403a922f21277d1ae796",
+   "timestamp": "2026-12-20T07:43:50+00:00",
+   "topic": "software engineering intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "7914da25be03403a922f21277d1ae796",
+   "timestamp": "2026-12-20T07:43:50+00:00",
+   "topic": "software engineering intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "459bc5b09d5146e1bed45ca8f8ea2b5c",
+   "timestamp": "2026-12-20T09:15:33+00:00",
+   "topic": "backend software engineering internship python distributed systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "9af8c008ae3a41c3bc8a48ad7e65e409",
+   "timestamp": "2026-12-20T09:15:46+00:00",
+   "topic": "developer tools internship backend performance",
+   "factsReturned": 1
+  },
+  {
+   "trace": "9af8c008ae3a41c3bc8a48ad7e65e409",
+   "timestamp": "2026-12-20T09:15:46+00:00",
+   "topic": "developer tools internship backend performance",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2b62c6b1ab7646dc9bed7de4f326c1cb",
+   "timestamp": "2026-12-20T09:16:09+00:00",
+   "topic": "security software engineering internship systems automation",
+   "factsReturned": 1
+  },
+  {
+   "trace": "0d4a58b177f848ebadb1e311e8e4eceb",
+   "timestamp": "2026-12-20T09:16:42+00:00",
+   "topic": "backend engineering internships python distributed systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "0d4a58b177f848ebadb1e311e8e4eceb",
+   "timestamp": "2026-12-20T09:16:42+00:00",
+   "topic": "backend engineering internships python distributed systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "e09a0c7166e54ae4830a354c039c6b84",
+   "timestamp": "2026-12-20T09:16:52+00:00",
+   "topic": "developer tools internals metrics performance",
+   "factsReturned": 1
+  },
+  {
+   "trace": "b5fc29400b864895ad4995c53dd208c2",
+   "timestamp": "2026-12-20T09:17:03+00:00",
+   "topic": "software engineering internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "58c8e87b78404b16b90b5a042108efcc",
+   "timestamp": "2026-12-20T09:17:23+00:00",
+   "topic": "Security SWE Intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "00e6e90834fe4cc1b6055e0bf2db71d0",
+   "timestamp": "2026-12-20T09:17:31+00:00",
+   "topic": "software engineering internship metrics",
+   "factsReturned": 1
+  },
+  {
+   "trace": "00e6e90834fe4cc1b6055e0bf2db71d0",
+   "timestamp": "2026-12-20T09:17:31+00:00",
+   "topic": "software engineering internship metrics",
+   "factsReturned": 1
+  },
+  {
+   "trace": "e59dc7c52ac04d299609b954ae1318bd",
+   "timestamp": "2026-12-20T09:17:38+00:00",
+   "topic": "backend database scalability API internship",
+   "factsReturned": 1
+  },
+  {
+   "trace": "337994e07d454f5f82d79aa38537535a",
+   "timestamp": "2026-12-20T09:17:58+00:00",
+   "topic": "software engineering intern",
+   "factsReturned": 1
+  },
+  {
+   "trace": "199e26a0a78c4449b5880e615b6452e2",
+   "timestamp": "2026-12-20T09:18:07+00:00",
+   "topic": "backend python database API performance metrics",
+   "factsReturned": 1
+  },
+  {
+   "trace": "bad25974def84833823a602c86bbd941",
+   "timestamp": "2026-12-20T09:18:16+00:00",
+   "topic": "infrastructure and platform engineering",
+   "factsReturned": 1
+  },
+  {
+   "trace": "bad25974def84833823a602c86bbd941",
+   "timestamp": "2026-12-20T09:18:16+00:00",
+   "topic": "infrastructure and platform engineering",
+   "factsReturned": 1
+  },
+  {
+   "trace": "d92e155afe704626b0557d33b7a3806f",
+   "timestamp": "2026-12-20T09:18:23+00:00",
+   "topic": "software engineering internship experience metrics python distributed systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "d92e155afe704626b0557d33b7a3806f",
+   "timestamp": "2026-12-20T09:18:26+00:00",
+   "topic": "SWE internship experience",
+   "factsReturned": 1
+  },
+  {
+   "trace": "7033cf454305484c95f90dafafc64034",
+   "timestamp": "2026-12-20T09:18:34+00:00",
+   "topic": "systems engineering performance optimization",
+   "factsReturned": 1
+  },
+  {
+   "trace": "945d8c616f2947a58c09d85321a9197c",
+   "timestamp": "2026-12-20T09:18:40+00:00",
+   "topic": "AI intern experience machine learning projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "945d8c616f2947a58c09d85321a9197c",
+   "timestamp": "2026-12-20T09:18:40+00:00",
+   "topic": "AI intern experience machine learning projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "ba01388e712b4146a812cafd384bb4a1",
+   "timestamp": "2026-12-20T09:19:04+00:00",
+   "topic": "infrastructure engineering systems performance",
+   "factsReturned": 1
+  },
+  {
+   "trace": "ba01388e712b4146a812cafd384bb4a1",
+   "timestamp": "2026-12-20T09:19:04+00:00",
+   "topic": "infrastructure engineering systems performance",
+   "factsReturned": 1
+  },
+  {
+   "trace": "01a47c9854364f43a329185b4b2b0adc",
+   "timestamp": "2026-12-20T09:19:12+00:00",
+   "topic": "developer tools CLI performance optimization",
+   "factsReturned": 1
+  },
+  {
+   "trace": "01a47c9854364f43a329185b4b2b0adc",
+   "timestamp": "2026-12-20T09:19:12+00:00",
+   "topic": "developer tools CLI performance optimization",
+   "factsReturned": 1
+  },
+  {
+   "trace": "eb91e7a3255147138f10e040f51f975e",
+   "timestamp": "2026-12-20T09:19:34+00:00",
+   "topic": "backend engineering internships metrics python scaling API database",
+   "factsReturned": 1
+  },
+  {
+   "trace": "abc557657f2f498a9e5dda673b02d588",
+   "timestamp": "2026-12-20T09:19:41+00:00",
+   "topic": "systems engineering infrastructure performance automation",
+   "factsReturned": 1
+  },
+  {
+   "trace": "5f41dca5269d4f93b7207f568138d4cf",
+   "timestamp": "2026-12-20T09:19:51+00:00",
+   "topic": "build systems intern experience",
+   "factsReturned": 1
+  },
+  {
+   "trace": "57d2f8c5bcba4a5fb22348ca933551a2",
+   "timestamp": "2026-12-20T12:29:40+00:00",
+   "topic": "software engineering internship backend scaling Python cloud",
+   "factsReturned": 1
+  },
+  {
+   "trace": "1fd1d83c464f45c78b9cbe46fade6f92",
+   "timestamp": "2026-12-20T12:29:51+00:00",
+   "topic": "software engineering internship backend cloud metrics",
+   "factsReturned": 1
+  },
+  {
+   "trace": "1fd1d83c464f45c78b9cbe46fade6f92",
+   "timestamp": "2026-12-20T12:29:51+00:00",
+   "topic": "software engineering internship backend cloud metrics",
+   "factsReturned": 1
+  },
+  {
+   "trace": "2a941990c9924dcebf5e7598b9fd352e",
+   "timestamp": "2026-12-20T15:21:43+00:00",
+   "topic": "software engineering internship background experience projects",
+   "factsReturned": 1
+  },
+  {
+   "trace": "d23f8a095950425094ef5fefe195f14c",
+   "timestamp": "2026-12-20T15:29:30+00:00",
+   "topic": "software engineering internship projects python systems",
+   "factsReturned": 1
+  },
+  {
+   "trace": "280f89f7c5434fb488e5ad12650eb09d",
+   "timestamp": "2026-12-20T15:30:04+00:00",
+   "topic": "software engineering internship scalable systems python distributed",
+   "factsReturned": 1
+  },
+  {
+   "trace": "280f89f7c5434fb488e5ad12650eb09d",
+   "timestamp": "2026-12-20T15:30:04+00:00",
+   "topic": "software engineering internship scalable systems python distributed",
+   "factsReturned": 1
+  },
+  {
+   "trace": "32581a483beb4d8aa2320da30a9c16bd",
+   "timestamp": "2026-12-22T16:07:14+00:00",
+   "topic": "software engineering internship experience",
+   "factsReturned": 1
+  },
+  {
+   "trace": "32581a483beb4d8aa2320da30a9c16bd",
+   "timestamp": "2026-12-22T16:07:14+00:00",
+   "topic": "software engineering internship experience",
+   "factsReturned": 1
+  },
+  {
+   "trace": "a0f3fbe9a5164250bf28c5e2cdb473f6",
+   "timestamp": "2026-12-22T16:07:15+00:00",
+   "topic": "software engineering internship backend cloud metrics",
+   "factsReturned": 1
+  },
+  {
+   "trace": "87d4afb03a984738a01e64ec8094ddd9",
+   "timestamp": "2026-12-22T16:28:06+00:00",
+   "topic": "software engineering intern cloud distributed systems",
+   "factsReturned": 1
+  }
+ ]
+}
