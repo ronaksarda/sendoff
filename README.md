@@ -36,6 +36,18 @@ The resume tool knew three exact topic names. The model asked for free text, suc
 
 The code is in [src/agent/claims.ts](src/agent/claims.ts) and [src/agent/tools.ts](src/agent/tools.ts). The demo and live mode use version C.
 
+## Check your own agent
+
+A lookup that silently fails gives many different questions the same answer. [skills/flatline](skills/flatline/SKILL.md) finds that in Sentry traces. It is one file with no dependencies, and needs Node 20 or later and the [Sentry CLI](https://cli.sentry.dev), logged in.
+
+```bash
+node skills/flatline/flatline.mjs <org>/<project> --period 14d
+```
+
+On the calls from before the fix, it flags the resume tool: 222 of 226 different inputs got the same answer ([output](results/evidence/flatline-before-fix.txt)). It also flags tools that are flat by design, such as `submit_draft`, so read each result before you act on it.
+
+To use it as an agent skill, copy the `skills/flatline` folder into your agent's skills folder.
+
 ## Repeat the comparison
 
 ```bash

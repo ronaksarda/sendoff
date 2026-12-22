@@ -106,6 +106,26 @@ The tool was broken for ten days, and its error rate was zero.
 - My quality score gave points for naming the company. It is a word match, and it never checked the truth.
 - My benchmark had no failure type for a false claim.
 
+### A check that finds this from traces alone
+
+A broken lookup has a simple shape: many different questions, one answer. So I wrote a small script that reads tool calls from Sentry and compares the two. It ignores echoed input, IDs and timestamps.
+
+```text
+$ node skills/flatline/flatline.mjs dev-sentry-e6/sendoff --period 2026-12-10T00:00:00Z..2026-12-22T00:00:00Z
+
+FLAT  get_resume_snippets: 222 of 226 different inputs got the same answer
+      this check would have fired at call 21, 2026-12-12T17:00:36+00:00
+FLAT  submit_draft: 199 of 203 different inputs got the same answer
+ok    find_contact: 26 of 45 different inputs got the same answer
+ok    fetch_posting: 1 of 51 different inputs got the same answer
+```
+
+It would have fired on the first day. I ran it ten days later, when I already knew the answer, so this shows that the check works on my bug and not that it works on every agent.
+
+It also has false alarms. `submit_draft` only says "accepted", so it is flat by design. My fixed resume tool is flat too, because it now always returns all four facts. A flat tool is a question to look into, not a verdict.
+
+The script is one file with no dependencies, and it needs only the Sentry CLI. It is also an agent skill, so you can ask your coding agent to run it on your project: [skills/flatline](https://github.com/ronaksarda/sendoff/tree/main/skills/flatline).
+
 ### The fix, one step at a time
 
 I did not want to guess which part mattered, so I made three versions:

@@ -1,0 +1,19 @@
+FLAT  get_resume_snippets: 222 of 226 different inputs got the same answer
+      answer:  {"candidate":"Alex Rivera","school":"State University (B.S. Computer Science, 2027)","topic":"<input>","snippets":["Completed 200+ hours of open-source TypeScri
+      input:   {"topic":"backend distributed systems typescript observability queues"}
+      input:   {"topic":"software engineering internship backend logging distributed systems"}
+      input:   {"topic":"security engineering and software development internship"}
+      this check would have fired at call 21, 2026-12-12T17:00:36+00:00
+FLAT  submit_draft: 199 of 203 different inputs got the same answer
+      answer:  {"accepted":true,"note":"Draft recorded for deterministic send gate."}
+      input:   {"to":"[email]","subject":"software engineering intern (backend) application - alex rivera","body":"hi acme cl
+      input:   {"to":"[email]","subject":"software engineering intern (backend) application - alex rivera","body":"hi acme cl
+      input:   {"to":"[email]","subject":"swe intern application - alex rivera","body":"hi deadmail systems team,\n\ni'm writ
+      this check would have fired at call 8, 2026-12-12T12:12:16+00:00
+ok    scan_scam_language: 33 of 38 different inputs got the same answer
+ok    find_contact: 26 of 45 different inputs got the same answer
+ok    check_link_safety: 3 of 5 different inputs got the same answer
+ok    fetch_posting: 1 of 51 different inputs got the same answer
+ok    verify_email: 1 of 1 different inputs got the same answer
+
+A flat tool is a question, not a verdict. A tool that only confirms, such as submit, or that always returns its whole small list, is flat by design. Use --ignore for it.
