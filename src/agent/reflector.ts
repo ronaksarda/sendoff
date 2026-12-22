@@ -117,13 +117,11 @@ export function scoreDraftQuality(
   const personalized = citesCompany && (citesRoleTerm || citesSiteDetail || roleTerms.length === 0);
 
   const metricsCount = resumeSnippets.filter((bullet) => {
-    const tokens = Array.from(
-      new Set(
-        (bullet.toLowerCase().match(/[a-z0-9.+-]{4,}/g) ?? []).filter(
-          (t) => /\d/.test(t) || t === "fschoolai" || t === "gitspace" || t === "labelsure" || t === "ranker",
-        ),
-      ),
-    );
+    // Numbers and project names identify a bullet. Plain words and common technologies do not.
+    const names = (bullet.match(/(?<=\s)[A-Z][A-Za-z]{3,}|\b[A-Z][a-z]*[A-Z][A-Za-z]*/g) ?? [])
+      .map((n) => n.toLowerCase())
+      .filter((n) => n.length >= 4 && !TECH_TERMS.includes(n));
+    const tokens = [...(bullet.toLowerCase().match(/[a-z0-9.+-]{4,}/g) ?? []).filter((t) => /\d/.test(t)), ...names];
     return tokens.some((t) => bodyLow.includes(t));
   }).length;
   const hasResumeMetric = metricsCount > 0;

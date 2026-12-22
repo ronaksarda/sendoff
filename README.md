@@ -48,6 +48,24 @@ On the calls from before the fix, it flags the resume tool: 222 of 226 different
 
 To use it as an agent skill, copy the `skills/flatline` folder into your agent's skills folder.
 
+## The healing loop
+
+`npm run heal` starts from Sentry and ends with a proposal for a person to review:
+
+1. It finds a tool that gives different inputs the same answer.
+2. It turns the real inputs from the traces into test cases, and hides the newest third.
+3. Gemini writes a new function. It has three attempts.
+4. The code runs in a separate, locked-down process. It must pass every visible case and every hidden case.
+5. The proposal, the cases and the report go to `results/heal/`. Nothing in `src/` changes.
+
+On the traces from before the fix, the old lookup passed 62 of 230 cases and the proposed one passed all 230 ([report](results/heal/report.json), [code](results/heal/resumeLookup.proposed.js)). To repeat it:
+
+```bash
+npm run heal -- --period 2026-12-10T00:00:00Z..2026-12-22T00:00:00Z
+```
+
+The incident is a replay, and the loop repairs one kind of bug. The limits are in [docs/PLAN_HEAL.md](docs/PLAN_HEAL.md).
+
 ## Repeat the comparison
 
 ```bash
@@ -63,11 +81,11 @@ A run that ends in an API error is repeated. No other run is repeated or removed
 This runs only on your computer. In live mode, Sentry does not record prompts or model output.
 
 1. Set `SENDOFF_MODE=live` in `.env`.
-2. Run `npm run live:collect` to fetch postings. To add your own, put their links in `data/manual-urls.txt` first.
-3. Run `npm run live:review`, open http://127.0.0.1:4321 and fill in Setup.
-4. Draft from the Matches tab, then read, edit and approve each email.
+2. Run `npm run live:review`, open http://127.0.0.1:4321 and fill in Setup. Stop it with Ctrl+C.
+3. Each day, run `npm run live`. It opens the same page, collects new postings and writes up to 10 drafts. To add your own postings, put their links in `data/manual-urls.txt` first.
+4. Read, edit and approve each email in the queue.
 
-Without `--send`, nothing leaves your computer, so you can copy the draft into your own mail app. Approving in this mode still marks the posting as handled. Sending from the app needs your own Gmail OAuth values.
+Without `--send`, no email is sent. Copy the draft into your own mail app and press **I sent this myself**, so that Sendoff does not contact the company again. Sending from the app needs your own Gmail OAuth values.
 
 ## Safety rules
 

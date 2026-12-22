@@ -262,13 +262,15 @@ export class LiveQueueStore {
   ): QueuedItem & { approvalToken: string } {
     const token = crypto.randomBytes(24).toString("hex");
     const decidedAt = new Date().toISOString();
-    this.db
+    // One statement checks and claims the item, so two approvals at the same moment cannot both send.
+    const claimed = this.db
       .prepare(
         `UPDATE approval_queue
          SET status = 'approved', subject = ?, body = ?, approval_token = ?, decided_at = ?
-         WHERE id = ?`,
+         WHERE id = ? AND status = 'pending'`,
       )
       .run(subject, body, token, decidedAt, id);
+    if (Number(claimed.changes) !== 1) throw new Error(`Queue item ${id} is not waiting for approval.`);
     const updated = this.getItem(id);
     if (!updated || !updated.approvalToken) {
       throw new Error(`Queue item ${id} not found.`);
@@ -295,6 +297,15 @@ export class LiveQueueStore {
          ON CONFLICT(company_key) DO UPDATE SET rejected = 1, rejection_reason = excluded.rejection_reason`,
       )
       .run(key, item.company.trim(), reason);
+  }
+
+  /** Returns an approved item to the queue when nothing was sent. Keeps the human edits and drops the approval. */
+  returnToPending(id: number): void {
+    this.db
+      .prepare(
+        `UPDATE approval_queue SET status = 'pending', approval_token = NULL, decided_at = NULL WHERE id = ? AND status = 'approved'`,
+      )
+      .run(id);
   }
 
   markSent(id: number, gmailMessageId: string): void {

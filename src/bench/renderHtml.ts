@@ -1,3 +1,4 @@
+import type { HealReport } from "../heal/heal.js";
 import fs from "node:fs";
 import path from "node:path";
 import { listFacts } from "../agent/claims.js";
@@ -96,6 +97,8 @@ export function renderResultsHtml(
   const report = readJson<GroundingReport>(path.join(dir, "grounding-report.json"));
   const before = replays.find((r) => r.id === "before");
   const facts = listFacts(persona);
+  const heal = readJson<HealReport>(path.join(dir, "heal/report.json"));
+  const repaired = heal?.outcome === "repaired" ? heal.attempts.at(-1) : undefined;
   const flatlineFile = path.join(dir, "evidence/flatline-before-fix.txt");
   const flatline = fs.existsSync(flatlineFile)
     ? [...fs.readFileSync(flatlineFile, "utf8").matchAll(/^(FLAT|ok) +(\w+): (\d+) of (\d+) different/gm)]
@@ -197,6 +200,17 @@ ${
         .join("")}</ul></div>
 <p><code>get_resume_snippets</code> was the broken tool. The check would have flagged it on the first day, at call 21. <code>submit_draft</code> is a false alarm, because it only confirms. A flat tool is a question to look into, not a verdict.</p>
 <p><a href="https://github.com/ronaksarda/sendoff/tree/main/skills/flatline">Get the check</a>: one file, no dependencies. It needs Node and the Sentry CLI.</p>`
+    : ""
+}
+${
+  heal && repaired
+    ? `<h2 id="heal">The loop that repairs it</h2>
+<p>The traces become the tests. The model sees the older inputs and the errors they cause, and writes a new function. The newest inputs stay hidden until the end. Plain code decides, and a person approves the proposal.</p>
+<div class="scroll"><table><caption>Lookup cases that pass, from ${heal.inputs} real inputs in Sentry</caption>
+<thead><tr><th scope="col">Cases</th><th scope="col">Old lookup</th><th scope="col">Repaired lookup</th></tr></thead>
+<tbody><tr><th scope="row">Shown to the model</th><td>${heal.before.visiblePassed} of ${heal.visibleCases}</td><td>${repaired.visiblePassed} of ${heal.visibleCases}</td></tr>
+<tr><th scope="row">Hidden from the model</th><td>${heal.before.hiddenPassed} of ${heal.hiddenCases}</td><td>${repaired.hiddenPassed} of ${heal.hiddenCases}</td></tr></tbody></table></div>
+<p class="muted">Attempts: ${heal.attempts.length}. Model: ${esc(heal.model)}. Trace: <code>${esc(heal.traceId)}</code>. This is a replay of an incident that was already understood.</p>`
     : ""
 }
 <h2 id="traces">Recorded traces</h2>

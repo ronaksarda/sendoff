@@ -19,6 +19,7 @@
     "bench:grounding:report": "tsx src/cli.ts bench:grounding:report",
     "heal": "tsx src/cli.ts heal",
     "sentry:doctor": "tsx src/cli.ts sentry:doctor",
+    "live": "tsx src/cli.ts live",
     "live:collect": "tsx src/cli.ts live:collect",
     "live:draft": "tsx src/cli.ts live:draft",
     "live:review": "tsx src/cli.ts live:review",

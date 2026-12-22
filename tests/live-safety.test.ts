@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { LiveQueueStore } from "../src/approval/queue.js";
 import { startApprovalServer } from "../src/approval/server.js";
-import { sendGmailApproved, type ApprovedLiveEmail } from "../src/email/mailerGmail.js";
+import { encodeRfc2822, sendGmailApproved, type ApprovedLiveEmail } from "../src/email/mailerGmail.js";
 import { checkEmailSyntax, guessCompanyEmails } from "../src/email/verify.js";
 
 describe("M4 live safety, queue dedupe, and verify", () => {
@@ -87,7 +87,59 @@ describe("M4 live safety, queue dedupe, and verify", () => {
     const approved = store.approveItem(id2, "Intern", "Edited body");
     expect(approved.approvalToken.length).toBeGreaterThan(10);
     expect(approved.body).toBe("Edited body");
+    expect(() => store.approveItem(id2, "Intern", "Second click")).toThrow(/not waiting for approval/);
     store.close();
+  });
+
+  it("keeps a dry run in the queue, lets the student mark it as sent, and never handles an item twice", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sendoff-dry-"));
+    const store = new LiveQueueStore(path.join(dir, "sendoff.db"));
+    const id = store.enqueueDraft({
+      company: "Acme",
+      postingUrl: "https://acme.test/job",
+      to: "jobs@acme.test",
+      provenance: "posting",
+      verificationNote: "MX ok",
+      gatePass: true,
+      gateReasons: [],
+      subject: "Intern",
+      body: "Hi Acme team, I completed 200+ hours of open-source TypeScript bug fixes.",
+    });
+    const server = await startApprovalServer({ store, dryRun: true, dailyCap: 10, port: 0, sessionToken: "tok-1" });
+    const addr = server.address();
+    const port = typeof addr === "object" && addr ? addr.port : 0;
+    const post = (route: string, extra = "") =>
+      fetch(`http://127.0.0.1:${port}/${route}/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `sessionToken=tok-1${extra}`,
+        redirect: "manual",
+      });
+    try {
+      const approve = await post("approve");
+      // The gate may refuse against a real local resume. In both cases nothing may count as sent.
+      expect([303, 400]).toContain(approve.status);
+      expect(store.getItem(id)).toMatchObject({ status: "pending", approvalToken: null });
+      expect(store.getTodaySendCount()).toBe(0);
+      expect(store.shouldSkipCompany("Acme", 90)).toBe(false);
+
+      expect((await post("sent")).status).toBe(303);
+      expect(store.getItem(id)?.status).toBe("sent");
+      expect((await post("approve")).status).toBe(409);
+      expect((await post("reject")).status).toBe(409);
+      expect(store.getTodaySendCount()).toBe(1);
+    } finally {
+      server.closeAllConnections?.();
+      server.close();
+      store.close();
+    }
+  }, 30_000);
+
+  it("does not let a subject add email headers", () => {
+    const raw = Buffer.from(encodeRfc2822("a@b.test", "Hi\r\nBcc: x@evil.test", "Body"), "base64url").toString("utf8");
+    expect(raw.split("\r\n\r\n")[0]).not.toMatch(/^Bcc:/m);
+    const accented = Buffer.from(encodeRfc2822("a@b.test", "Café intern", "Body"), "base64url").toString("utf8");
+    expect(accented).toContain("Subject: =?UTF-8?B?");
   });
 
   it("validates email syntax and generates labeled guessed patterns", () => {

@@ -44,10 +44,14 @@ async function getAccessToken(opts: GmailSendOptions): Promise<string> {
   return data.access_token;
 }
 
-function encodeRfc2822(to: string, subject: string, body: string): string {
+export function encodeRfc2822(to: string, subject: string, body: string): string {
+  // A line break in a header would let the text add its own headers, such as Bcc.
+  const oneLine = (value: string) => value.replace(/[\r\n]+/g, " ").trim();
+  const cleanSubject = oneLine(subject);
   const raw = [
-    `To: ${to}`,
-    `Subject: ${subject}`,
+    `To: ${oneLine(to)}`,
+    `Subject: ${/^[\x20-\x7e]*$/.test(cleanSubject) ? cleanSubject : `=?UTF-8?B?${Buffer.from(cleanSubject, "utf8").toString("base64")}?=`}`,
+    "MIME-Version: 1.0",
     "Content-Type: text/plain; charset=utf-8",
     "",
     body,

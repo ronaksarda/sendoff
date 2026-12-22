@@ -188,6 +188,10 @@ function renderPage(opts: {
             <button type="submit" class="btn-pill">Approve &amp; ${dryRun ? "Dry-Run Send" : "Send via Gmail"} →</button>
           </div>
         </form>
+        <form method="POST" action="/sent/${item.id}" class="row-actions" style="margin-top:10px;">
+          ${tokenField}
+          <button type="submit" class="btn-outline">I sent this myself</button>
+        </form>
         <form method="POST" action="/reject/${item.id}" class="row-actions" style="margin-top:10px;">
           ${tokenField}
           <input name="reason" placeholder="Rejection reason (agent learns from this)" style="flex:1;">
@@ -1264,7 +1268,7 @@ export function startApprovalServer(opts: {
         return;
       }
 
-      if (pathname.startsWith("/approve/") || pathname.startsWith("/reject/")) {
+      if (/^\/(?:approve|reject|sent)\//.test(pathname)) {
         const id = Number(pathname.split("/")[2]);
         const item = opts.store.getItem(id);
         if (!item) {
@@ -1272,6 +1276,19 @@ export function startApprovalServer(opts: {
           res.end("Not found");
           return;
         }
+        // Stops a double click, a reload or an old tab from sending the same email twice.
+        if (item.status !== "pending") {
+          res.writeHead(409, { "Content-Type": "text/plain; charset=utf-8" });
+          res.end(`Refused: this draft is already ${item.status}.`);
+          return;
+        }
+        if (pathname.startsWith("/sent/")) {
+          opts.store.markSent(id, `sent_by_hand_${id}`);
+          res.writeHead(303, { Location: "/?tab=queue&msg=Marked+as+sent+by+you" });
+          res.end();
+          return;
+        }
+        let message = "Updated queue item";
 
         const waitMs = Date.now() - Date.parse(item.queuedAt);
         await Sentry.startSpan(
@@ -1338,6 +1355,12 @@ export function startApprovalServer(opts: {
                 res.end(`Refused: edited draft failed send gate (${recheck.reasons.join(", ")}).`);
                 return;
               }
+              // The checks above take time, so another request may have decided this item meanwhile.
+              if (opts.store.getItem(id)?.status !== "pending") {
+                res.writeHead(409, { "Content-Type": "text/plain; charset=utf-8" });
+                res.end("Refused: this draft was decided by another request.");
+                return;
+              }
               const approved = opts.store.approveItem(id, subject, body);
               const editRule = deriveEditRule({
                 originalSubject: item.subject,
@@ -1352,7 +1375,7 @@ export function startApprovalServer(opts: {
                   sourceCompany: item.company,
                 });
               }
-              const result = await sendGmailApproved(
+              const send = sendGmailApproved(
                 {
                   id: approved.id,
                   to: approved.to,
@@ -1376,7 +1399,20 @@ export function startApprovalServer(opts: {
                     : {}),
                 },
               );
-              opts.store.markSent(id, result.messageId);
+              try {
+                const result = await send;
+                if (result.dryRun) {
+                  opts.store.returnToPending(id);
+                  message = "Dry run passed. Nothing was sent, and the draft is still in the queue.";
+                } else {
+                  opts.store.markSent(id, result.messageId);
+                  message = `Sent to ${item.to}`;
+                }
+              } catch (err) {
+                Sentry.captureException(err, { tags: { "issue.code": "send.failed" } });
+                opts.store.returnToPending(id);
+                message = `Not sent: ${err instanceof Error ? err.message.slice(0, 160) : "unknown error"} Check your Gmail Sent folder before you approve again.`;
+              }
             } else {
               const reason = params.get("reason") || "rejected_by_human";
               opts.store.rejectItem(id, reason);
@@ -1397,7 +1433,7 @@ export function startApprovalServer(opts: {
 
         await Sentry.flush(2000);
         if (res.writableEnded) return;
-        res.writeHead(303, { Location: "/?tab=queue&msg=Updated+queue+item" });
+        res.writeHead(303, { Location: `/?tab=queue&msg=${encodeURIComponent(message)}` });
         res.end();
         return;
       }

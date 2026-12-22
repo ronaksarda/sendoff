@@ -49,7 +49,7 @@ if (cmd === "sentry:doctor") {
   process.exit(0);
 }
 
-if (cmd === "live:collect" || cmd === "live:draft" || cmd === "live:review") {
+if (cmd === "live" || cmd === "live:collect" || cmd === "live:draft" || cmd === "live:review") {
   if (config.mode !== "live") {
     throw new Error(`Command "${cmd}" requires SENDOFF_MODE=live.`);
   }
@@ -65,6 +65,17 @@ if (cmd === "live:collect" || cmd === "live:draft" || cmd === "live:review") {
   }
   const dryRun = !process.argv.includes("--send");
   await runLiveReview(dryRun);
+  if (cmd === "live") {
+    // The page is open already. Drafts appear in the queue as they are written.
+    try {
+      await runLiveCollect(Number(parseArg("--collect-limit", "45")));
+      await runLiveDraft(getModel("gemini"), Number(parseArg("--limit", "10")));
+      console.log("Drafts are ready. Reload the page and open the queue.");
+    } catch (err) {
+      Sentry.captureException(err);
+      console.error(err instanceof Error ? err.message : err);
+    }
+  }
   // Keep server alive until process signal
   await new Promise(() => {});
 }

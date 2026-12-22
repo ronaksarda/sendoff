@@ -126,6 +126,30 @@ It also has false alarms. `submit_draft` only says "accepted", so it is flat by 
 
 The script is one file with no dependencies, and it needs only the Sentry CLI. It is also an agent skill, so you can ask your coding agent to run it on your project: [skills/flatline](https://github.com/ronaksarda/sendoff/tree/main/skills/flatline).
 
+### A loop that repairs the tool from its own traces
+
+Finding the tool is half the work. `npm run heal` does the rest, and every step is a span:
+
+```text
+sendoff.heal
+├─ sendoff.heal.find            226 different inputs, 222 with the same answer
+├─ sendoff.heal.verify          the old code on the real inputs from the traces
+├─ invoke_agent sendoff-healer  Gemini writes a new function
+├─ sendoff.heal.verify          the new code on the 151 inputs it was allowed to see
+└─ sendoff.heal.verify          the new code on 79 cases it never saw
+```
+
+The traces become the tests. Two thirds of the real inputs go to the model with the errors they cause. The newest third stays hidden, with a few exact topic names and nonsense topics added. No model judges the result. The rule is plain code: every fact must be in the resume, and a topic that matches nothing must say so.
+
+| | Old lookup | Repaired lookup |
+|---|---|---|
+| Inputs the model saw | 46 of 151 | 151 of 151 |
+| Hidden cases | 16 of 79 | 79 of 79 |
+
+The first attempt passed. The proposed code runs in a locked-down process, and the loop never edits the agent. It writes a proposal, and a person decides.
+
+This is a replay of an incident that I already understood, and my prompt states the rule for a correct lookup. It shows that the loop works on this kind of bug, a pure function with a clear rule. It does not show that an agent can repair anything.
+
 ### The fix, one step at a time
 
 I did not want to guess which part mattered, so I made three versions:

@@ -28,11 +28,17 @@ export async function runLiveCollect(limit = 45): Promise<number> {
     ? (JSON.parse(fs.readFileSync(atsCfgPath, "utf8")) as AtsBoardConfig)
     : { greenhouse: [], lever: [] };
 
+  const orEmpty = <T>(source: string, work: Promise<T[]>): Promise<T[]> =>
+    work.catch((err: unknown) => {
+      Sentry.captureException(err, { tags: { "issue.code": "source.failed", source } });
+      console.warn(`Source "${source}" failed and was skipped: ${err instanceof Error ? err.message : String(err)}`);
+      return [];
+    });
   const [manual, ats, ghList, hn] = await Promise.all([
-    collectManualPostings(),
-    collectAtsPostings(atsCfg, limit),
-    collectGithubInternships(limit),
-    collectHnPostings(limit),
+    orEmpty("manual", collectManualPostings()),
+    orEmpty("ats", collectAtsPostings(atsCfg, limit)),
+    orEmpty("github", collectGithubInternships(limit)),
+    orEmpty("hn", collectHnPostings(limit)),
   ]);
 
   const seenUrls = new Set<string>();
@@ -44,6 +50,7 @@ export async function runLiveCollect(limit = 45): Promise<number> {
     combined.push(p);
   }
 
+  if (combined.length === 0) throw new Error("No source returned a posting. The last list was kept.");
   fs.mkdirSync(path.dirname(COLLECTED_PATH), { recursive: true });
   fs.writeFileSync(COLLECTED_PATH, JSON.stringify(combined, null, 2), "utf8");
   console.log(
@@ -99,9 +106,14 @@ export async function runLiveDraft(
 
   let queued = 0;
   let skipped = 0;
+  let failedInARow = 0;
 
   for (const posting of matchedPostings) {
     if (queued >= limit) break;
+    if (failedInARow >= 3) {
+      console.warn("Stopped after 3 failed drafts in a row. The model limit may be used up. Run the command again later.");
+      break;
+    }
 
     const researched = await researchCompany({
       company: posting.company,
@@ -203,6 +215,7 @@ export async function runLiveDraft(
         queued++;
       },
     });
+    failedInARow = run.outcome === "error" ? failedInARow + 1 : 0;
     if (run.outcome === "skipped_no_contact") {
       skipped++;
     }

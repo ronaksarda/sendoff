@@ -83,6 +83,13 @@ Alex Rivera</pre></section>
 <div class="card"><ul class="spans"><li><span class="name"><code>get_resume_snippets</code></span><span class="track"><i style="left:0;width:98.2%;background:var(--badink)"></i></span><span class="ms">222 of 226 flat</span></li><li><span class="name"><code>submit_draft</code></span><span class="track"><i style="left:0;width:98.0%;background:var(--badink)"></i></span><span class="ms">199 of 203 flat</span></li><li><span class="name"><code>scan_scam_language</code></span><span class="track"><i style="left:0;width:86.8%"></i></span><span class="ms">33 of 38</span></li><li><span class="name"><code>find_contact</code></span><span class="track"><i style="left:0;width:57.8%"></i></span><span class="ms">26 of 45</span></li><li><span class="name"><code>fetch_posting</code></span><span class="track"><i style="left:0;width:2.0%"></i></span><span class="ms">1 of 51</span></li></ul></div>
 <p><code>get_resume_snippets</code> was the broken tool. The check would have flagged it on the first day, at call 21. <code>submit_draft</code> is a false alarm, because it only confirms. A flat tool is a question to look into, not a verdict.</p>
 <p><a href="https://github.com/ronaksarda/sendoff/tree/main/skills/flatline">Get the check</a>: one file, no dependencies. It needs Node and the Sentry CLI.</p>
+<h2 id="heal">The loop that repairs it</h2>
+<p>The traces become the tests. The model sees the older inputs and the errors they cause, and writes a new function. The newest inputs stay hidden until the end. Plain code decides, and a person approves the proposal.</p>
+<div class="scroll"><table><caption>Lookup cases that pass, from 226 real inputs in Sentry</caption>
+<thead><tr><th scope="col">Cases</th><th scope="col">Old lookup</th><th scope="col">Repaired lookup</th></tr></thead>
+<tbody><tr><th scope="row">Shown to the model</th><td>46 of 151</td><td>151 of 151</td></tr>
+<tr><th scope="row">Hidden from the model</th><td>16 of 79</td><td>79 of 79</td></tr></tbody></table></div>
+<p class="muted">Attempts: 1. Model: gemini-3.5-flash. Trace: <code>8044cfeb5c304decbafef061f1a832c2</code>. This is a replay of an incident that was already understood.</p>
 <h2 id="traces">Recorded traces</h2>
 <p>Sentry needs a login, so these are recordings of real runs that anyone can read.</p>
 <details open><summary><b>Before: every span is green and the email is false</b> <span class="muted">sent</span></summary>
