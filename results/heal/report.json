@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-22T18:23:41.201Z",
+  "traceId": "8044cfeb5c304decbafef061f1a832c2",
+  "tool": "get_resume_snippets",
+  "flat": true,
+  "inputs": 226,
+  "sameAnswer": 222,
+  "visibleCases": 151,
+  "hiddenCases": 79,
+  "before": {
+    "visiblePassed": 46,
+    "hiddenPassed": 16
+  },
+  "attempts": [
+    {
+      "visiblePassed": 151,
+      "hiddenPassed": 79,
+      "firstFailures": []
+    }
+  ],
+  "outcome": "repaired",
+  "model": "gemini-3.5-flash"
+}

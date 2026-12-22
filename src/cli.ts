@@ -93,6 +93,19 @@ if (cmd.startsWith("bench:grounding")) {
   process.exit(0);
 }
 
+if (cmd === "heal") {
+  const { runHeal } = await import("./heal/heal.js");
+  const report = await runHeal({
+    target: parseArg("--project", `${process.env.SENTRY_ORG ?? "dev-sentry-e6"}/${process.env.SENTRY_PROJECT ?? "sendoff"}`),
+    period: parseArg("--period", "14d"),
+    snippets: persona.snippets,
+    modelSpec: getModel("gemini", parseArg("--model-id", "gemini-3.5-flash")),
+  });
+  await Sentry.flush(5000);
+  console.log(JSON.stringify(report, null, 2));
+  process.exit(report.outcome === "failed" ? 1 : 0);
+}
+
 if (cmd === "bench:learning") {
   const gen2Limit = Number(parseArg("--gen2-limit", "10"));
   const artifact = await runLearningEval({

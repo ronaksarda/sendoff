@@ -91,7 +91,7 @@ export function findFlatTools(calls, { minInputs = 8, share = 0.9 } = {}) {
     .sort((a, b) => Number(b.flat) - Number(a.flat) || b.share * b.inputs - a.share * a.inputs);
 }
 
-async function fetchRows(target, period) {
+export async function fetchRows(target, period, tools) {
   const run = async (args) => {
     const { stdout } = await promisify(execFile)(
       "sentry",
@@ -100,7 +100,7 @@ async function fetchRows(target, period) {
     );
     return JSON.parse(stdout).data ?? [];
   };
-  const names = await run(["-F", "gen_ai.tool.name", "-F", "count()", "-q", "has:gen_ai.tool.name", "--sort", "-count()", "--limit", "100"]);
+  const names = tools?.map((t) => ({ "gen_ai.tool.name": t })) ?? await run(["-F", "gen_ai.tool.name", "-F", "count()", "-q", "has:gen_ai.tool.name", "--sort", "-count()", "--limit", "100"]);
   const fields = ["timestamp", "gen_ai.tool.name", ...INPUT, ...OUTPUT].flatMap((f) => ["-F", f]);
   const lists = await Promise.all(
     names

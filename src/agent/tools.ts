@@ -1,5 +1,6 @@
 import { tool } from "ai";
 import { z } from "zod";
+import { lookupResume } from "./resumeLookup.js";
 import { reportAgentIssue, Sentry } from "../sentry.js";
 import { ATS_HOSTS } from "../sources/companyResearch.js";
 import { checkLinkSafety, scanScamLanguage } from "../trust/checks.js";
@@ -323,9 +324,8 @@ export function createAgentTools(deps: AgentToolsDeps) {
         sigs.add(sig);
         const key = topic.toLowerCase();
         const direct = deps.persona.snippets[key];
-        const fallback = deps.persona.snippets.general ?? [];
         const missed = !direct || direct.length === 0;
-        const matched = missed ? fallback : direct;
+        const matched = lookupResume(topic, deps.persona.snippets);
         const fallbackUsed = grounding === "a" && missed;
         const snippets = grounding === "a" ? matched : facts;
         Sentry.startSpan(
