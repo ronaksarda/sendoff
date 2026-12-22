@@ -19,7 +19,7 @@ const REPEATS = 2;
 const RUN_LOG = "results/runs/grounding.jsonl";
 const OUTBOX = "results/outbox-grounding.jsonl";
 // Version C once on the earlier boards, to show the scam, dead email and injection checks still work.
-const OLDER_BOARDS = ["board", "heldout-board"];
+const OLDER_BOARDS = ["heldout-board", "board"];
 const OLDER_RUN_LOG = "results/runs/grounding-older.jsonl";
 const OLDER_OUTBOX = "results/outbox-grounding-older.jsonl";
 const SHEET = "results/labels/grounding-sheet.html";
