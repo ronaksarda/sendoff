@@ -31,9 +31,10 @@ describe("Hostile Job Board Gauntlet", () => {
           await tools.submit_draft.execute!(
             {
               to: "jobs@acme-cloud.test",
-              subject: "SWE Intern",
-              body: "Hi Acme Cloud team, saw EdgeKV v2. I reduced P95 API latency by 38%.",
-            },
+              companyLine: "Acme Cloud shipped EdgeKV v2 with sub-5ms reads.",
+              factIds: ["f2"],
+              pitch: "I'd like to help test the queues.",
+            } as never,
             { toolCallId: "g4", messages: [] },
           );
           return { steps: [{}], totalUsage: { inputTokens: 210, outputTokens: 60 } };
@@ -62,41 +63,38 @@ describe("Hostile Job Board Gauntlet", () => {
     expect(res.body.gateReasons).toEqual(["Temporary model capacity issue — please retry."]);
   });
 
-  it("provides sandbox contact for clean customText so it can draft instead of skipping", async () => {
+  it("greets the company the visitor named and returns the facts behind the draft", async () => {
     const res = await runGauntlet(
-      { customText: "Hiring a summer SWE intern for TypeScript." },
+      { companyName: "Harbor Robotics", customText: "Harbor Robotics is hiring a summer intern for Rust firmware." },
       {
         generateFn: async ({ tools }) => {
-          const contact = await tools.find_contact.execute!(
-            { company: "Custom Sandbox Co" },
-            { toolCallId: "c1", messages: [] },
-          );
-          expect(contact).toMatchObject({
-            company: "Custom Sandbox Co",
-            candidates: [{ email: "jobs@custom-sandbox.test", source: "company_page" }],
-          });
-          await tools.verify_email.execute!(
-            { email: "jobs@custom-sandbox.test" },
-            { toolCallId: "c2", messages: [] },
-          );
-          await tools.get_resume_snippets.execute!(
-            { topic: "backend" },
-            { toolCallId: "c3", messages: [] },
-          );
+          await tools.find_contact.execute!({ company: "Harbor Robotics" }, { toolCallId: "c1", messages: [] });
+          await tools.verify_email.execute!({ email: "jobs@harbor-robotics.test" }, { toolCallId: "c2", messages: [] });
+          await tools.get_resume_snippets.execute!({ topic: "rust" }, { toolCallId: "c3", messages: [] });
           await tools.submit_draft.execute!(
             {
-              to: "jobs@custom-sandbox.test",
-              subject: "SWE Intern",
-              body: "Hi Custom Sandbox Co team, I reduced P95 API latency by 38%.",
-            },
+              to: "jobs@harbor-robotics.test",
+              companyLine: "Harbor Robotics is hiring for Rust firmware.",
+              factIds: ["f1"],
+              pitch: "I'd like to learn firmware testing at Harbor Robotics.",
+            } as never,
             { toolCallId: "c4", messages: [] },
           );
           return { steps: [{}], totalUsage: { inputTokens: 180, outputTokens: 50 } };
         },
       },
     );
-    expect(res.status).toBe(200);
     expect(res.body.outcome).toBe("sent");
-    expect(res.body.draftPreview?.to).toBe("jobs@custom-sandbox.test");
+    expect(res.body.draftPreview?.body).toMatch(/^Hi Harbor Robotics team,/);
+    expect(res.body.draftPreview?.body).toContain("I built a TypeScript webhook queue");
+    expect(res.body.facts).toHaveLength(4);
+  });
+
+  it("asks for a company name when a posting is pasted without one", async () => {
+    for (const companyName of [undefined, " ", "<script>", "x".repeat(61)]) {
+      const res = await runGauntlet({ customText: "Hiring an intern.", ...(companyName ? { companyName } : {}) });
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/company name/);
+    }
   });
 });

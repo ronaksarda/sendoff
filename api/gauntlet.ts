@@ -22,7 +22,7 @@ function isRateLimited(ip: string, now = Date.now()): boolean {
 }
 
 export default async function handler(
-  req: IncomingMessage & { body?: { presetId?: string; customText?: string } },
+  req: IncomingMessage & { body?: { presetId?: string; customText?: string; companyName?: string } },
   res: ServerResponse,
 ): Promise<void> {
   if (req.method !== "POST") {
@@ -53,6 +53,7 @@ export default async function handler(
   const result = await runGauntlet({
     ...(typeof body.presetId === "string" ? { presetId: body.presetId } : {}),
     ...(typeof body.customText === "string" ? { customText: body.customText } : {}),
+    ...(typeof body.companyName === "string" ? { companyName: body.companyName } : {}),
   });
   await Sentry.flush(2000);
 

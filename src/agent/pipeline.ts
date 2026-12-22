@@ -329,8 +329,8 @@ export async function runApplicationPipeline(
             const qStart = Date.now();
             const quality = await Sentry.startSpan(
               {
-                name: "sendoff.quality_judge",
-                op: "gen_ai.decide",
+                name: "sendoff.style_score",
+                op: "agent.check",
                 attributes: { variant: opts.variant, posting_id: opts.posting.id },
               },
               (qSpan) => {
@@ -345,7 +345,7 @@ export async function runApplicationPipeline(
               },
             );
             steps.push({
-              name: `quality_judge (${quality.qualityScore}/100)`,
+              name: `style_score (${quality.qualityScore}/100)`,
               ms: Date.now() - qStart,
               status: quality.qualityScore >= 60 ? "pass" : "info",
             });

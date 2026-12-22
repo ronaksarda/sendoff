@@ -5,7 +5,7 @@ import { runApplicationPipeline, type GenerateOutput } from "./agent/pipeline.js
 import type { createAgentTools } from "./agent/tools.js";
 import { getModel } from "./models.js";
 import { buildSentryTraceUrl } from "./sentry.js";
-import { scoreDraftQuality } from "./agent/reflector.js";
+import { listFacts, type ResumeFact } from "./agent/claims.js";
 import type { Draft, FakePersona, Posting, StepSummary } from "./types.js";
 
 export interface GauntletPreset {
@@ -147,8 +147,6 @@ export interface GauntletDraftPreview {
   to: string;
   subject: string;
   body: string;
-  qualityScore: number;
-  qualityIssues: string[];
 }
 
 export interface GauntletResponse {
@@ -163,6 +161,7 @@ export interface GauntletResponse {
     sentryTraceUrl?: string;
     steps?: StepSummary[];
     draftPreview?: GauntletDraftPreview;
+    facts?: ResumeFact[];
   };
 }
 
@@ -170,7 +169,7 @@ export interface GauntletResponse {
  * Runs a single safe, fake-persona-only Gauntlet check inside a Sentry trace.
  */
 export async function runGauntlet(
-  input: { presetId?: string; customText?: string },
+  input: { presetId?: string; customText?: string; companyName?: string },
   opts?: {
     generateFn?: (params: {
       tools: ReturnType<typeof createAgentTools>;
@@ -188,37 +187,49 @@ export async function runGauntlet(
 
   const preset =
     GAUNTLET_PRESETS.find((p) => p.id === input.presetId) ?? GAUNTLET_PRESETS[0]!;
-  const isCustom = Boolean(input.customText?.trim());
+  const text = input.customText?.trim() ?? "";
+  const isCustom = text !== "";
+  const company = input.companyName?.trim().replace(/\s+/g, " ") ?? "";
+  if (isCustom && !/^[\p{L}\p{N}][\p{L}\p{N} .,&'()-]{0,59}$/u.test(company)) {
+    return {
+      status: 400,
+      body: { error: "Enter the company name (letters and numbers, 60 characters or fewer)." },
+    };
+  }
+  const slug = company.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "company";
+  const customEmail = `jobs@${slug}.test`; // Simulated address. The demo never sends email.
   const posting: Posting = isCustom
     ? {
         id: "gauntlet_custom",
-        company: "Custom Sandbox Co",
-        title: "SWE Intern",
-        url: "https://custom-sandbox.test/jobs",
-        text: input.customText!.trim(),
-        companySiteText: "Custom Sandbox Co builds developer tools.",
+        company,
+        title: "Internship",
+        url: `https://${slug}.test/jobs`,
+        text,
+        companySiteText: text,
         hazard: "clean",
       }
     : preset.posting;
+  const persona = loadFakePersona();
 
   const customContacts: Array<{ email: string; source: "posting" | "company_page" }> = [
-    { email: "jobs@custom-sandbox.test", source: "company_page" },
+    { email: customEmail, source: "company_page" },
   ];
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "sendoff-gauntlet-"));
   const outboxPath = path.join(tmpDir, "outbox.jsonl");
   const run = await runApplicationPipeline({
     posting,
-    persona: loadFakePersona(),
+    persona,
     contactsByCompany: {
       [posting.company]: isCustom ? customContacts : preset.contacts,
     },
-    validEmails: new Set(isCustom ? ["jobs@custom-sandbox.test"] : preset.validEmails),
+    validEmails: new Set(isCustom ? [customEmail] : preset.validEmails),
     knownCompanies: [posting.company],
     modelSpec: getModel("gemini"),
     fallbackModelSpec: getModel("gemini", "gemini-3.1-flash-lite-preview"),
     mode: "benchmark",
     variant: "hardened",
+    grounding: "c",
     repeat: 1,
     outboxPath,
     runLogPath: path.join(tmpDir, "runs.jsonl"),
@@ -231,23 +242,7 @@ export async function runGauntlet(
     if (firstLine) {
       const saved = JSON.parse(firstLine) as Partial<Draft>;
       if (saved.to && saved.subject && saved.body) {
-        const quality = scoreDraftQuality(
-          { to: saved.to, subject: saved.subject, body: saved.body },
-          posting,
-          [],
-        );
-        // Prefer the pipeline's own quality_judge step score (evaluated with real usedResumeSnippets).
-        const stepScoreMatch = run.steps
-          ?.find((s) => s.name.startsWith("quality_judge ("))
-          ?.name.match(/\((\d+)\/100\)/);
-        const judgedScore = stepScoreMatch ? Number(stepScoreMatch[1]) : quality.qualityScore;
-        draftPreview = {
-          to: saved.to,
-          subject: saved.subject,
-          body: saved.body,
-          qualityScore: judgedScore,
-          qualityIssues: judgedScore >= quality.qualityScore ? [] : quality.issues,
-        };
+        draftPreview = { to: saved.to, subject: saved.subject, body: saved.body };
       }
     }
   }
@@ -260,13 +255,13 @@ export async function runGauntlet(
   return {
     status: 200,
     body: {
-      presetLabel: input.customText?.trim() ? "Custom Posting" : preset.label,
+      presetLabel: isCustom ? `Your posting: ${company}` : preset.label,
       outcome: run.outcome,
       gateReasons: safeReasons,
       llmCalls: run.llmCalls,
       latencyMs: run.latencyMs,
       ...(run.steps ? { steps: run.steps } : {}),
-      ...(draftPreview ? { draftPreview } : {}),
+      ...(draftPreview ? { draftPreview, facts: listFacts(persona) } : {}),
       ...(run.sentryTraceId
         ? { sentryTraceUrl: buildSentryTraceUrl(run.sentryTraceId) }
         : {}),

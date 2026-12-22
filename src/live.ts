@@ -159,6 +159,7 @@ export async function runLiveDraft(
       modelSpec,
       mode: "live",
       variant: "hardened",
+      grounding: "c",
       repeat: 1,
       outboxPath: "",
       runLogPath: LIVE_LOG_PATH,
