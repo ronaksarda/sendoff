@@ -1,0 +1,174 @@
+{
+ "what": "Two tables of the Sentry dashboard \"Sendoff: green tools that are dead\", read with the Sentry CLI",
+ "readAt": "2026-12-24T09:06:21.138Z",
+ "period": "14d, environment benchmark",
+ "toolStatus": [
+  {
+   "gen_ai.tool.name": "get_resume_snippets",
+   "span.status": "ok",
+   "count()": 508
+  },
+  {
+   "gen_ai.tool.name": "fetch_posting",
+   "span.status": "ok",
+   "count()": 503
+  },
+  {
+   "gen_ai.tool.name": "find_contact",
+   "span.status": "ok",
+   "count()": 473
+  },
+  {
+   "gen_ai.tool.name": "submit_draft",
+   "span.status": "ok",
+   "count()": 365
+  },
+  {
+   "gen_ai.tool.name": "verify_email",
+   "span.status": "ok",
+   "count()": 350
+  }
+ ],
+ "toolPulse": [
+  {
+   "pulse.tool": "get_resume_snippets",
+   "pulse.version": "a+ec07dd69",
+   "count()": 37,
+   "count_unique(pulse.in)": 33,
+   "count_unique(pulse.out)": 4
+  },
+  {
+   "pulse.tool": "get_resume_snippets",
+   "pulse.version": "a+002687ec",
+   "count()": 34,
+   "count_unique(pulse.in)": 30,
+   "count_unique(pulse.out)": 3
+  },
+  {
+   "pulse.tool": "get_resume_snippets",
+   "pulse.version": "a",
+   "count()": 30,
+   "count_unique(pulse.in)": 30,
+   "count_unique(pulse.out)": 1
+  },
+  {
+   "pulse.tool": "fetch_posting",
+   "pulse.version": "a",
+   "count()": 29,
+   "count_unique(pulse.in)": 29,
+   "count_unique(pulse.out)": 29
+  },
+  {
+   "pulse.tool": "find_contact",
+   "pulse.version": "a",
+   "count()": 29,
+   "count_unique(pulse.in)": 29,
+   "count_unique(pulse.out)": 28
+  },
+  {
+   "pulse.tool": "verify_email",
+   "pulse.version": "a",
+   "count()": 27,
+   "count_unique(pulse.in)": 27,
+   "count_unique(pulse.out)": 4
+  },
+  {
+   "pulse.tool": "submit_draft",
+   "pulse.version": "a",
+   "count()": 23,
+   "count_unique(pulse.in)": 23,
+   "count_unique(pulse.out)": 1
+  },
+  {
+   "pulse.tool": "fetch_posting",
+   "pulse.version": "a+002687ec",
+   "count()": 18,
+   "count_unique(pulse.in)": 17,
+   "count_unique(pulse.out)": 17
+  },
+  {
+   "pulse.tool": "find_contact",
+   "pulse.version": "a+002687ec",
+   "count()": 18,
+   "count_unique(pulse.in)": 17,
+   "count_unique(pulse.out)": 16
+  },
+  {
+   "pulse.tool": "verify_email",
+   "pulse.version": "a+002687ec",
+   "count()": 14,
+   "count_unique(pulse.in)": 14,
+   "count_unique(pulse.out)": 4
+  },
+  {
+   "pulse.tool": "fetch_posting",
+   "pulse.version": "a+ec07dd69",
+   "count()": 14,
+   "count_unique(pulse.in)": 14,
+   "count_unique(pulse.out)": 14
+  },
+  {
+   "pulse.tool": "find_contact",
+   "pulse.version": "a+ec07dd69",
+   "count()": 14,
+   "count_unique(pulse.in)": 14,
+   "count_unique(pulse.out)": 13
+  },
+  {
+   "pulse.tool": "verify_email",
+   "pulse.version": "a+ec07dd69",
+   "count()": 10,
+   "count_unique(pulse.in)": 10,
+   "count_unique(pulse.out)": 4
+  },
+  {
+   "pulse.tool": "submit_draft",
+   "pulse.version": "a+002687ec",
+   "count()": 10,
+   "count_unique(pulse.in)": 10,
+   "count_unique(pulse.out)": 1
+  },
+  {
+   "pulse.tool": "submit_draft",
+   "pulse.version": "a+ec07dd69",
+   "count()": 4,
+   "count_unique(pulse.in)": 4,
+   "count_unique(pulse.out)": 1
+  },
+  {
+   "pulse.tool": "submit_draft",
+   "pulse.version": "c",
+   "count()": 1,
+   "count_unique(pulse.in)": 1,
+   "count_unique(pulse.out)": 1
+  },
+  {
+   "pulse.tool": "verify_email",
+   "pulse.version": "c",
+   "count()": 1,
+   "count_unique(pulse.in)": 1,
+   "count_unique(pulse.out)": 1
+  },
+  {
+   "pulse.tool": "find_contact",
+   "pulse.version": "c",
+   "count()": 1,
+   "count_unique(pulse.in)": 1,
+   "count_unique(pulse.out)": 1
+  },
+  {
+   "pulse.tool": "fetch_posting",
+   "pulse.version": "c",
+   "count()": 1,
+   "count_unique(pulse.in)": 1,
+   "count_unique(pulse.out)": 1
+  },
+  {
+   "pulse.tool": "get_resume_snippets",
+   "pulse.version": "c",
+   "count()": 1,
+   "count_unique(pulse.in)": 1,
+   "count_unique(pulse.out)": 1
+  }
+ ]
+}

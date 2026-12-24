@@ -12,7 +12,7 @@ My job reader looked for the letters "intern", and "We build **intern**al tools"
 
 ![A job post for a backend engineer next to an internship application for it, with six buttons that ask what is wrong](https://raw.githubusercontent.com/ronaksarda/sendoff/main/docs/screenshots/30-wrong-email.png)
 
-No step failed. I approved because I checked the writing and not the job.
+No step failed. I had checked the writing, not the job.
 
 ## What I Built
 
@@ -54,7 +54,7 @@ Sentry.continueTrace({ sentryTrace: `${traceId}--1`, baggage: undefined }, () =>
   Sentry.startSpan({ name: "sendoff.mistake", attributes: { "mistake.kind": kind, "mistake.step": step } }, report));
 ```
 
-With my real resume, Sentry gets only the kind, the step and the trace ID. No name, address or text.
+In live mode, Sentry gets only the kind, the step and the trace ID.
 
 ## What the Traces Showed
 
@@ -65,7 +65,7 @@ With my real resume, Sentry gets only the kind, the step and the trace ID. No na
 
 The trace could not tell me that the email was wrong. After I said so, it told me where. `sendoff.read_internship` answered yes, and every later step did its work correctly for a job that was not there.
 
-My flat-tool check could not find this. The old rule gave the same answer to 85% of the posts in the hiring thread, so it looked alive.
+My flat-tool check missed this: the old rule gave the same answer to 85% of the posts in the hiring thread, so it looked alive.
 
 ### From one press to a repair
 
@@ -79,9 +79,7 @@ I replayed the incident on the real hiring thread. Before any repair ran, an AI 
 
 ![The repair on the live page: its cause, its checks, and the old and new code side by side](https://raw.githubusercontent.com/ronaksarda/sendoff/main/docs/screenshots/36-repair.png)
 
-On the thread, the repair beat my fix by one post. On ten made-up posts, mine was better: 9 right against 7, and the old rule got 5. The repair forgot the plural "internships". It took 7 model calls, 37,355 tokens and 13 seconds. It lost one real internship, and that is the one post the approval page shows before I decide.
-
-The other five buttons only mark the step. A person has to repair it.
+On the thread, the repair beat my fix by one post. On ten made-up posts, mine was better: 9 right against 7, and the old rule got 5. The repair forgot the plural "internships". It took 7 model calls, 37,355 tokens and 13 seconds. The one real internship it lost is the one post the approval page shows me.
 
 ### A dead tool needs no button
 
@@ -89,7 +87,7 @@ The same agent had a second silent bug. It asked its resume tool for "developer 
 
 ![The job ad, the four resume facts and the email side by side, with the false part marked](https://raw.githubusercontent.com/ronaksarda/sendoff/main/docs/screenshots/20-ad-facts-email.png)
 
-I queried every lookup in the project. Of 257 with readable input, **254 missed**. Many questions with one answer is a shape that a small script can find in any project:
+I queried every lookup in the project. Of 257 with readable input, **254 missed**. A small script finds this shape in any project:
 
 ```text
 FLAT  get_resume_snippets: 222 of 226 different inputs got the same answer
@@ -100,9 +98,19 @@ ok    fetch_posting: 1 of 51 different inputs got the same answer
 
 `submit_draft` only says "accepted", so a flat tool is a question and not a verdict. [Run it on your project](https://github.com/ronaksarda/sendoff/tree/main/skills/flatline) with Node and the Sentry CLI.
 
-Sendoff now checks itself. In live mode, `sendoff.pulse` sends keyed hashes. Equal answers give equal marks, so Sentry can show a dead tool and never gets my resume.
+Now each call also sends `sendoff.pulse`: one keyed hash of the question and one of the answer. Sentry never gets my resume, and two `count_unique` columns on a dashboard show a dead tool without any script. All 2,199 calls of my five tools have status `ok`. The pulse disagrees:
 
-In the last checkup, 17 of 17 questions got the same answer. Three repairs passed all 401 recorded questions, and Sendoff tried one on 24 made-up job ads. The tool came back to life, but the emails hardly changed: 10 instead of 11, with 2 doubtful instead of 3. The repairs also disagree about 146 questions, so this one waits for me.
+| Tool | Different questions | Different answers |
+|---|---|---|
+| `fetch_posting` | 29 | 29 |
+| `find_contact` | 29 | 28 |
+| `get_resume_snippets`, broken | 30 | **1** |
+| `get_resume_snippets`, repaired | 30 | 3 |
+
+![Sentry dashboard: every tool has status ok, but the resume tool answered 30 different questions with one answer](https://raw.githubusercontent.com/ronaksarda/sendoff/main/docs/screenshots/37-dashboard.png)
+*Versions with a plus are repairs on trial.*
+
+Sendoff wrote that repair in its last checkup and tried it on 24 made-up job ads. The tool is alive again, but the emails hardly changed: 10 instead of 11, with 2 doubtful instead of 3. It waits for me.
 
 ### Can it repair a bug that nobody explained?
 
@@ -113,7 +121,6 @@ Other AI agents hid bugs in new tools for me, without knowing how my repair work
 | Broken tools that it found | 7 of 8 | 10 of 10 |
 | Repaired, right for all 24 known questions | 4 of 8 | 9 of 10 |
 | Wrong repairs that passed every check | 2 | 1 |
-| Correct agent answers, before and after | 3 and 39 of 72 | 5 and 108 of 120 |
 
 The bugs differ, so part of the gain can be luck. The last wrong repair passed every check, and two of three agreed. **That is why a person presses the button.** I changed the checks again after both tests, so the present version has no hidden test.
 
@@ -134,15 +141,15 @@ A is the old agent. In B, the resume tool returns every fact, and the model stil
 - The replay is a bug that I had already fixed by hand.
 - AI models made all labels. No person checked them.
 - C has no false claims partly by design, and its emails read stiffer. My automatic claim check matches words: it caught 20 false emails, missed 6 and raised 8 false alarms.
-- These are small tests. Read counts, not rates.
+- Small tests: read counts, not rates.
 
 ## Traces and Screenshots
 
 ![The span sendoff.read_internship in the same trace, with the attribute internship set to true](https://raw.githubusercontent.com/ronaksarda/sendoff/main/docs/screenshots/32-wrong-step.png)
-*The step that the mistake names. Half a millisecond, no error, wrong answer.*
+*The step that the mistake names. No error, wrong answer.*
 
 ![Sentry conversation: five tool calls, zero errors, and the agent says that the application was submitted successfully](https://raw.githubusercontent.com/ronaksarda/sendoff/main/docs/screenshots/35-conversation.png)
-*The same application as a conversation. The agent is sure it succeeded.*
+*The same application as a conversation. The agent reports success.*
 
 ![Sentry issue tool.flat: 17 different inputs, 17 times the same answer, tool get_resume_snippets](https://raw.githubusercontent.com/ronaksarda/sendoff/main/docs/screenshots/34-flat-issue.png)
 *The checkup opens this issue when a tool is flat.*
@@ -150,7 +157,7 @@ A is the old agent. In B, the resume tool returns every fact, and the model stil
 ## Bonus
 
 - **Conversations:** the ad, the tool answer and the email in one view made the copied words obvious.
-- **Broken tool calls:** both tools had status `ok` every time. A tool that answers the wrong question is harder to find than one that throws.
+- **Broken tool calls:** both tools had status `ok` every time. A wrong answer is harder to find than an error.
 - **Wasted tokens:** scam checks ran in code and were also offered to the model. Removing them and shortening the prompt cut mean tokens from 4,901 to 3,983 on the four postings sent both times.
 
 ---

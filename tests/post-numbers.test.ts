@@ -31,7 +31,6 @@ describe("numbers in the post come from result files", () => {
     row("Broken tools that it found", (s) => `${s.found} of ${s.broken}`);
     row("Repaired, right for all 24 known questions", (s) => `${s.repaired} of ${s.broken}`);
     row("Wrong repairs that passed every check", (s) => String(s.wrongAccepted));
-    row("Correct agent answers, before and after", (s) => `${s.agentBefore} and ${s.agentAfter} of ${s.questions}`);
   });
 });
 
@@ -88,10 +87,24 @@ describe("the replay in the post", () => {
 describe("the last checkup in the post", () => {
   it("matches the saved report", () => {
     const { proposal: p } = json("results/selfrepair/report.json");
-    expect(post).toContain(`${p.before.sameAnswer} of ${p.before.inputs} questions got the same answer`);
-    expect(post).toContain(`passed all ${p.questions} recorded questions, and Sendoff tried one on ${p.effect.postings} made-up job ads`);
+    expect(post).toContain(`tried it on ${p.effect.postings} made-up job ads`);
     expect(post).toContain(`${p.effect.after.emails} instead of ${p.effect.before.emails}, with ${p.effect.after.suspect} doubtful instead of ${p.effect.before.suspect}`);
-    expect(post).toContain(`disagree about ${p.open.total} questions`);
+  });
+
+  it("matches the two tables of the Sentry dashboard", () => {
+    const d = json("results/evidence/sentry-dashboard.json");
+    const { proposal } = json("results/selfrepair/report.json");
+    expect(d.toolStatus.every((r: Record<string, string>) => r["span.status"] === "ok")).toBe(true);
+    const calls = d.toolStatus.reduce((n: number, r: Record<string, number>) => n + r["count()"]!, 0);
+    expect(post).toContain(`All ${calls.toLocaleString("en-US")} calls of my five tools`);
+    const pulse = (tool: string, version: string) => d.toolPulse.find((r: Record<string, string>) => r["pulse.tool"] === tool && r["pulse.version"] === version);
+    const [asked, answered] = ["count_unique(pulse.in)", "count_unique(pulse.out)"];
+    for (const tool of ["fetch_posting", "find_contact"]) expect(post).toContain(`| \`${tool}\` | ${pulse(tool, "a")[asked]} | ${pulse(tool, "a")[answered]} |`);
+    const [broken, repaired] = [pulse("get_resume_snippets", "a"), pulse("get_resume_snippets", "a+002687ec")];
+    expect(post).toContain(`broken | ${broken[asked]} | **${broken[answered]}** |`);
+    expect(post).toContain(`repaired | ${repaired[asked]} | ${repaired[answered]} |`);
+    // The version in Sentry has no link to the proposal, so its counts have to agree.
+    expect([repaired["count()"], repaired[asked]]).toEqual([proposal.trial.calls, proposal.trial.inputs]);
   });
 });
 
