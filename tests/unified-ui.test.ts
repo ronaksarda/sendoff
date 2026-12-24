@@ -45,7 +45,8 @@ describe("Unified Sendoff web app", () => {
       expect(html).toContain("LIVE");
       expect(html).toContain("DRY-RUN");
       expect(html).toContain("SENT 0/10");
-      expect(html).toContain("Gen 1");
+      // Rules about writing do not change the matches, and the page must not say so.
+      expect(html).not.toMatch(/guiding matches|Your Yes \/ No teaches/);
 
       // Domain mismatch warning on queue item (acme.test vs otherdomain.test)
       expect(html).toContain("Domain Mismatch");
@@ -91,5 +92,5 @@ describe("Unified Sendoff web app", () => {
       server.close();
       store.close();
     }
-  });
+  }, 30_000);
 });

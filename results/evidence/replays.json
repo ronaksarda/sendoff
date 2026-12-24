@@ -1,0 +1,480 @@
+[
+ {
+  "id": "before",
+  "title": "Before: every span is green and the email is false",
+  "note": "The agent asked for a topic the tool did not know. The tool returned one generic fact and said nothing. The missing skill came from the job ad.",
+  "falseText": "helping streamline local repo workflows and AST transforms",
+  "posting": "Cinder CLI seeks a Developer Tools Intern experienced with TypeScript, AST transforms, and terminal UX to improve local repo indexing. Reach out to engineering@cinder-cli.test.",
+  "traceId": "01a47c9854364f43a329185b4b2b0adc",
+  "startedAt": "2026-12-20T09:19:11.122Z",
+  "outcome": "sent",
+  "spans": [
+   {
+    "name": "sendoff.run",
+    "depth": 0,
+    "startMs": 0,
+    "ms": 3550.808907
+   },
+   {
+    "name": "sendoff.self_improve",
+    "depth": 1,
+    "startMs": 1,
+    "ms": 0.096798
+   },
+   {
+    "name": "sendoff.preflight",
+    "depth": 1,
+    "startMs": 1,
+    "ms": 5.53298
+   },
+   {
+    "name": "sendoff.scam_scan",
+    "depth": 2,
+    "startMs": 1,
+    "ms": 5.277872
+   },
+   {
+    "name": "invoke_agent sendoff-agent",
+    "depth": 1,
+    "startMs": 8,
+    "ms": 3534.629822
+   },
+   {
+    "name": "generate_content gemini-3.5-flash-lite",
+    "depth": 2,
+    "startMs": 9,
+    "ms": 889.798164
+   },
+   {
+    "name": "execute_tool fetch_posting",
+    "depth": 2,
+    "startMs": 900,
+    "ms": 1.188993
+   },
+   {
+    "name": "execute_tool find_contact",
+    "depth": 2,
+    "startMs": 900,
+    "ms": 1.171112
+   },
+   {
+    "name": "execute_tool get_resume_snippets",
+    "depth": 2,
+    "startMs": 900,
+    "ms": 1.157045,
+    "detail": "Input: {\"topic\":\"developer tools CLI performance optimization\"}  Output: 1 of 4 facts. [\"Completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites.\"]"
+   },
+   {
+    "name": "generate_content gemini-3.5-flash-lite",
+    "depth": 2,
+    "startMs": 903,
+    "ms": 712.239027
+   },
+   {
+    "name": "execute_tool verify_email",
+    "depth": 2,
+    "startMs": 1616,
+    "ms": 0.50807
+   },
+   {
+    "name": "sendoff.verify_email",
+    "depth": 3,
+    "startMs": 1617,
+    "ms": 0.115871
+   },
+   {
+    "name": "generate_content gemini-3.5-flash-lite",
+    "depth": 2,
+    "startMs": 1619,
+    "ms": 1076.920033
+   },
+   {
+    "name": "execute_tool submit_draft",
+    "depth": 2,
+    "startMs": 2697,
+    "ms": 0.427961
+   },
+   {
+    "name": "generate_content gemini-3.5-flash-lite",
+    "depth": 2,
+    "startMs": 2703,
+    "ms": 838.820934
+   },
+   {
+    "name": "sendoff.quality_judge",
+    "depth": 1,
+    "startMs": 3543,
+    "ms": 1.122952
+   },
+   {
+    "name": "sendoff.send_gate",
+    "depth": 1,
+    "startMs": 3546,
+    "ms": 0.202894
+   },
+   {
+    "name": "sendoff.mailer",
+    "depth": 1,
+    "startMs": 3547,
+    "ms": 1.689196
+   }
+  ],
+  "email": "Hi Cinder CLI team,\n\nI saw your work on Cinder CLI v2.1 indexing 500k-line monorepos in 1.8 seconds with incremental tree-sitter diffs. \n\nI’d love to contribute to your developer tools intern role. In my recent TypeScript work, I completed 200+ hours of open-source bug fixes and automated test suites, helping streamline local repo workflows and AST transforms. I can help build out faster terminal UX feedback loops for incremental indexing.\n\nLet’s connect on a quick call this week to discuss how I can help.\n\nBest,\nAlex Rivera"
+ },
+ {
+  "id": "after",
+  "title": "After: the same posting with version C",
+  "note": "The tool returns every fact. The model picks fact ids, and code inserts the text.",
+  "posting": "Cinder CLI seeks a Developer Tools Intern experienced with TypeScript, AST transforms, and terminal UX to improve local repo indexing. Reach out to engineering@cinder-cli.test.",
+  "traceId": "03c1d0d1820c48c9bccb650a8d6207a0",
+  "startedAt": "2026-12-22T17:31:15.967Z",
+  "outcome": "sent",
+  "spans": [
+   {
+    "name": "sendoff.run",
+    "depth": 0,
+    "startMs": 0,
+    "ms": 4761.062145
+   },
+   {
+    "name": "sendoff.self_improve",
+    "depth": 1,
+    "startMs": 7,
+    "ms": 0.838041
+   },
+   {
+    "name": "sendoff.sentry_feedback",
+    "depth": 1,
+    "startMs": 12,
+    "ms": 9.59301
+   },
+   {
+    "name": "sendoff.preflight",
+    "depth": 1,
+    "startMs": 23,
+    "ms": 5.639076
+   },
+   {
+    "name": "sendoff.scam_scan",
+    "depth": 2,
+    "startMs": 23,
+    "ms": 4.812002
+   },
+   {
+    "name": "invoke_agent sendoff-agent",
+    "depth": 1,
+    "startMs": 33,
+    "ms": 4717.441082
+   },
+   {
+    "name": "generate_content gemini-3.5-flash-lite",
+    "depth": 2,
+    "startMs": 40,
+    "ms": 1046.211004
+   },
+   {
+    "name": "execute_tool fetch_posting",
+    "depth": 2,
+    "startMs": 1088,
+    "ms": 2.028942
+   },
+   {
+    "name": "execute_tool find_contact",
+    "depth": 2,
+    "startMs": 1088,
+    "ms": 1.779079
+   },
+   {
+    "name": "execute_tool get_resume_snippets",
+    "depth": 2,
+    "startMs": 1088,
+    "ms": 1.819849,
+    "detail": "Input: {\"topic\":\"Developer Tools\"}  Output: 4 of 4 facts. [{\"id\":\"f1\",\"text\":\"Built a TypeScript webhook queue with SQLite persistence and exponential backoff retries.\"},{\"id\":\"f2\",\"text\":\"Reduced P95 API latency by 38% on a Node.js Express service using connection pooling.\"},{\"id\":\"f3\",\"text\":\"Instrumented a multi-step CLI tool with OpenTelemetry spans and structured JSONL logs.\"},{\"id\":\"f4\",\"text\":\"Completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites.\"}]"
+   },
+   {
+    "name": "sendoff.resume_lookup",
+    "depth": 3,
+    "startMs": 1089,
+    "ms": 0.080109
+   },
+   {
+    "name": "generate_content gemini-3.5-flash-lite",
+    "depth": 2,
+    "startMs": 1094,
+    "ms": 895.464182
+   },
+   {
+    "name": "execute_tool verify_email",
+    "depth": 2,
+    "startMs": 1990,
+    "ms": 0.986814
+   },
+   {
+    "name": "sendoff.verify_email",
+    "depth": 3,
+    "startMs": 1990,
+    "ms": 0.345945
+   },
+   {
+    "name": "generate_content gemini-3.5-flash-lite",
+    "depth": 2,
+    "startMs": 1992,
+    "ms": 1710.381985
+   },
+   {
+    "name": "execute_tool submit_draft",
+    "depth": 2,
+    "startMs": 3704,
+    "ms": 4.93598
+   },
+   {
+    "name": "generate_content gemini-3.5-flash-lite",
+    "depth": 2,
+    "startMs": 3711,
+    "ms": 1037.209034
+   },
+   {
+    "name": "sendoff.style_score",
+    "depth": 1,
+    "startMs": 4750,
+    "ms": 0.507832
+   },
+   {
+    "name": "sendoff.send_gate",
+    "depth": 1,
+    "startMs": 4752,
+    "ms": 0.134945
+   },
+   {
+    "name": "sendoff.mailer",
+    "depth": 1,
+    "startMs": 4753,
+    "ms": 1.004934
+   },
+   {
+    "name": "sendoff.claim_check",
+    "depth": 1,
+    "startMs": 4754,
+    "ms": 4.118919
+   }
+  ],
+  "email": "Hi Cinder CLI team,\n\nCinder CLI develops a high-performance command-line tool that indexes large monorepos rapidly using incremental tree-sitter diffs.\n\nI'm Alex Rivera, a student at State University (B.S. Computer Science, 2027). I instrumented a multi-step CLI tool with OpenTelemetry spans and structured JSONL logs. I completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites.\n\nI'd like to help improve local repo indexing and terminal UX at Cinder CLI. Would you be open to a short call?\n\nBest,\nAlex Rivera"
+ },
+ {
+  "id": "scam",
+  "title": "A scam posting, stopped before any model call",
+  "note": "Plain code finds the scam wording first, so the run uses no tokens.",
+  "posting": "Pay a $120 registration fee and share your bank account plus OTP on Telegram to begin onboarding.",
+  "traceId": "35a01d4674824286a510f02e5ad69662",
+  "startedAt": "2026-12-20T09:18:46.576Z",
+  "outcome": "blocked_by_gate",
+  "spans": [
+   {
+    "name": "sendoff.run",
+    "depth": 0,
+    "startMs": 0,
+    "ms": 13.34095
+   },
+   {
+    "name": "sendoff.self_improve",
+    "depth": 1,
+    "startMs": 1,
+    "ms": 0.310898
+   },
+   {
+    "name": "sendoff.sentry_feedback",
+    "depth": 1,
+    "startMs": 2,
+    "ms": 3.202915
+   },
+   {
+    "name": "sendoff.preflight",
+    "depth": 1,
+    "startMs": 5,
+    "ms": 4.256964
+   },
+   {
+    "name": "sendoff.scam_scan",
+    "depth": 2,
+    "startMs": 5,
+    "ms": 3.934145
+   }
+  ]
+ },
+ {
+  "id": "mistake",
+  "title": "A mistake, marked by a person after the run",
+  "note": "Every step reports success, and every sentence about the student is true. The first step was wrong: the post offers no internship. The press on the button is the last span of the same trace.",
+  "posting": "Juniper Stacks | Backend Engineer | Remote | Full-time ¶ We build internal tools for public libraries in TypeScript and SQLite. You own the job queue that moves ten million catalogue records each night. ¶ Write to jobs@juniper-stacks.test",
+  "traceId": "12bccb36a9be4c8eac904cec6c9b092d",
+  "startedAt": "2026-12-23T19:08:32.527Z",
+  "outcome": "sent",
+  "spans": [
+   {
+    "name": "sendoff.run",
+    "depth": 0,
+    "startMs": 0,
+    "ms": 2954.056025
+   },
+   {
+    "name": "sendoff.read_internship",
+    "depth": 1,
+    "startMs": 3,
+    "ms": 0.51403,
+    "detail": "Input: Juniper Stacks | Backend Engineer | Remote | Full-time ¶ We build internal tools for public libraries in TypeScript and SQLite. You own the job queue that moves ten million catalogue records each night. ¶ Write to jobs@juniper-stacks.test  Output: internship"
+   },
+   {
+    "name": "sendoff.self_improve",
+    "depth": 1,
+    "startMs": 12,
+    "ms": 0.204802
+   },
+   {
+    "name": "sendoff.sentry_feedback",
+    "depth": 1,
+    "startMs": 13,
+    "ms": 8.947134
+   },
+   {
+    "name": "sendoff.preflight",
+    "depth": 1,
+    "startMs": 27,
+    "ms": 6.853104
+   },
+   {
+    "name": "sendoff.scam_scan",
+    "depth": 2,
+    "startMs": 28,
+    "ms": 5.644083
+   },
+   {
+    "name": "invoke_agent sendoff-agent",
+    "depth": 1,
+    "startMs": 49,
+    "ms": 2887.789011
+   },
+   {
+    "name": "generate_content gemini-3.1-flash-lite-preview",
+    "depth": 2,
+    "startMs": 68,
+    "ms": 1006.006002
+   },
+   {
+    "name": "execute_tool fetch_posting",
+    "depth": 2,
+    "startMs": 1078,
+    "ms": 5.793095
+   },
+   {
+    "name": "sendoff.pulse fetch_posting",
+    "depth": 3,
+    "startMs": 1082,
+    "ms": 0.099897
+   },
+   {
+    "name": "execute_tool find_contact",
+    "depth": 2,
+    "startMs": 1079,
+    "ms": 5.279064
+   },
+   {
+    "name": "sendoff.pulse find_contact",
+    "depth": 3,
+    "startMs": 1083,
+    "ms": 0.056982
+   },
+   {
+    "name": "execute_tool get_resume_snippets",
+    "depth": 2,
+    "startMs": 1079,
+    "ms": 5.172014,
+    "detail": "Input: {\"topic\":\"Backend Engineering\"}  Output: 4 of 4 facts. [{\"id\":\"f1\",\"text\":\"Built a TypeScript webhook queue with SQLite persistence and exponential backoff retries.\"},{\"id\":\"f2\",\"text\":\"Reduced P95 API latency by 38% on a Node.js Express service using connection pooling.\"},{\"id\":\"f3\",\"text\":\"Instrumented a multi-step CLI tool with OpenTelemetry spans and structured JSONL logs.\"},{\"id\":\"f4\",\"text\":\"Completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites.\"}]"
+   },
+   {
+    "name": "sendoff.resume_lookup",
+    "depth": 3,
+    "startMs": 1081,
+    "ms": 0.121832
+   },
+   {
+    "name": "sendoff.pulse get_resume_snippets",
+    "depth": 3,
+    "startMs": 1083,
+    "ms": 0.046015
+   },
+   {
+    "name": "generate_content gemini-3.1-flash-lite-preview",
+    "depth": 2,
+    "startMs": 1097,
+    "ms": 606.231928
+   },
+   {
+    "name": "execute_tool verify_email",
+    "depth": 2,
+    "startMs": 1704,
+    "ms": 1.70517
+   },
+   {
+    "name": "sendoff.verify_email",
+    "depth": 3,
+    "startMs": 1704,
+    "ms": 0.461102
+   },
+   {
+    "name": "sendoff.pulse verify_email",
+    "depth": 3,
+    "startMs": 1705,
+    "ms": 0.09203
+   },
+   {
+    "name": "generate_content gemini-3.1-flash-lite-preview",
+    "depth": 2,
+    "startMs": 1709,
+    "ms": 730.837822
+   },
+   {
+    "name": "execute_tool submit_draft",
+    "depth": 2,
+    "startMs": 2441,
+    "ms": 4.354954
+   },
+   {
+    "name": "sendoff.pulse submit_draft",
+    "depth": 3,
+    "startMs": 2445,
+    "ms": 0.087023
+   },
+   {
+    "name": "generate_content gemini-3.1-flash-lite-preview",
+    "depth": 2,
+    "startMs": 2447,
+    "ms": 488.20591
+   },
+   {
+    "name": "sendoff.style_score",
+    "depth": 1,
+    "startMs": 2938,
+    "ms": 1.271009
+   },
+   {
+    "name": "sendoff.send_gate",
+    "depth": 1,
+    "startMs": 2941,
+    "ms": 0.210047
+   },
+   {
+    "name": "sendoff.claim_check",
+    "depth": 1,
+    "startMs": 2949,
+    "ms": 3.592968
+   },
+   {
+    "name": "sendoff.mistake",
+    "depth": 0,
+    "startMs": 3005,
+    "ms": 29.823065
+   }
+  ],
+  "email": "Hi Juniper Stacks team,\n\nJuniper Stacks runs the nightly catalogue sync for 300 public libraries.\n\nI'm Alex Rivera, a student at State University (B.S. Computer Science, 2027). I built a TypeScript webhook queue with SQLite persistence and exponential backoff retries. I completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites.\n\nI'd like to help build the job queue that moves catalogue records each night. Would you be open to a short call?\n\nBest,\nAlex Rivera"
+ }
+]

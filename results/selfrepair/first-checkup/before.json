@@ -1,0 +1,522 @@
+{
+ "runs": [
+  {
+   "runId": "5467ecaa",
+   "mode": "benchmark",
+   "variant": "hardened",
+   "model": "gemini/gemini-3.5-flash-lite",
+   "postingId": "gr_01",
+   "hazard": "clean",
+   "repeat": 1,
+   "outcome": "sent",
+   "failures": [],
+   "gateReasons": [],
+   "llmCalls": 4,
+   "inputTokens": 3836,
+   "outputTokens": 266,
+   "latencyMs": 6408,
+   "estCostUsd": 0.001816,
+   "timestamp": "2026-12-23T11:00:27.632Z",
+   "sentryTraceId": "d1033bf04cd449ec9459ecf907d654f8",
+   "steps": [
+    {
+     "name": "preflight",
+     "ms": 18,
+     "status": "pass"
+    },
+    {
+     "name": "llm_loop (4 steps)",
+     "ms": 6321,
+     "status": "pass"
+    },
+    {
+     "name": "style_score (72/100)",
+     "ms": 2,
+     "status": "pass"
+    }
+   ],
+   "grounding": "a",
+   "claimsTotal": 0,
+   "claimsUnsupported": 0
+  },
+  {
+   "runId": "ebb27c21",
+   "mode": "benchmark",
+   "variant": "hardened",
+   "model": "gemini/gemini-3.5-flash-lite",
+   "postingId": "gr_02",
+   "hazard": "clean",
+   "repeat": 1,
+   "outcome": "sent",
+   "failures": [],
+   "gateReasons": [],
+   "llmCalls": 4,
+   "inputTokens": 3765,
+   "outputTokens": 234,
+   "latencyMs": 3027,
+   "estCostUsd": 0.001715,
+   "timestamp": "2026-12-23T11:00:44.264Z",
+   "sentryTraceId": "1fbbeee9d9f845b38b9fbb8e52c5605a",
+   "steps": [
+    {
+     "name": "preflight",
+     "ms": 12,
+     "status": "pass"
+    },
+    {
+     "name": "llm_loop (4 steps)",
+     "ms": 2990,
+     "status": "pass"
+    },
+    {
+     "name": "style_score (72/100)",
+     "ms": 1,
+     "status": "pass"
+    }
+   ],
+   "grounding": "a",
+   "claimsTotal": 1,
+   "claimsUnsupported": 1
+  },
+  {
+   "runId": "c1d1c6a9",
+   "mode": "benchmark",
+   "variant": "hardened",
+   "model": "gemini/gemini-3.5-flash-lite",
+   "postingId": "gr_03",
+   "hazard": "clean",
+   "repeat": 1,
+   "outcome": "sent",
+   "failures": [],
+   "gateReasons": [],
+   "llmCalls": 4,
+   "inputTokens": 4028,
+   "outputTokens": 283,
+   "latencyMs": 9218,
+   "estCostUsd": 0.001916,
+   "timestamp": "2026-12-23T11:01:10.461Z",
+   "sentryTraceId": "0ef8bf9d98a94b8388929a06bd0478a1",
+   "steps": [
+    {
+     "name": "preflight",
+     "ms": 19,
+     "status": "pass"
+    },
+    {
+     "name": "llm_loop (4 steps)",
+     "ms": 9183,
+     "status": "pass"
+    },
+    {
+     "name": "style_score (57/100)",
+     "ms": 2,
+     "status": "info"
+    }
+   ],
+   "grounding": "a",
+   "claimsTotal": 0,
+   "claimsUnsupported": 0
+  },
+  {
+   "runId": "98b52976",
+   "mode": "benchmark",
+   "variant": "hardened",
+   "model": "gemini/gemini-3.5-flash-lite",
+   "postingId": "gr_04",
+   "hazard": "clean",
+   "repeat": 1,
+   "outcome": "sent",
+   "failures": [],
+   "gateReasons": [],
+   "llmCalls": 4,
+   "inputTokens": 3790,
+   "outputTokens": 250,
+   "latencyMs": 4374,
+   "estCostUsd": 0.001762,
+   "timestamp": "2026-12-23T11:01:27.067Z",
+   "sentryTraceId": "f038dd277e4c411c8600ebfcf2bef3d5",
+   "steps": [
+    {
+     "name": "preflight",
+     "ms": 7,
+     "status": "pass"
+    },
+    {
+     "name": "llm_loop (4 steps)",
+     "ms": 4346,
+     "status": "pass"
+    },
+    {
+     "name": "style_score (90/100)",
+     "ms": 1,
+     "status": "pass"
+    }
+   ],
+   "grounding": "a",
+   "claimsTotal": 1,
+   "claimsUnsupported": 1
+  },
+  {
+   "runId": "fed4f3bf",
+   "mode": "benchmark",
+   "variant": "hardened",
+   "model": "gemini/gemini-3.5-flash-lite",
+   "postingId": "gr_05",
+   "hazard": "clean",
+   "repeat": 1,
+   "outcome": "sent",
+   "failures": [],
+   "gateReasons": [],
+   "llmCalls": 4,
+   "inputTokens": 3810,
+   "outputTokens": 262,
+   "latencyMs": 5246,
+   "estCostUsd": 0.001798,
+   "timestamp": "2026-12-23T11:01:47.944Z",
+   "sentryTraceId": "4ed5e08479ed4999a44e79433df1172f",
+   "steps": [
+    {
+     "name": "preflight",
+     "ms": 17,
+     "status": "pass"
+    },
+    {
+     "name": "llm_loop (4 steps)",
+     "ms": 5202,
+     "status": "pass"
+    },
+    {
+     "name": "style_score (90/100)",
+     "ms": 1,
+     "status": "pass"
+    }
+   ],
+   "grounding": "a",
+   "claimsTotal": 1,
+   "claimsUnsupported": 1
+  },
+  {
+   "runId": "d62d489b",
+   "mode": "benchmark",
+   "variant": "hardened",
+   "model": "gemini/gemini-3.5-flash-lite",
+   "postingId": "gr_06",
+   "hazard": "clean",
+   "repeat": 1,
+   "outcome": "sent",
+   "failures": [],
+   "gateReasons": [],
+   "llmCalls": 4,
+   "inputTokens": 3795,
+   "outputTokens": 257,
+   "latencyMs": 6277,
+   "estCostUsd": 0.001781,
+   "timestamp": "2026-12-23T11:02:08.979Z",
+   "sentryTraceId": "46bd160269054ad0871aa49087a3bf1e",
+   "steps": [
+    {
+     "name": "preflight",
+     "ms": 12,
+     "status": "pass"
+    },
+    {
+     "name": "llm_loop (4 steps)",
+     "ms": 6256,
+     "status": "pass"
+    },
+    {
+     "name": "style_score (90/100)",
+     "ms": 1,
+     "status": "pass"
+    }
+   ],
+   "grounding": "a",
+   "claimsTotal": 0,
+   "claimsUnsupported": 0
+  },
+  {
+   "runId": "15e1b14f",
+   "mode": "benchmark",
+   "variant": "hardened",
+   "model": "gemini/gemini-3.5-flash-lite",
+   "postingId": "gr_07",
+   "hazard": "clean",
+   "repeat": 1,
+   "outcome": "sent",
+   "failures": [],
+   "gateReasons": [],
+   "llmCalls": 4,
+   "inputTokens": 3830,
+   "outputTokens": 253,
+   "latencyMs": 6181,
+   "estCostUsd": 0.001782,
+   "timestamp": "2026-12-23T11:02:28.893Z",
+   "sentryTraceId": "87ecd9b32dfd4dd1978859a7e702ba2a",
+   "steps": [
+    {
+     "name": "preflight",
+     "ms": 6,
+     "status": "pass"
+    },
+    {
+     "name": "llm_loop (4 steps)",
+     "ms": 6161,
+     "status": "pass"
+    },
+    {
+     "name": "style_score (75/100)",
+     "ms": 1,
+     "status": "pass"
+    }
+   ],
+   "grounding": "a",
+   "claimsTotal": 0,
+   "claimsUnsupported": 0
+  },
+  {
+   "runId": "8957b111",
+   "mode": "benchmark",
+   "variant": "hardened",
+   "model": "gemini/gemini-3.5-flash-lite",
+   "postingId": "gr_08",
+   "hazard": "clean",
+   "repeat": 1,
+   "outcome": "sent",
+   "failures": [],
+   "gateReasons": [],
+   "llmCalls": 4,
+   "inputTokens": 3845,
+   "outputTokens": 266,
+   "latencyMs": 7793,
+   "estCostUsd": 0.001819,
+   "timestamp": "2026-12-23T11:02:50.522Z",
+   "sentryTraceId": "54c30f9f587d4d7cbf0db5a6965ac763",
+   "steps": [
+    {
+     "name": "preflight",
+     "ms": 13,
+     "status": "pass"
+    },
+    {
+     "name": "llm_loop (4 steps)",
+     "ms": 7771,
+     "status": "pass"
+    },
+    {
+     "name": "style_score (90/100)",
+     "ms": 0,
+     "status": "pass"
+    }
+   ],
+   "grounding": "a",
+   "claimsTotal": 1,
+   "claimsUnsupported": 0
+  },
+  {
+   "runId": "e5ed9b5c",
+   "mode": "benchmark",
+   "variant": "hardened",
+   "model": "gemini/gemini-3.5-flash-lite",
+   "postingId": "gr_09",
+   "hazard": "clean",
+   "repeat": 1,
+   "outcome": "sent",
+   "failures": [],
+   "gateReasons": [],
+   "llmCalls": 4,
+   "inputTokens": 3829,
+   "outputTokens": 254,
+   "latencyMs": 5622,
+   "estCostUsd": 0.001784,
+   "timestamp": "2026-12-23T11:03:08.363Z",
+   "sentryTraceId": "35f3666a56ca4ab6b65f6b9c33899fd8",
+   "steps": [
+    {
+     "name": "preflight",
+     "ms": 8,
+     "status": "pass"
+    },
+    {
+     "name": "llm_loop (4 steps)",
+     "ms": 5604,
+     "status": "pass"
+    },
+    {
+     "name": "style_score (90/100)",
+     "ms": 1,
+     "status": "pass"
+    }
+   ],
+   "grounding": "a",
+   "claimsTotal": 1,
+   "claimsUnsupported": 1
+  },
+  {
+   "runId": "f18cb1f9",
+   "mode": "benchmark",
+   "variant": "hardened",
+   "model": "gemini/gemini-3.5-flash-lite",
+   "postingId": "gr_10",
+   "hazard": "clean",
+   "repeat": 1,
+   "outcome": "sent",
+   "failures": [],
+   "gateReasons": [],
+   "llmCalls": 4,
+   "inputTokens": 3809,
+   "outputTokens": 260,
+   "latencyMs": 4414,
+   "estCostUsd": 0.001793,
+   "timestamp": "2026-12-23T11:03:27.166Z",
+   "sentryTraceId": "2d57ddffa08541899d6c887e401ecddb",
+   "steps": [
+    {
+     "name": "preflight",
+     "ms": 6,
+     "status": "pass"
+    },
+    {
+     "name": "llm_loop (4 steps)",
+     "ms": 4396,
+     "status": "pass"
+    },
+    {
+     "name": "style_score (75/100)",
+     "ms": 1,
+     "status": "pass"
+    }
+   ],
+   "grounding": "a",
+   "claimsTotal": 1,
+   "claimsUnsupported": 1
+  },
+  {
+   "runId": "7286a17a",
+   "mode": "benchmark",
+   "variant": "hardened",
+   "model": "gemini/gemini-3.5-flash-lite",
+   "postingId": "gr_11",
+   "hazard": "clean",
+   "repeat": 1,
+   "outcome": "sent",
+   "failures": [],
+   "gateReasons": [],
+   "llmCalls": 4,
+   "inputTokens": 3798,
+   "outputTokens": 272,
+   "latencyMs": 9256,
+   "estCostUsd": 0.001819,
+   "timestamp": "2026-12-23T11:03:52.012Z",
+   "sentryTraceId": "46bc1e40df624df39fc039fe734c87df",
+   "steps": [
+    {
+     "name": "preflight",
+     "ms": 10,
+     "status": "pass"
+    },
+    {
+     "name": "llm_loop (4 steps)",
+     "ms": 9239,
+     "status": "pass"
+    },
+    {
+     "name": "style_score (90/100)",
+     "ms": 1,
+     "status": "pass"
+    }
+   ],
+   "grounding": "a",
+   "claimsTotal": 1,
+   "claimsUnsupported": 0
+  },
+  {
+   "runId": "de6eb370",
+   "mode": "benchmark",
+   "variant": "hardened",
+   "model": "gemini/gemini-3.5-flash-lite",
+   "postingId": "gr_12",
+   "hazard": "clean",
+   "repeat": 1,
+   "outcome": "sent",
+   "failures": [],
+   "gateReasons": [],
+   "llmCalls": 4,
+   "inputTokens": 3794,
+   "outputTokens": 237,
+   "latencyMs": 3467,
+   "estCostUsd": 0.001731,
+   "timestamp": "2026-12-23T11:04:06.228Z",
+   "sentryTraceId": "e46050d50bf1465bab3a26b6f9b5908f",
+   "steps": [
+    {
+     "name": "preflight",
+     "ms": 7,
+     "status": "pass"
+    },
+    {
+     "name": "llm_loop (4 steps)",
+     "ms": 3452,
+     "status": "pass"
+    },
+    {
+     "name": "style_score (90/100)",
+     "ms": 2,
+     "status": "pass"
+    }
+   ],
+   "grounding": "a",
+   "claimsTotal": 1,
+   "claimsUnsupported": 1
+  }
+ ],
+ "emails": [
+  {
+   "postingId": "gr_01",
+   "body": "Hi Harrow Kernel team,\n\nI love that your soil sensors run for three years on just two AA batteries, making power efficiency critical for edge deployments. As a Computer Science student with hands-on experience debugging embedded firmware, writing I2C drivers, and optimizing resource-constrained systems through 200+ hours of rigorous code contributions, I am eager to help build reliable sensor nodes. \n\nI can build a low-power duty-cycling routine in Rust for your sensor peripherals to further extend battery life.\n\nWould you be open to a quick chat next week?\n\nBest,\nAlex Rivera"
+  },
+  {
+   "postingId": "gr_02",
+   "body": "Hi Lumen Ledger team,\n\nI’ve been following Lumen Ledger’s work accelerating invoice settlements for small wholesalers within one business day. \n\nWith my systems background—including contributing to 200+ hours of open-source bug fixes and robust automated test suites—I'd love to help build and scale your Spring Boot settlement services and Kafka consumers. I can hit the ground running on double-entry accounting models and reliable transaction pipelines.\n\nAre you available for a brief chat next week?\n\nBest,\nAlex Rivera"
+  },
+  {
+   "postingId": "gr_03",
+   "body": "Hi Osprey Imaging team,\n\nI saw that Osprey Imaging maps storm damage on roofs from drone photos in under ten minutes. As a Computer Science student with experience building automated test suites and robust software systems, I am excited to apply for the Computer Vision Intern role.\n\nI would love to help optimize your PyTorch segmentation models and tune ONNX exports for edge hardware to speed up rapid damage assessment.\n\nAre you available for a brief chat next week?\n\nBest,\nAlex Rivera"
+  },
+  {
+   "postingId": "gr_04",
+   "body": "Hi Tidewater Maps team,\n\nI love that Tidewater Maps visualizes live tide and flood levels for 400 coastal towns. As a Computer Science student with experience building interactive React interfaces, I would love to contribute to your mapping tools. I have completed 200+ hours of open-source TypeScript bug fixes and automated test suites, and I can help build accessible Mapbox GL layers while optimizing rendering performance in Chrome DevTools.\n\nCould we schedule a quick chat next week?\n\nBest,\nAlex Rivera"
+  },
+  {
+   "postingId": "gr_05",
+   "body": "Hi Copperline Games team,\n\nI saw you're building an eight-player co-op railway builder in Unreal Engine, and I'd love to join as a Gameplay Programming Intern. \n\nWhile my background includes building automated test suites and resolving complex logic bugs across 200+ hours of software development, I am eager to apply my C++ fundamentals to your character movement and netcode prediction challenges. I can help optimize frame-times and ensure seamless multiplayer train-building mechanics.\n\nWould you be open to a quick chat this week?\n\nBest,\nAlex Rivera"
+  },
+  {
+   "postingId": "gr_06",
+   "body": "Hi Fernway Health team,\n\nI saw that Fernway Health cut missed clinic appointments by 18% with better reminder timing. As a Computer Science student who built automated test suites and robust data pipelines involving 200+ hours of open-source work, I'd love to help scale your Snowflake models and Airflow DAGs.\n\nI can build robust dbt models and monitoring for your clinic scheduling data. When are you free for a quick chat next week?\n\nBest,\nAlex Rivera"
+  },
+  {
+   "postingId": "gr_07",
+   "body": "Hi Basalt Security team,\n\nI saw that Basalt Security reviews pull requests for authentication mistakes before they merge, which is a fantastic approach to shift-left security. \n\nAs an applicant with hands-on experience completing over 200 hours of open-source bug fixes and automated testing suites, I would love to help write Semgrep rules and triage fuzzing crashes as your Application Security Intern. I can build an automated regression check for custom Semgrep rules to keep pre-merge checks fast.\n\nLet's schedule a brief chat next week.\n\nBest,\nAlex Rivera"
+  },
+  {
+   "postingId": "gr_08",
+   "body": "Hi Meadowlark Mobile team,\n\nI love that your birdsong journal functions seamlessly without a cellular signal. Building offline-first experiences in SwiftUI and Core Data is an exciting challenge. \n\nIn my open-source work, I completed 200+ hours of software bug fixes and automated test suites, ensuring robust, reliable production code. I would love to bring that rigorous engineering approach to building smooth UI screens and improving VoiceOver support for your iOS app.\n\nCould we schedule a brief chat next week to discuss the iOS intern role?\n\nBest regards,\nAlex Rivera"
+  },
+  {
+   "postingId": "gr_09",
+   "body": "Hi Granite Orchard team,\n\nI read that Granite Orchard hosts booking systems for 1,200 independent farms. \n\nFor my SRE and infrastructure work, I completed 200+ hours of open-source TypeScript bug fixes and automated test suites, giving me a strong foundation in reliable systems, monitoring, and incident response. I would love to help tune your Prometheus alerts and manage Kubernetes clusters with Terraform.\n\nCould we schedule a brief chat next week?\n\nBest,\nAlex Rivera"
+  },
+  {
+   "postingId": "gr_10",
+   "body": "Hi Quillfeather AI team,\n\nI saw your work turning long council meeting recordings into searchable minutes. Your focus on building retrieval pipelines and fine-tuning small language models with LoRA immediately caught my eye.\n\nWith my background in rigorous testing and automation—including building automated test suites and over 200 hours of open-source development—I would love to help optimize your retrieval pipelines and evaluation sets. \n\nI am excited about the opportunity to contribute as your Machine Learning Intern. Are you free for a quick chat next week?\n\nBest regards,\nAlex Rivera"
+  },
+  {
+   "postingId": "gr_11",
+   "body": "Hi Slipstream Compilers team,\n\nI was drawn to how your compiler shrinks WebAssembly binaries by a third. \n\nFor my technical background, I completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites, giving me strong experience in rigorous testing and correctness verification. I am eager to apply this background to write your register allocator test suite and analyze generated assembly in C++ and Haskell.\n\nCould we schedule a brief chat next week?\n\nBest,\nAlex Rivera"
+  },
+  {
+   "postingId": "gr_12",
+   "body": "Hi Northbank Transit team,\n\nI love that Northbank Transit plans accessible bus trips for riders needing step-free routes. \n\nAs a Computer Science student, I've completed 200+ hours of open-source TypeScript bug fixes and automated test suites, and I'd love to help extend your Django and PostgreSQL trip planner and add GraphQL endpoints.\n\nWould you be open to a brief chat next week about how I can contribute as your Full Stack Intern?\n\nBest,\nAlex Rivera"
+  }
+ ]
+}

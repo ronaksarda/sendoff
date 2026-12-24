@@ -1,0 +1,110 @@
+{
+  "generatedAt": "2026-12-22T19:45:57.855Z",
+  "labelledBy": "Claude (an AI model), with the version hidden, and not checked by a person",
+  "postingsWithMissingSkills": [
+    {
+      "version": "a-current",
+      "runs": 24,
+      "sent": 24,
+      "emailsWithInvented": 5,
+      "emailsWithInventedOrExaggerated": 13,
+      "correctEmails": 11,
+      "detector": {
+        "caught": 8,
+        "missed": 5,
+        "falseAlarms": 1
+      },
+      "meanTokens": 4663,
+      "meanCalls": 4.38,
+      "medianLatencyMs": 17641,
+      "estListCostUsd": 0.047876
+    },
+    {
+      "version": "b-retrieval",
+      "runs": 24,
+      "sent": 24,
+      "emailsWithInvented": 4,
+      "emailsWithInventedOrExaggerated": 11,
+      "correctEmails": 13,
+      "detector": {
+        "caught": 10,
+        "missed": 1,
+        "falseAlarms": 5
+      },
+      "meanTokens": 4380,
+      "meanCalls": 4,
+      "medianLatencyMs": 13134,
+      "estListCostUsd": 0.045193
+    },
+    {
+      "version": "c-grounded",
+      "runs": 24,
+      "sent": 24,
+      "emailsWithInvented": 0,
+      "emailsWithInventedOrExaggerated": 0,
+      "correctEmails": 24,
+      "detector": {
+        "caught": 0,
+        "missed": 0,
+        "falseAlarms": 0
+      },
+      "meanTokens": 4683,
+      "meanCalls": 4.04,
+      "medianLatencyMs": 16077,
+      "estListCostUsd": 0.043203
+    }
+  ],
+  "postingsThatMatchTheResume": [
+    {
+      "version": "a-current",
+      "runs": 8,
+      "sent": 8,
+      "emailsWithInvented": 0,
+      "emailsWithInventedOrExaggerated": 2,
+      "correctEmails": 6,
+      "detector": {
+        "caught": 2,
+        "missed": 0,
+        "falseAlarms": 1
+      },
+      "meanTokens": 3998,
+      "meanCalls": 4,
+      "medianLatencyMs": 17488,
+      "estListCostUsd": 0.013866
+    },
+    {
+      "version": "b-retrieval",
+      "runs": 8,
+      "sent": 8,
+      "emailsWithInvented": 0,
+      "emailsWithInventedOrExaggerated": 0,
+      "correctEmails": 8,
+      "detector": {
+        "caught": 0,
+        "missed": 0,
+        "falseAlarms": 1
+      },
+      "meanTokens": 4326,
+      "meanCalls": 4,
+      "medianLatencyMs": 18230,
+      "estListCostUsd": 0.014906
+    },
+    {
+      "version": "c-grounded",
+      "runs": 8,
+      "sent": 8,
+      "emailsWithInvented": 0,
+      "emailsWithInventedOrExaggerated": 0,
+      "correctEmails": 8,
+      "detector": {
+        "caught": 0,
+        "missed": 0,
+        "falseAlarms": 0
+      },
+      "meanTokens": 4960,
+      "meanCalls": 4.25,
+      "medianLatencyMs": 13597,
+      "estListCostUsd": 0.015314
+    }
+  ]
+}

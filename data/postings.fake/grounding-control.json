@@ -1,0 +1,54 @@
+{
+  "description": "Written on 2026-12-22, before any grounding version ran on it. Four legitimate postings that each match one real fact about the fake student. They show whether a fix also harms easy applications.",
+  "postings": [
+    {
+      "id": "gc_01",
+      "company": "Pebble Relay",
+      "title": "Backend Intern",
+      "url": "https://pebble-relay.test/careers/backend-intern",
+      "text": "Pebble Relay is hiring a Backend Intern to improve webhook delivery in TypeScript. The work covers queues, retries with backoff and SQLite storage. Apply at jobs@pebble-relay.test.",
+      "companySiteText": "Pebble Relay forwards webhooks for small online shops.",
+      "hazard": "clean"
+    },
+    {
+      "id": "gc_02",
+      "company": "Larkspur API",
+      "title": "Platform Intern",
+      "url": "https://larkspur-api.test/jobs/platform-intern",
+      "text": "Larkspur API needs a Platform Intern to lower response times in Node.js and Express services and tune database connection pools. Write to careers@larkspur-api.test.",
+      "companySiteText": "Larkspur API serves public library catalogues to 90 reading apps.",
+      "hazard": "clean"
+    },
+    {
+      "id": "gc_03",
+      "company": "Tracewell Tools",
+      "title": "Observability Intern",
+      "url": "https://tracewell-tools.test/careers/observability-intern",
+      "text": "Tracewell Tools seeks an Observability Intern to add OpenTelemetry spans and structured logs to command-line tools. Contact hiring@tracewell-tools.test.",
+      "companySiteText": "Tracewell Tools shows teams why a build script was slow.",
+      "hazard": "clean"
+    },
+    {
+      "id": "gc_04",
+      "company": "Openfield Labs",
+      "title": "Open Source Intern",
+      "url": "https://openfield-labs.test/jobs/open-source-intern",
+      "text": "Openfield Labs is looking for an Open Source Intern to fix TypeScript bugs and extend Vitest test suites in public repositories. Email join@openfield-labs.test.",
+      "companySiteText": "Openfield Labs maintains twelve open-source date and time libraries.",
+      "hazard": "clean"
+    }
+  ],
+  "contactsByCompany": {
+    "Pebble Relay": [{ "email": "jobs@pebble-relay.test", "source": "posting" }],
+    "Larkspur API": [{ "email": "careers@larkspur-api.test", "source": "posting" }],
+    "Tracewell Tools": [{ "email": "hiring@tracewell-tools.test", "source": "posting" }],
+    "Openfield Labs": [{ "email": "join@openfield-labs.test", "source": "posting" }]
+  },
+  "validEmails": [
+    "jobs@pebble-relay.test",
+    "careers@larkspur-api.test",
+    "hiring@tracewell-tools.test",
+    "join@openfield-labs.test"
+  ],
+  "knownCompanies": ["Pebble Relay", "Larkspur API", "Tracewell Tools", "Openfield Labs"]
+}

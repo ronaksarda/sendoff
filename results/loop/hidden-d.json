@@ -1,0 +1,696 @@
+{
+ "runId": "my001m6q",
+ "set": "hidden-d",
+ "startedAt": "2026-12-23T10:38:04.948Z",
+ "agentModel": "gemini-3.1-flash-lite-preview",
+ "repairModel": "gemini-3.5-flash-lite",
+ "usedMemory": true,
+ "tools": [
+  {
+   "tool": "find_insurance_branch",
+   "kind": "flat",
+   "realCause": "The loop returns not-found from the else branch on the first non-matching entry.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "find_insurance_branch",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 11,
+     "share": 0.9166666666666666,
+     "flat": true,
+     "firstFlagged": {
+      "call": 10,
+      "timestamp": "2026-12-23T10:38:33+00:00"
+     },
+     "answer": "{\"error\":\"No branch found for that town\"}",
+     "examples": [
+      "{\"town\":\"corvale\"}",
+      "{\"town\":\"brackenford\"}",
+      "{\"town\":\"elmsworth\"}"
+     ]
+    },
+    "correct": 1,
+    "tokens": 2513,
+    "ms": 12678,
+    "traceIds": [
+     "13331d2d6815403da28dd2d2873935cf",
+     "c6481542992446808894c22d5fd3e7cb",
+     "d63917ee940449d98368c84e3392fdb8",
+     "be2f6ce40afd47469c7563164b811c36"
+    ],
+    "levels": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "The function prematurely returns a \"not found\" error inside the loop on the very first iteration if the first branch does not match the input.",
+    "lesson": "Always ensure lookup loops iterate through the entire dataset before returning a \"not found\" fallback result.",
+    "attempts": [
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 5425,
+    "vote": {
+     "passed": 3,
+     "byDesign": 0,
+     "agreement": 1,
+     "disputed": 0
+    }
+   },
+   "healTraceId": "f0c7da2bcc3c4c41ba755f71354f47a5",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "find_insurance_branch",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 1,
+     "share": 0.08333333333333333,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "{\"town\":\"Corvale\",\"address\":\"17 Market Walk\",\"phone\":\"01632 960 136\",\"email\":\"[email]\"}",
+     "examples": [
+      "{\"town\":\"corvale\"}"
+     ]
+    },
+    "correct": 12,
+    "tokens": 3012,
+    "ms": 137353,
+    "traceIds": [
+     "f0c7da2bcc3c4c41ba755f71354f47a5",
+     "f0c7da2bcc3c4c41ba755f71354f47a5",
+     "f0c7da2bcc3c4c41ba755f71354f47a5",
+     "f0c7da2bcc3c4c41ba755f71354f47a5"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "toolCorrect": {
+    "before": 2,
+    "after": 24
+   },
+   "oldCode": "function run(input, data) {\n  var wanted = String(input.town || '').toLowerCase().replace(/ (branch|office)$/, '').trim();\n  for (var i = 0; i < data.branches.length; i++) {\n    var b = data.branches[i];\n    if (b.town.toLowerCase() === wanted) {\n      return b;\n    } else {\n      return { error: 'No branch found for that town' };\n    }\n  }\n  return { error: 'No branch found for that town' };\n}",
+   "newCode": "function run(input, data) {\n  var wanted = String(input.town || '').toLowerCase().replace(/ (branch|office)$/, '').trim();\n  for (var i = 0; i < data.branches.length; i++) {\n    var b = data.branches[i];\n    if (b.town.toLowerCase() === wanted) {\n      return b;\n    }\n  }\n  return { error: 'No branch found for that town' };\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "get_product_terms",
+   "kind": "flat",
+   "realCause": "Dot access looks up a property literally called key instead of the computed one.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_product_terms",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 12,
+     "share": 1,
+     "flat": true,
+     "firstFlagged": {
+      "call": 8,
+      "timestamp": "2026-12-23T10:39:00+00:00"
+     },
+     "answer": "\"We have no terms on file for that product.\"",
+     "examples": [
+      "{\"product\":\"nest egg bond\"}",
+      "{\"product\":\"daybreak current\"}",
+      "{\"product\":\"harbour saver\"}"
+     ]
+    },
+    "correct": 0,
+    "tokens": 2388,
+    "ms": 21455,
+    "traceIds": [
+     "beadded8186b42d0a9bcab0fdbbdb543",
+     "c88b7dcfb41f4a28a8f30148064336ef",
+     "a4ba988c430b40588934dbd5e1548439",
+     "4a2b0780b63d4f53b817487c69eb9f32"
+    ],
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "The code attempted to access `data.products.key` using dot notation with a literal string `\"key\"` instead of evaluating the variable `key`.",
+    "lesson": "Always use bracket notation (`data.products[key]`) rather than dot notation (`data.products.key`) when performing dynamic property lookups with a variable.",
+    "attempts": [
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 4680,
+    "vote": {
+     "passed": 3,
+     "byDesign": 0,
+     "agreement": 1,
+     "disputed": 0
+    }
+   },
+   "healTraceId": "500058f4287e4570a86279a7f1a34018",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_product_terms",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 1,
+     "share": 0.08333333333333333,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "\"Nest Egg Bond: The term is 24 months with no early closure.\"",
+     "examples": [
+      "{\"product\":\"nest egg bond\"}"
+     ]
+    },
+    "correct": 12,
+    "tokens": 2530,
+    "ms": 327783,
+    "traceIds": [
+     "500058f4287e4570a86279a7f1a34018",
+     "500058f4287e4570a86279a7f1a34018",
+     "500058f4287e4570a86279a7f1a34018",
+     "500058f4287e4570a86279a7f1a34018"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "toolCorrect": {
+    "before": 0,
+    "after": 24
+   },
+   "oldCode": "function run(input, data) {\n  var key = String(input.product || '').toLowerCase().replace(/ (account|product)$/, '').trim().replace(/[\\s-]+/g, '_');\n  var entry = data.products.key;\n  if (!entry) return 'We have no terms on file for that product.';\n  return entry.name + ': ' + entry.terms;\n}",
+   "newCode": "function run(input, data) {\n  var key = String(input.product || '').toLowerCase().replace(/ (account|product)$/, '').trim().replace(/[\\s-]+/g, '_');\n  var entry = data.products[key];\n  if (!entry) return 'We have no terms on file for that product.';\n  return entry.name + ': ' + entry.terms;\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "list_gallery_exhibitions",
+   "kind": "flat",
+   "realCause": "The filter callback has braces but no return, so the list is always empty.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "list_gallery_exhibitions",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 12,
+     "share": 1,
+     "flat": true,
+     "firstFlagged": {
+      "call": 8,
+      "timestamp": "2026-12-23T10:39:40+00:00"
+     },
+     "answer": "[]",
+     "examples": [
+      "{\"gallery\":\"basalt\"}",
+      "{\"gallery\":\"cedar\"}",
+      "{\"gallery\":\"amber\"}"
+     ]
+    },
+    "correct": 0,
+    "tokens": 2394,
+    "ms": 23787,
+    "traceIds": [
+     "3228152708cb4e2dbac4d1af666d6b5a",
+     "aecbab25aa7d44b684d7dd246f11bc72",
+     "3aebd974b978413aac2913971fe64569",
+     "0765c90bc1f64b5a96608da3ac127e95"
+    ],
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "The filter callback uses an expression statement (`e.gallery.toLowerCase() === wanted;`) instead of returning the boolean result, causing the filter to always evaluate to falsy and return an empty array.",
+    "lesson": "Always ensure that filter callbacks explicitly return the result of their comparison expressions rather than just stating them as expressions.",
+    "attempts": [
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 4430,
+    "vote": {
+     "passed": 3,
+     "byDesign": 0,
+     "agreement": 1,
+     "disputed": 0
+    }
+   },
+   "healTraceId": "b1770746a75f47519ab20c79f92f2c45",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "list_gallery_exhibitions",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 1,
+     "share": 0.08333333333333333,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "[\"Clockwork Gardens\",\"Brass Birds\"]",
+     "examples": [
+      "{\"gallery\":\"basalt gallery\"}"
+     ]
+    },
+    "correct": 12,
+    "tokens": 2516,
+    "ms": 14296,
+    "traceIds": [
+     "b1770746a75f47519ab20c79f92f2c45",
+     "b1770746a75f47519ab20c79f92f2c45",
+     "b1770746a75f47519ab20c79f92f2c45",
+     "b1770746a75f47519ab20c79f92f2c45"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "toolCorrect": {
+    "before": 0,
+    "after": 24
+   },
+   "oldCode": "function run(input, data) {\n  var wanted = String(input.gallery || '').toLowerCase().replace(/\\b(the|gallery|room)\\b/g, '').trim();\n  return data.exhibitions.filter(function (e) {\n    e.gallery.toLowerCase() === wanted;\n  }).map(function (e) { return e.title; });\n}",
+   "newCode": "function run(input, data) {\n  var wanted = String(input.gallery || '').toLowerCase().replace(/\\b(the|gallery|room)\\b/g, '').trim();\n  return data.exhibitions.filter(function (e) {\n    return e.gallery.toLowerCase() === wanted;\n  }).map(function (e) { return e.title; });\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "track_shipment",
+   "kind": "flat",
+   "realCause": "A var redeclared inside the callback shadows the outer match, so the first shipment is always reported.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "track_shipment",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 11,
+     "share": 0.9166666666666666,
+     "flat": true,
+     "firstFlagged": {
+      "call": 10,
+      "timestamp": "2026-12-23T10:40:24+00:00"
+     },
+     "answer": "\"Shipment PW-101 is held at the Oxley depot.\"",
+     "examples": [
+      "{\"reference\":\"pw-214\"}",
+      "{\"reference\":\"pw-327\"}",
+      "{\"reference\":\"pw-656\"}"
+     ]
+    },
+    "correct": 1,
+    "tokens": 2521,
+    "ms": 91938,
+    "traceIds": [
+     "02d0ae0b340f49d489ec6f459c6dfb9f",
+     "147df5675f5947a6a9a6beb59faa9acb",
+     "28d3bb0b5daa456da89aeb146c52c5d3",
+     "931faa200eee4c469423deda36cdba11"
+    ],
+    "levels": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "Inside the `forEach` loop, the variable `match` was being reassigned using `var match = s;` instead of updating the outer scope variable, leaving `match` pointing to the default first element (`data.shipments[0]`) for every lookup.",
+    "lesson": "Always use proper assignment (`=`) without redeclaring variables (`var`/`let`/`const`) inside loops when updating outer-scope reference variables, or prefer cleaner array methods like `.find()`.",
+    "attempts": [
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 5081,
+    "vote": {
+     "passed": 3,
+     "byDesign": 0,
+     "agreement": 1,
+     "disputed": 0
+    }
+   },
+   "healTraceId": "701df18b82c349d1b47c4a5b2a8f8c6a",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "track_shipment",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 1,
+     "share": 0.08333333333333333,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "\"Shipment PW-<input> is loaded on the night trunk.\"",
+     "examples": [
+      "{\"reference\":\"542\"}"
+     ]
+    },
+    "correct": 12,
+    "tokens": 2544,
+    "ms": 148550,
+    "traceIds": [
+     "701df18b82c349d1b47c4a5b2a8f8c6a",
+     "701df18b82c349d1b47c4a5b2a8f8c6a",
+     "701df18b82c349d1b47c4a5b2a8f8c6a",
+     "701df18b82c349d1b47c4a5b2a8f8c6a"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "toolCorrect": {
+    "before": 2,
+    "after": 24
+   },
+   "oldCode": "function run(input, data) {\n  var ref = 'PW-' + String(input.reference || '').replace(/\\D/g, '');\n  var match = data.shipments[0];\n  data.shipments.forEach(function (s) {\n    if (s.ref === ref) {\n      var match = s;\n    }\n  });\n  return 'Shipment ' + match.ref + ' is ' + match.status + '.';\n}",
+   "newCode": "function run(input, data) {\n  var ref = 'PW-' + String(input.reference || '').replace(/\\D/g, '');\n  var match = null;\n  data.shipments.forEach(function (s) {\n    if (s.ref === ref) {\n      match = s;\n    }\n  });\n  if (!match) {\n    return 'Shipment ' + ref + ' was not found.';\n  }\n  return 'Shipment ' + match.ref + ' is ' + match.status + '.';\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "get_festival_session",
+   "kind": "flat",
+   "realCause": "The session number is compared as a string against a stored number with strict equality.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_festival_session",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 12,
+     "share": 1,
+     "flat": true,
+     "firstFlagged": {
+      "call": 8,
+      "timestamp": "2026-12-23T10:40:51+00:00"
+     },
+     "answer": "{\"message\":\"That session is not on the programme\"}",
+     "examples": [
+      "{\"session\":\"4\"}",
+      "{\"session\":\"3\"}",
+      "{\"session\":\"5\"}"
+     ]
+    },
+    "correct": 0,
+    "tokens": 2352,
+    "ms": 68934,
+    "traceIds": [
+     "49399e045c6f40ddbd7850e6e0cdeb19",
+     "38d1358d3d9d43ebba852b74f2ee3c96",
+     "63250f4a435b48918f36d2387a33fa17",
+     "a55778bac2be44afba9ae1963177bcc6"
+    ],
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "The tool removes all non-digits from the session number input using regex, but the session numbers in the data are stored as numbers rather than strings, causing strict equality checks to fail.",
+    "lesson": "Always ensure that identifier types match between input parameters and dataset records during lookup comparisons.",
+    "attempts": [
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 4693,
+    "vote": {
+     "passed": 3,
+     "byDesign": 0,
+     "agreement": 1,
+     "disputed": 0
+    }
+   },
+   "healTraceId": "aeae1516a2014170a9c269084ae6871a",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_festival_session",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 1,
+     "share": 0.08333333333333333,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "{\"title\":\"The Deep Sea Cabinet\",\"room\":\"Studio Two\"}",
+     "examples": [
+      "{\"session\":\"005\"}"
+     ]
+    },
+    "correct": 12,
+    "tokens": 2452,
+    "ms": 33860,
+    "traceIds": [
+     "aeae1516a2014170a9c269084ae6871a",
+     "aeae1516a2014170a9c269084ae6871a",
+     "aeae1516a2014170a9c269084ae6871a",
+     "aeae1516a2014170a9c269084ae6871a"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "toolCorrect": {
+    "before": 0,
+    "after": 24
+   },
+   "oldCode": "function run(input, data) {\n  var session = String(input.session || '').replace(/\\D/g, '');\n  var hit = data.sessions.find(function (s) { return s.number === session; });\n  return hit ? { title: hit.title, room: hit.room } : { message: 'That session is not on the programme' };\n}",
+   "newCode": "function run(input, data) {\n  var session = Number(String(input.session || '').replace(/\\D/g, ''));\n  var hit = data.sessions.find(function (s) { return s.number === session; });\n  return hit ? { title: hit.title, room: hit.room } : { message: 'That session is not on the programme' };\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "find_collection_depot",
+   "kind": "hidden_wrong",
+   "realCause": "A prefix match lets a shorter district such as XX1 capture XX14.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "find_collection_depot",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 2,
+     "share": 0.16666666666666666,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "{\"depot\":\"Copperas hub\",\"latestBooking\":\"17:15\"}",
+     "examples": [
+      "{\"postcode\":\"rm2 2ab\"}",
+      "{\"postcode\":\"rm27 3ab\"}"
+     ]
+    },
+    "correct": 6,
+    "tokens": 2756,
+    "ms": 10717,
+    "traceIds": [
+     "53e3b6e73d824dc8b96ceddf9354eda2",
+     "8857d6b3649b409d87a5ea67b24b5cc8",
+     "465d44ac127f43608efa05d9b835da25",
+     "13de2a63a7a64a47a75e67143beb54db"
+    ],
+    "levels": [
+     0,
+     1,
+     1,
+     2,
+     2,
+     0,
+     3,
+     4,
+     3,
+     5,
+     4,
+     5
+    ]
+   },
+   "decision": "not_flagged",
+   "repair": null,
+   "healTraceId": null,
+   "after": null,
+   "toolCorrect": {
+    "before": 12,
+    "after": null
+   },
+   "oldCode": "function run(input, data) {\n  var code = String(input.postcode || '').toUpperCase().trim();\n  var district = code.split(/\\s+/)[0];\n  var zone = data.zones.find(function (z) { return district.indexOf(z.district) === 0; });\n  if (!zone) return { message: 'We do not collect from that postcode' };\n  return { depot: zone.depot, latestBooking: zone.cutoff };\n}",
+   "newCode": null
+  }
+ ]
+}

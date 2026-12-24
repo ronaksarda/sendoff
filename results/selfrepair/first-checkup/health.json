@@ -1,0 +1,133 @@
+{
+ "checkedAt": "2026-12-23T11:05:21.755Z",
+ "mode": "benchmark",
+ "version": "a",
+ "tools": [
+  {
+   "tool": "fetch_posting",
+   "strip": {
+    "calls": 12,
+    "inputs": 12,
+    "sameAnswer": 1,
+    "flat": false,
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "verdict": "alive",
+   "note": "Different questions get different answers."
+  },
+  {
+   "tool": "find_contact",
+   "strip": {
+    "calls": 12,
+    "inputs": 12,
+    "sameAnswer": 1,
+    "flat": false,
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "verdict": "alive",
+   "note": "Different questions get different answers."
+  },
+  {
+   "tool": "get_resume_snippets",
+   "strip": {
+    "calls": 13,
+    "inputs": 13,
+    "sameAnswer": 13,
+    "flat": true,
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "verdict": "flat",
+   "note": "13 of 13 different questions got the same answer."
+  },
+  {
+   "tool": "submit_draft",
+   "strip": {
+    "calls": 12,
+    "inputs": 12,
+    "sameAnswer": 12,
+    "flat": true,
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "verdict": "flat_on_purpose",
+   "note": "It only confirms that the draft was recorded."
+  },
+  {
+   "tool": "verify_email",
+   "strip": {
+    "calls": 12,
+    "inputs": 12,
+    "sameAnswer": 12,
+    "flat": true,
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "verdict": "flat",
+   "note": "12 of 12 different questions got the same answer."
+  }
+ ]
+}

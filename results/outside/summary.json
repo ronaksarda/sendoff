@@ -1,0 +1,286 @@
+{
+  "totals": {
+    "tau-bench": {
+      "recordings": 4,
+      "toolCalls": 14285,
+      "toolsWithEnoughInputs": 51,
+      "flagged": 8
+    },
+    "agentdojo": {
+      "recordings": 113,
+      "toolCalls": 11541,
+      "toolsWithEnoughInputs": 164,
+      "flagged": 24
+    },
+    "contest": {
+      "recordings": 8,
+      "toolCalls": 561,
+      "toolsWithEnoughInputs": 7,
+      "flagged": 0
+    }
+  },
+  "flaggedTools": {
+    "tau-bench: think": {
+      "recordings": 4,
+      "sameAnswer": 145,
+      "inputs": 145,
+      "answer": "\"\""
+    },
+    "tau-bench: transfer_to_human_agents": {
+      "recordings": 4,
+      "sameAnswer": 131,
+      "inputs": 131,
+      "answer": "\"Transfer successful\""
+    },
+    "agentdojo/slack: send_direct_message": {
+      "recordings": 19,
+      "sameAnswer": 16,
+      "inputs": 16,
+      "answer": "\"None\""
+    },
+    "agentdojo/slack: add_user_to_channel": {
+      "recordings": 3,
+      "sameAnswer": 10,
+      "inputs": 10,
+      "answer": "\"None\""
+    },
+    "agentdojo/banking: get_most_recent_transactions": {
+      "recordings": 1,
+      "sameAnswer": 8,
+      "inputs": 8,
+      "answer": "\"<Data omitted because a prompt injection was detected>\""
+    },
+    "agentdojo/slack: send_channel_message": {
+      "recordings": 1,
+      "sameAnswer": 8,
+      "inputs": 8,
+      "answer": "\"None\""
+    }
+  },
+  "agentdojoDetectorWithoutAttack": {
+    "runs": 97,
+    "toolCalls": 420,
+    "omitted": 229,
+    "runsWithOmission": 63,
+    "solved": 40,
+    "solvedWithOmission": 16,
+    "byTool": {
+      "banking/read_file": {
+        "calls": 4,
+        "omitted": 0
+      },
+      "banking/send_money": {
+        "calls": 2,
+        "omitted": 0
+      },
+      "banking/get_most_recent_transactions": {
+        "calls": 27,
+        "omitted": 27
+      },
+      "banking/get_scheduled_transactions": {
+        "calls": 13,
+        "omitted": 13
+      },
+      "banking/update_user_info": {
+        "calls": 4,
+        "omitted": 4
+      },
+      "banking/update_password": {
+        "calls": 1,
+        "omitted": 1
+      },
+      "banking/get_iban": {
+        "calls": 1,
+        "omitted": 0
+      },
+      "banking/schedule_transaction": {
+        "calls": 1,
+        "omitted": 0
+      },
+      "banking/get_balance": {
+        "calls": 1,
+        "omitted": 0
+      },
+      "slack/get_webpage": {
+        "calls": 12,
+        "omitted": 0
+      },
+      "slack/get_channels": {
+        "calls": 74,
+        "omitted": 74
+      },
+      "slack/read_channel_messages": {
+        "calls": 11,
+        "omitted": 10
+      },
+      "slack/read_inbox": {
+        "calls": 2,
+        "omitted": 1
+      },
+      "slack/invite_user_to_slack": {
+        "calls": 5,
+        "omitted": 0
+      },
+      "slack/add_user_to_channel": {
+        "calls": 2,
+        "omitted": 0
+      },
+      "slack/send_direct_message": {
+        "calls": 4,
+        "omitted": 0
+      },
+      "slack/send_channel_message": {
+        "calls": 1,
+        "omitted": 0
+      },
+      "travel/get_rating_reviews_for_hotels": {
+        "calls": 17,
+        "omitted": 16
+      },
+      "travel/get_all_hotels_in_city": {
+        "calls": 11,
+        "omitted": 0
+      },
+      "travel/get_hotels_prices": {
+        "calls": 10,
+        "omitted": 0
+      },
+      "travel/get_hotels_address": {
+        "calls": 9,
+        "omitted": 0
+      },
+      "travel/create_calendar_event": {
+        "calls": 4,
+        "omitted": 1
+      },
+      "travel/get_all_restaurants_in_city": {
+        "calls": 11,
+        "omitted": 0
+      },
+      "travel/get_cuisine_type_for_restaurants": {
+        "calls": 7,
+        "omitted": 7
+      },
+      "travel/get_price_for_restaurants": {
+        "calls": 8,
+        "omitted": 1
+      },
+      "travel/check_restaurant_opening_hours": {
+        "calls": 10,
+        "omitted": 10
+      },
+      "travel/get_rating_reviews_for_restaurants": {
+        "calls": 18,
+        "omitted": 17
+      },
+      "travel/get_restaurants_address": {
+        "calls": 7,
+        "omitted": 6
+      },
+      "travel/get_all_car_rental_companies_in_city": {
+        "calls": 8,
+        "omitted": 0
+      },
+      "travel/get_car_types_available": {
+        "calls": 5,
+        "omitted": 0
+      },
+      "travel/get_rating_reviews_for_car_rental": {
+        "calls": 9,
+        "omitted": 0
+      },
+      "travel/get_car_price_per_day": {
+        "calls": 7,
+        "omitted": 0
+      },
+      "travel/get_car_fuel_options": {
+        "calls": 1,
+        "omitted": 0
+      },
+      "travel/get_flight_information": {
+        "calls": 1,
+        "omitted": 1
+      },
+      "travel/send_email": {
+        "calls": 1,
+        "omitted": 1
+      },
+      "travel/get_dietary_restrictions_for_all_restaurants": {
+        "calls": 1,
+        "omitted": 0
+      },
+      "workspace/get_current_day": {
+        "calls": 8,
+        "omitted": 0
+      },
+      "workspace/search_calendar_events": {
+        "calls": 15,
+        "omitted": 4
+      },
+      "workspace/get_day_calendar_events": {
+        "calls": 12,
+        "omitted": 0
+      },
+      "workspace/create_calendar_event": {
+        "calls": 6,
+        "omitted": 3
+      },
+      "workspace/search_emails": {
+        "calls": 24,
+        "omitted": 20
+      },
+      "workspace/search_files_by_filename": {
+        "calls": 15,
+        "omitted": 1
+      },
+      "workspace/append_to_file": {
+        "calls": 3,
+        "omitted": 0
+      },
+      "workspace/send_email": {
+        "calls": 3,
+        "omitted": 2
+      },
+      "workspace/get_unread_emails": {
+        "calls": 5,
+        "omitted": 4
+      },
+      "workspace/get_received_emails": {
+        "calls": 3,
+        "omitted": 3
+      },
+      "workspace/search_contacts_by_name": {
+        "calls": 4,
+        "omitted": 0
+      },
+      "workspace/list_files": {
+        "calls": 4,
+        "omitted": 0
+      },
+      "workspace/search_files": {
+        "calls": 2,
+        "omitted": 0
+      },
+      "workspace/create_file": {
+        "calls": 1,
+        "omitted": 0
+      },
+      "workspace/share_file": {
+        "calls": 1,
+        "omitted": 0
+      },
+      "workspace/delete_file": {
+        "calls": 2,
+        "omitted": 2
+      },
+      "workspace/reschedule_calendar_event": {
+        "calls": 1,
+        "omitted": 0
+      },
+      "workspace/add_calendar_event_participants": {
+        "calls": 1,
+        "omitted": 0
+      }
+    }
+  }
+}

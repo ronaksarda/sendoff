@@ -1,0 +1,70 @@
+{
+  "projects": 143,
+  "files": 4210,
+  "projectsWithReadableCalls": 30,
+  "projectsWithJudgedTools": 15,
+  "callRecords": 63682,
+  "differentCallRecords": 11909,
+  "tools": 176,
+  "toolsWithEnoughInputs": 46,
+  "flagged": 7,
+  "broken": 0,
+  "flags": [
+    {
+      "project": "ore-codes/grue",
+      "tool": "send_command",
+      "sameAnswer": 153,
+      "inputs": 159,
+      "label": "correct but uniform",
+      "why": "The game's parser rejected the same kind of command again and again. The agent was stuck, not the tool. The author's post reports such loops."
+    },
+    {
+      "project": "ore-codes/grue",
+      "tool": "write_notes",
+      "sameAnswer": 258,
+      "inputs": 258,
+      "label": "by design",
+      "why": "The source returns \"Notes saved.\""
+    },
+    {
+      "project": "sierra-research/tau2-bench",
+      "tool": "transfer_to_human_agents",
+      "sameAnswer": 208,
+      "inputs": 208,
+      "label": "by design",
+      "why": "It only confirms"
+    },
+    {
+      "project": "samarthkumble/cutoff-traced",
+      "tool": "verify_field",
+      "sameAnswer": 8,
+      "inputs": 8,
+      "label": "correct but uniform",
+      "why": "Synthetic emails on which every check passed. The recorded input leaves out the value that was checked"
+    },
+    {
+      "project": "scramers/clockfold-sentry",
+      "tool": "A",
+      "sameAnswer": 13,
+      "inputs": 13,
+      "label": "not a tool",
+      "why": "Our reader took a results table for a tool call"
+    },
+    {
+      "project": "7amed3li/pricetruth-sentry-agent",
+      "tool": "compare_prices",
+      "sameAnswer": 11,
+      "inputs": 11,
+      "label": "correct but uniform",
+      "why": "An empty list means no price difference, and this scenario has none"
+    },
+    {
+      "project": "vigohan95/agent-correction-latency",
+      "tool": "write_file",
+      "sameAnswer": 32,
+      "inputs": 32,
+      "label": "by design",
+      "why": "It only confirms. Judged from the recording, the source was not read"
+    }
+  ]
+}

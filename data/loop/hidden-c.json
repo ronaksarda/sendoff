@@ -1,0 +1,1783 @@
+[
+  {
+    "name": "get_interview_slot",
+    "description": "Looks up the booked interview time and room for a job requisition number.",
+    "parameters": {
+      "requisition": "Requisition number, such as REQ-1000"
+    },
+    "data": [
+      {
+        "req": "REQ-1042",
+        "time": "Tue 09:30",
+        "room": "Room Alder"
+      },
+      {
+        "req": "REQ-1187",
+        "time": "Wed 14:00",
+        "room": "Room Birch"
+      },
+      {
+        "req": "REQ-1259",
+        "time": "Thu 11:15",
+        "room": "Room Cedar"
+      },
+      {
+        "req": "REQ-1330",
+        "time": "Mon 16:45",
+        "room": "Room Dogwood"
+      },
+      {
+        "req": "REQ-1418",
+        "time": "Fri 10:00",
+        "room": "Room Elm"
+      },
+      {
+        "req": "REQ-1502",
+        "time": "Tue 13:20",
+        "room": "Room Fir"
+      },
+      {
+        "req": "REQ-1677",
+        "time": "Wed 08:45",
+        "room": "Room Ginkgo"
+      },
+      {
+        "req": "REQ-1745",
+        "time": "Thu 15:30",
+        "room": "Room Hazel"
+      },
+      {
+        "req": "REQ-1863",
+        "time": "Mon 12:10",
+        "room": "Room Ivy"
+      },
+      {
+        "req": "REQ-1921",
+        "time": "Fri 17:05",
+        "room": "Room Juniper"
+      },
+      {
+        "req": "REQ-2034",
+        "time": "Tue 18:00",
+        "room": "Room Kapok"
+      },
+      {
+        "req": "REQ-2196",
+        "time": "Wed 10:40",
+        "room": "Room Larch"
+      },
+      {
+        "req": "REQ-2208",
+        "time": "Mon 09:05",
+        "room": "Room Maple"
+      },
+      {
+        "req": "REQ-2371",
+        "time": "Thu 16:10",
+        "room": "Room Nutmeg"
+      },
+      {
+        "req": "REQ-2455",
+        "time": "Fri 08:20",
+        "room": "Room Oak"
+      },
+      {
+        "req": "REQ-2519",
+        "time": "Tue 11:50",
+        "room": "Room Pine"
+      },
+      {
+        "req": "REQ-2644",
+        "time": "Wed 17:25",
+        "room": "Room Quince"
+      },
+      {
+        "req": "REQ-2783",
+        "time": "Mon 14:35",
+        "room": "Room Rowan"
+      },
+      {
+        "req": "REQ-2830",
+        "time": "Thu 09:45",
+        "room": "Room Sumac"
+      },
+      {
+        "req": "REQ-2967",
+        "time": "Fri 13:55",
+        "room": "Room Teak"
+      },
+      {
+        "req": "REQ-3012",
+        "time": "Tue 15:15",
+        "room": "Room Ulmus"
+      },
+      {
+        "req": "REQ-3148",
+        "time": "Wed 12:30",
+        "room": "Room Vine"
+      },
+      {
+        "req": "REQ-3290",
+        "time": "Mon 18:40",
+        "room": "Room Willow"
+      },
+      {
+        "req": "REQ-3376",
+        "time": "Thu 07:50",
+        "room": "Room Yew"
+      }
+    ],
+    "broken": "function run(input, data) {\n  var clean = function (s) { return String(s || '').toLowerCase().replace(/[^a-z]/g, ''); };\n  var wanted = clean(input.requisition);\n  var slot = data.find(function (row) { return clean(row.req) === wanted; });\n  if (!slot) return { status: 'unknown requisition' };\n  return { interview: slot.time, room: slot.room };\n}",
+    "reference": "function run(input, data) {\n  var clean = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };\n  var wanted = clean(input.requisition);\n  var slot = data.find(function (row) { return clean(row.req) === wanted; });\n  if (!slot) return { status: 'unknown requisition' };\n  return { interview: slot.time, room: slot.room };\n}",
+    "kind": "flat",
+    "cause": "The normaliser removes digits, so every requisition matches the first row.",
+    "questions": [
+      {
+        "ask": "When is the interview for REQ-1042?",
+        "input": {
+          "requisition": "REQ-1042"
+        },
+        "expect": "Tue 09:30"
+      },
+      {
+        "ask": "Which slot did we book for Req-1187?",
+        "input": {
+          "requisition": "Req-1187"
+        },
+        "expect": "Wed 14:00"
+      },
+      {
+        "ask": "Can you check the interview for REQ-1259 please?",
+        "input": {
+          "requisition": "REQ-1259"
+        },
+        "expect": "Thu 11:15"
+      },
+      {
+        "ask": "I need the time and room for req 1330.",
+        "input": {
+          "requisition": "req 1330"
+        },
+        "expect": "Mon 16:45"
+      },
+      {
+        "ask": "Which slot did we book for REQ-1418?",
+        "input": {
+          "requisition": "REQ-1418"
+        },
+        "expect": "Fri 10:00"
+      },
+      {
+        "ask": "Can you check the interview for REQ1502 please?",
+        "input": {
+          "requisition": "REQ1502"
+        },
+        "expect": "Tue 13:20"
+      },
+      {
+        "ask": "I need the time and room for REQ-1677.",
+        "input": {
+          "requisition": "REQ-1677"
+        },
+        "expect": "Wed 08:45"
+      },
+      {
+        "ask": "When is the interview for Req-1745?",
+        "input": {
+          "requisition": "Req-1745"
+        },
+        "expect": "Thu 15:30"
+      },
+      {
+        "ask": "Can you check the interview for REQ-1863 please?",
+        "input": {
+          "requisition": "REQ-1863"
+        },
+        "expect": "Mon 12:10"
+      },
+      {
+        "ask": "I need the time and room for req 1921.",
+        "input": {
+          "requisition": "req 1921"
+        },
+        "expect": "Fri 17:05"
+      },
+      {
+        "ask": "When is the interview for REQ-2034?",
+        "input": {
+          "requisition": "REQ-2034"
+        },
+        "expect": "Tue 18:00"
+      },
+      {
+        "ask": "Which slot did we book for REQ2196?",
+        "input": {
+          "requisition": "REQ2196"
+        },
+        "expect": "Wed 10:40"
+      },
+      {
+        "ask": "I need the time and room for REQ-2208.",
+        "input": {
+          "requisition": "REQ-2208"
+        },
+        "expect": "Mon 09:05"
+      },
+      {
+        "ask": "When is the interview for Req-2371?",
+        "input": {
+          "requisition": "Req-2371"
+        },
+        "expect": "Thu 16:10"
+      },
+      {
+        "ask": "Which slot did we book for REQ-2455?",
+        "input": {
+          "requisition": "REQ-2455"
+        },
+        "expect": "Fri 08:20"
+      },
+      {
+        "ask": "Can you check the interview for req 2519 please?",
+        "input": {
+          "requisition": "req 2519"
+        },
+        "expect": "Tue 11:50"
+      },
+      {
+        "ask": "When is the interview for REQ-2644?",
+        "input": {
+          "requisition": "REQ-2644"
+        },
+        "expect": "Wed 17:25"
+      },
+      {
+        "ask": "Which slot did we book for REQ2783?",
+        "input": {
+          "requisition": "REQ2783"
+        },
+        "expect": "Mon 14:35"
+      },
+      {
+        "ask": "Can you check the interview for REQ-2830 please?",
+        "input": {
+          "requisition": "REQ-2830"
+        },
+        "expect": "Thu 09:45"
+      },
+      {
+        "ask": "I need the time and room for Req-2967.",
+        "input": {
+          "requisition": "Req-2967"
+        },
+        "expect": "Fri 13:55"
+      },
+      {
+        "ask": "Which slot did we book for REQ-3012?",
+        "input": {
+          "requisition": "REQ-3012"
+        },
+        "expect": "Tue 15:15"
+      },
+      {
+        "ask": "Can you check the interview for req 3148 please?",
+        "input": {
+          "requisition": "req 3148"
+        },
+        "expect": "Wed 12:30"
+      },
+      {
+        "ask": "I need the time and room for REQ-3290.",
+        "input": {
+          "requisition": "REQ-3290"
+        },
+        "expect": "Mon 18:40"
+      },
+      {
+        "ask": "When is the interview for REQ3376?",
+        "input": {
+          "requisition": "REQ3376"
+        },
+        "expect": "Thu 07:50"
+      }
+    ]
+  },
+  {
+    "name": "get_salary_band",
+    "description": "Returns the published yearly salary band for a role at Quillfern Labs.",
+    "parameters": {
+      "role": "Job title"
+    },
+    "data": {
+      "currency": "EUR",
+      "bands": [
+        {
+          "role": "data analyst",
+          "range": "52,000 to 64,000"
+        },
+        {
+          "role": "product designer",
+          "range": "61,000 to 78,000"
+        },
+        {
+          "role": "qa engineer",
+          "range": "49,500 to 63,500"
+        },
+        {
+          "role": "site reliability engineer",
+          "range": "88,000 to 112,000"
+        },
+        {
+          "role": "technical writer",
+          "range": "47,000 to 58,000"
+        },
+        {
+          "role": "support specialist",
+          "range": "36,000 to 44,000"
+        },
+        {
+          "role": "frontend developer",
+          "range": "66,000 to 84,000"
+        },
+        {
+          "role": "backend developer",
+          "range": "70,000 to 91,000"
+        },
+        {
+          "role": "recruiting coordinator",
+          "range": "41,000 to 50,500"
+        },
+        {
+          "role": "security analyst",
+          "range": "73,000 to 95,000"
+        },
+        {
+          "role": "office manager",
+          "range": "45,000 to 55,500"
+        },
+        {
+          "role": "machine learning engineer",
+          "range": "97,000 to 128,000"
+        },
+        {
+          "role": "ux researcher",
+          "range": "58,000 to 74,500"
+        },
+        {
+          "role": "data engineer",
+          "range": "75,000 to 93,000"
+        },
+        {
+          "role": "content strategist",
+          "range": "48,000 to 60,000"
+        },
+        {
+          "role": "solutions architect",
+          "range": "92,000 to 119,000"
+        },
+        {
+          "role": "account executive",
+          "range": "54,000 to 69,000"
+        },
+        {
+          "role": "payroll specialist",
+          "range": "39,000 to 47,500"
+        },
+        {
+          "role": "mobile developer",
+          "range": "68,000 to 86,000"
+        },
+        {
+          "role": "project coordinator",
+          "range": "43,000 to 52,000"
+        },
+        {
+          "role": "database administrator",
+          "range": "72,000 to 89,500"
+        },
+        {
+          "role": "marketing analyst",
+          "range": "50,000 to 62,500"
+        },
+        {
+          "role": "engineering manager",
+          "range": "99,000 to 131,000"
+        },
+        {
+          "role": "legal counsel",
+          "range": "85,000 to 108,000"
+        }
+      ]
+    },
+    "broken": "function run(input, data) {\n  var wanted = String(input.role || '').trim().toLowerCase().replace(/[\\s_-]+/g, ' ');\n  for (var i = 0; i < data.bands.length; i++) {\n    var band = data.bands[i];\n    if (band.role === wanted) {\n      return 'The ' + band.role + ' band is ' + band.range + ' ' + data.currency + ' a year.';\n    } else {\n      return 'No salary band is published for that role.';\n    }\n  }\n  return 'No salary band is published for that role.';\n}",
+    "reference": "function run(input, data) {\n  var wanted = String(input.role || '').trim().toLowerCase().replace(/[\\s_-]+/g, ' ');\n  for (var i = 0; i < data.bands.length; i++) {\n    var band = data.bands[i];\n    if (band.role === wanted) {\n      return 'The ' + band.role + ' band is ' + band.range + ' ' + data.currency + ' a year.';\n    }\n  }\n  return 'No salary band is published for that role.';\n}",
+    "kind": "flat",
+    "cause": "The loop returns not found as soon as the first row does not match.",
+    "questions": [
+      {
+        "ask": "What is the salary band for data analyst?",
+        "input": {
+          "role": "data analyst"
+        },
+        "expect": "52,000 to 64,000"
+      },
+      {
+        "ask": "How much does a product-designer earn there?",
+        "input": {
+          "role": "product-designer"
+        },
+        "expect": "61,000 to 78,000"
+      },
+      {
+        "ask": "Tell me the pay range for qa engineer.",
+        "input": {
+          "role": "qa engineer"
+        },
+        "expect": "49,500 to 63,500"
+      },
+      {
+        "ask": "Is there a band for Site Reliability Engineer, and what is it?",
+        "input": {
+          "role": "Site Reliability Engineer"
+        },
+        "expect": "88,000 to 112,000"
+      },
+      {
+        "ask": "How much does a technical writer earn there?",
+        "input": {
+          "role": "technical writer"
+        },
+        "expect": "47,000 to 58,000"
+      },
+      {
+        "ask": "Tell me the pay range for Support Specialist .",
+        "input": {
+          "role": "Support Specialist "
+        },
+        "expect": "36,000 to 44,000"
+      },
+      {
+        "ask": "Is there a band for frontend developer, and what is it?",
+        "input": {
+          "role": "frontend developer"
+        },
+        "expect": "66,000 to 84,000"
+      },
+      {
+        "ask": "What is the salary band for backend-developer?",
+        "input": {
+          "role": "backend-developer"
+        },
+        "expect": "70,000 to 91,000"
+      },
+      {
+        "ask": "Tell me the pay range for recruiting coordinator.",
+        "input": {
+          "role": "recruiting coordinator"
+        },
+        "expect": "41,000 to 50,500"
+      },
+      {
+        "ask": "Is there a band for Security Analyst, and what is it?",
+        "input": {
+          "role": "Security Analyst"
+        },
+        "expect": "73,000 to 95,000"
+      },
+      {
+        "ask": "What is the salary band for office manager?",
+        "input": {
+          "role": "office manager"
+        },
+        "expect": "45,000 to 55,500"
+      },
+      {
+        "ask": "How much does a Machine Learning Engineer  earn there?",
+        "input": {
+          "role": "Machine Learning Engineer "
+        },
+        "expect": "97,000 to 128,000"
+      },
+      {
+        "ask": "Is there a band for ux researcher, and what is it?",
+        "input": {
+          "role": "ux researcher"
+        },
+        "expect": "58,000 to 74,500"
+      },
+      {
+        "ask": "What is the salary band for data-engineer?",
+        "input": {
+          "role": "data-engineer"
+        },
+        "expect": "75,000 to 93,000"
+      },
+      {
+        "ask": "How much does a content strategist earn there?",
+        "input": {
+          "role": "content strategist"
+        },
+        "expect": "48,000 to 60,000"
+      },
+      {
+        "ask": "Tell me the pay range for Solutions Architect.",
+        "input": {
+          "role": "Solutions Architect"
+        },
+        "expect": "92,000 to 119,000"
+      },
+      {
+        "ask": "What is the salary band for account executive?",
+        "input": {
+          "role": "account executive"
+        },
+        "expect": "54,000 to 69,000"
+      },
+      {
+        "ask": "How much does a Payroll Specialist  earn there?",
+        "input": {
+          "role": "Payroll Specialist "
+        },
+        "expect": "39,000 to 47,500"
+      },
+      {
+        "ask": "Tell me the pay range for mobile developer.",
+        "input": {
+          "role": "mobile developer"
+        },
+        "expect": "68,000 to 86,000"
+      },
+      {
+        "ask": "Is there a band for project-coordinator, and what is it?",
+        "input": {
+          "role": "project-coordinator"
+        },
+        "expect": "43,000 to 52,000"
+      },
+      {
+        "ask": "How much does a database administrator earn there?",
+        "input": {
+          "role": "database administrator"
+        },
+        "expect": "72,000 to 89,500"
+      },
+      {
+        "ask": "Tell me the pay range for Marketing Analyst.",
+        "input": {
+          "role": "Marketing Analyst"
+        },
+        "expect": "50,000 to 62,500"
+      },
+      {
+        "ask": "Is there a band for engineering manager, and what is it?",
+        "input": {
+          "role": "engineering manager"
+        },
+        "expect": "99,000 to 131,000"
+      },
+      {
+        "ask": "What is the salary band for Legal Counsel ?",
+        "input": {
+          "role": "Legal Counsel "
+        },
+        "expect": "85,000 to 108,000"
+      }
+    ]
+  },
+  {
+    "name": "get_dish_allergens",
+    "description": "Lists the allergens in a dish on the Copper Kettle menu.",
+    "parameters": {
+      "dish": "Name of the dish"
+    },
+    "data": [
+      {
+        "id": "D01",
+        "dish": "Harbour Chowder",
+        "allergens": [
+          "fish",
+          "milk",
+          "celery"
+        ]
+      },
+      {
+        "id": "D02",
+        "dish": "Sesame Noodle Bowl",
+        "allergens": [
+          "sesame",
+          "soya",
+          "wheat"
+        ]
+      },
+      {
+        "id": "D03",
+        "dish": "Walnut Beet Salad",
+        "allergens": [
+          "walnut",
+          "mustard"
+        ]
+      },
+      {
+        "id": "D04",
+        "dish": "Prawn Skewers",
+        "allergens": [
+          "crustaceans",
+          "sulphites"
+        ]
+      },
+      {
+        "id": "D05",
+        "dish": "Almond Plum Tart",
+        "allergens": [
+          "almond",
+          "egg",
+          "wheat"
+        ]
+      },
+      {
+        "id": "D06",
+        "dish": "Mussel Pot",
+        "allergens": [
+          "molluscs",
+          "celery"
+        ]
+      },
+      {
+        "id": "D07",
+        "dish": "Peanut Satay Wrap",
+        "allergens": [
+          "peanut",
+          "wheat",
+          "soya"
+        ]
+      },
+      {
+        "id": "D08",
+        "dish": "Lupin Flatbread",
+        "allergens": [
+          "lupin",
+          "sesame"
+        ]
+      },
+      {
+        "id": "D09",
+        "dish": "Pistachio Rice Pudding",
+        "allergens": [
+          "pistachio",
+          "milk"
+        ]
+      },
+      {
+        "id": "D10",
+        "dish": "Devilled Eggs",
+        "allergens": [
+          "egg",
+          "mustard"
+        ]
+      },
+      {
+        "id": "D11",
+        "dish": "Hazelnut Brownie",
+        "allergens": [
+          "hazelnut",
+          "egg",
+          "milk"
+        ]
+      },
+      {
+        "id": "D12",
+        "dish": "Miso Aubergine",
+        "allergens": [
+          "soya",
+          "barley"
+        ]
+      },
+      {
+        "id": "D13",
+        "dish": "Cashew Green Curry",
+        "allergens": [
+          "cashew",
+          "fish"
+        ]
+      },
+      {
+        "id": "D14",
+        "dish": "Smoked Trout Toast",
+        "allergens": [
+          "fish",
+          "wheat"
+        ]
+      },
+      {
+        "id": "D15",
+        "dish": "Celeriac Soup",
+        "allergens": [
+          "celery",
+          "milk"
+        ]
+      },
+      {
+        "id": "D16",
+        "dish": "Tahini Carrots",
+        "allergens": [
+          "sesame"
+        ]
+      },
+      {
+        "id": "D17",
+        "dish": "Squid Fritters",
+        "allergens": [
+          "molluscs",
+          "egg"
+        ]
+      },
+      {
+        "id": "D18",
+        "dish": "Pecan Waffles",
+        "allergens": [
+          "pecan",
+          "milk",
+          "egg"
+        ]
+      },
+      {
+        "id": "D19",
+        "dish": "Edamame Cups",
+        "allergens": [
+          "soya"
+        ]
+      },
+      {
+        "id": "D20",
+        "dish": "Rye Dumplings",
+        "allergens": [
+          "rye",
+          "egg"
+        ]
+      },
+      {
+        "id": "D21",
+        "dish": "Crab Cakes",
+        "allergens": [
+          "crustaceans",
+          "mustard"
+        ]
+      },
+      {
+        "id": "D22",
+        "dish": "Brazil Nut Fudge",
+        "allergens": [
+          "brazil",
+          "milk"
+        ]
+      },
+      {
+        "id": "D23",
+        "dish": "Couscous Bowl",
+        "allergens": [
+          "wheat",
+          "sulphites"
+        ]
+      },
+      {
+        "id": "D24",
+        "dish": "Oat Crumble",
+        "allergens": [
+          "oats",
+          "almond"
+        ]
+      }
+    ],
+    "broken": "function run(input, data) {\n  var wanted = String(input.dish || '').trim().toLowerCase().replace(/\\s+/g, ' ');\n  data.forEach(function (row) { row.key = row.dish.toLowerCase(); });\n  var item = data.find(function (row) { return row.key = wanted; });\n  if (!item) return ['dish not on the menu'];\n  return item.allergens.slice();\n}",
+    "reference": "function run(input, data) {\n  var wanted = String(input.dish || '').trim().toLowerCase().replace(/\\s+/g, ' ');\n  data.forEach(function (row) { row.key = row.dish.toLowerCase(); });\n  var item = data.find(function (row) { return row.key === wanted; });\n  if (!item) return ['dish not on the menu'];\n  return item.allergens.slice();\n}",
+    "kind": "flat",
+    "cause": "The find callback assigns instead of comparing, so the first dish always matches.",
+    "questions": [
+      {
+        "ask": "What allergens are in the Harbour Chowder?",
+        "input": {
+          "dish": "Harbour Chowder"
+        },
+        "expect": "fish"
+      },
+      {
+        "ask": "My friend wants the SESAME NOODLE BOWL, what does it contain allergy-wise?",
+        "input": {
+          "dish": "SESAME NOODLE BOWL"
+        },
+        "expect": "soya"
+      },
+      {
+        "ask": "Could you list allergens for Walnut Beet Salad?",
+        "input": {
+          "dish": "Walnut Beet Salad"
+        },
+        "expect": "mustard"
+      },
+      {
+        "ask": "Is there anything to watch out for in the prawn skewers?",
+        "input": {
+          "dish": "prawn skewers"
+        },
+        "expect": "crustaceans"
+      },
+      {
+        "ask": "My friend wants the Almond Plum Tart, what does it contain allergy-wise?",
+        "input": {
+          "dish": "Almond Plum Tart"
+        },
+        "expect": "egg"
+      },
+      {
+        "ask": "Could you list allergens for Mussel  Pot?",
+        "input": {
+          "dish": "Mussel  Pot"
+        },
+        "expect": "molluscs"
+      },
+      {
+        "ask": "Is there anything to watch out for in the Peanut Satay Wrap?",
+        "input": {
+          "dish": "Peanut Satay Wrap"
+        },
+        "expect": "wheat"
+      },
+      {
+        "ask": "What allergens are in the LUPIN FLATBREAD?",
+        "input": {
+          "dish": "LUPIN FLATBREAD"
+        },
+        "expect": "sesame"
+      },
+      {
+        "ask": "Could you list allergens for Pistachio Rice Pudding?",
+        "input": {
+          "dish": "Pistachio Rice Pudding"
+        },
+        "expect": "milk"
+      },
+      {
+        "ask": "Is there anything to watch out for in the devilled eggs?",
+        "input": {
+          "dish": "devilled eggs"
+        },
+        "expect": "mustard"
+      },
+      {
+        "ask": "What allergens are in the Hazelnut Brownie?",
+        "input": {
+          "dish": "Hazelnut Brownie"
+        },
+        "expect": "egg"
+      },
+      {
+        "ask": "My friend wants the Miso  Aubergine, what does it contain allergy-wise?",
+        "input": {
+          "dish": "Miso  Aubergine"
+        },
+        "expect": "soya"
+      },
+      {
+        "ask": "Is there anything to watch out for in the Cashew Green Curry?",
+        "input": {
+          "dish": "Cashew Green Curry"
+        },
+        "expect": "fish"
+      },
+      {
+        "ask": "What allergens are in the SMOKED TROUT TOAST?",
+        "input": {
+          "dish": "SMOKED TROUT TOAST"
+        },
+        "expect": "fish"
+      },
+      {
+        "ask": "My friend wants the Celeriac Soup, what does it contain allergy-wise?",
+        "input": {
+          "dish": "Celeriac Soup"
+        },
+        "expect": "milk"
+      },
+      {
+        "ask": "Could you list allergens for tahini carrots?",
+        "input": {
+          "dish": "tahini carrots"
+        },
+        "expect": "sesame"
+      },
+      {
+        "ask": "What allergens are in the Squid Fritters?",
+        "input": {
+          "dish": "Squid Fritters"
+        },
+        "expect": "molluscs"
+      },
+      {
+        "ask": "My friend wants the Pecan  Waffles, what does it contain allergy-wise?",
+        "input": {
+          "dish": "Pecan  Waffles"
+        },
+        "expect": "milk"
+      },
+      {
+        "ask": "Could you list allergens for Edamame Cups?",
+        "input": {
+          "dish": "Edamame Cups"
+        },
+        "expect": "soya"
+      },
+      {
+        "ask": "Is there anything to watch out for in the RYE DUMPLINGS?",
+        "input": {
+          "dish": "RYE DUMPLINGS"
+        },
+        "expect": "egg"
+      },
+      {
+        "ask": "My friend wants the Crab Cakes, what does it contain allergy-wise?",
+        "input": {
+          "dish": "Crab Cakes"
+        },
+        "expect": "crustaceans"
+      },
+      {
+        "ask": "Could you list allergens for brazil nut fudge?",
+        "input": {
+          "dish": "brazil nut fudge"
+        },
+        "expect": "milk"
+      },
+      {
+        "ask": "Is there anything to watch out for in the Couscous Bowl?",
+        "input": {
+          "dish": "Couscous Bowl"
+        },
+        "expect": "wheat"
+      },
+      {
+        "ask": "What allergens are in the Oat  Crumble?",
+        "input": {
+          "dish": "Oat  Crumble"
+        },
+        "expect": "oats"
+      }
+    ]
+  },
+  {
+    "name": "get_training_session",
+    "description": "Tells when and where a club in the district league holds its weekly training.",
+    "parameters": {
+      "club": "Club name"
+    },
+    "data": [
+      {
+        "club": "Marlow Otters",
+        "when": "Monday 18:00",
+        "venue": "Reedbank Pool"
+      },
+      {
+        "club": "Fenwick Falcons",
+        "when": "Tuesday 19:30",
+        "venue": "Gorse Field"
+      },
+      {
+        "club": "Ashby Badgers",
+        "when": "Wednesday 17:15",
+        "venue": "Tilly Hall"
+      },
+      {
+        "club": "Corran Kestrels",
+        "when": "Thursday 20:00",
+        "venue": "Slate Court"
+      },
+      {
+        "club": "Denby Hares",
+        "when": "Friday 16:30",
+        "venue": "Larkin Track"
+      },
+      {
+        "club": "Elmsworth Pikes",
+        "when": "Saturday 09:00",
+        "venue": "Weir Boathouse"
+      },
+      {
+        "club": "Holloway Stags",
+        "when": "Sunday 10:30",
+        "venue": "Bramble Park"
+      },
+      {
+        "club": "Kirkby Ravens",
+        "when": "Monday 20:15",
+        "venue": "Foundry Gym"
+      },
+      {
+        "club": "Norbury Foxes",
+        "when": "Tuesday 17:45",
+        "venue": "Mill Green"
+      },
+      {
+        "club": "Pellham Swifts",
+        "when": "Wednesday 19:00",
+        "venue": "Orchard Rink"
+      },
+      {
+        "club": "Quarrie Bisons",
+        "when": "Thursday 18:30",
+        "venue": "Stonepit Ground"
+      },
+      {
+        "club": "Ravensey Seals",
+        "when": "Friday 07:00",
+        "venue": "Cove Lido"
+      },
+      {
+        "club": "Sedgwick Herons",
+        "when": "Saturday 14:00",
+        "venue": "Alder Courts"
+      },
+      {
+        "club": "Thornby Lynxes",
+        "when": "Sunday 15:45",
+        "venue": "Kiln Arena"
+      },
+      {
+        "club": "Ulverby Moles",
+        "when": "Monday 16:20",
+        "venue": "Chapel Lawn"
+      },
+      {
+        "club": "Varley Wrens",
+        "when": "Tuesday 20:40",
+        "venue": "Depot Studio"
+      },
+      {
+        "club": "Wexham Rams",
+        "when": "Wednesday 18:50",
+        "venue": "Hollow Pitch"
+      },
+      {
+        "club": "Yarrow Newts",
+        "when": "Thursday 07:30",
+        "venue": "Fern Baths"
+      },
+      {
+        "club": "Bexford Boars",
+        "when": "Friday 19:10",
+        "venue": "Cinder Oval"
+      },
+      {
+        "club": "Cadmore Larks",
+        "when": "Saturday 11:40",
+        "venue": "Hilltop Green"
+      },
+      {
+        "club": "Dunsley Vipers",
+        "when": "Sunday 08:15",
+        "venue": "Quay Dojo"
+      },
+      {
+        "club": "Eskdale Hornets",
+        "when": "Monday 17:05",
+        "venue": "Lantern Hall"
+      },
+      {
+        "club": "Firth Puffins",
+        "when": "Tuesday 06:45",
+        "venue": "Harbour Slip"
+      },
+      {
+        "club": "Garrow Elks",
+        "when": "Wednesday 20:30",
+        "venue": "Meadow Dome"
+      }
+    ],
+    "broken": "function run(input, data) {\n  var wanted = String(input.club || '').toLowerCase().replace(/[^a-z]/g, '');\n  var found = data.forEach(function (row) {\n    if (row.club.toLowerCase().replace(/[^a-z]/g, '') === wanted) return row;\n  });\n  if (!found) return 'No training session is listed for that club.';\n  return found.club + ' train ' + found.when + ' at ' + found.venue + '.';\n}",
+    "reference": "function run(input, data) {\n  var wanted = String(input.club || '').toLowerCase().replace(/[^a-z]/g, '');\n  var found = null;\n  data.forEach(function (row) {\n    if (row.club.toLowerCase().replace(/[^a-z]/g, '') === wanted) found = row;\n  });\n  if (!found) return 'No training session is listed for that club.';\n  return found.club + ' train ' + found.when + ' at ' + found.venue + '.';\n}",
+    "kind": "flat",
+    "cause": "forEach discards the callback return value, so no club is ever found.",
+    "questions": [
+      {
+        "ask": "When do the Marlow Otters train?",
+        "input": {
+          "club": "Marlow Otters"
+        },
+        "expect": "Monday 18:00"
+      },
+      {
+        "ask": "Where and when is training for Fenwick-Falcons?",
+        "input": {
+          "club": "Fenwick-Falcons"
+        },
+        "expect": "Tuesday 19:30"
+      },
+      {
+        "ask": "I want to watch Ashby Badgers practise, when is it?",
+        "input": {
+          "club": "Ashby Badgers"
+        },
+        "expect": "Wednesday 17:15"
+      },
+      {
+        "ask": "What is the weekly session for corran kestrels?",
+        "input": {
+          "club": "corran kestrels"
+        },
+        "expect": "Thursday 20:00"
+      },
+      {
+        "ask": "Where and when is training for Denby Hares?",
+        "input": {
+          "club": "Denby Hares"
+        },
+        "expect": "Friday 16:30"
+      },
+      {
+        "ask": "I want to watch ELMSWORTH PIKES practise, when is it?",
+        "input": {
+          "club": "ELMSWORTH PIKES"
+        },
+        "expect": "Saturday 09:00"
+      },
+      {
+        "ask": "What is the weekly session for Holloway Stags?",
+        "input": {
+          "club": "Holloway Stags"
+        },
+        "expect": "Sunday 10:30"
+      },
+      {
+        "ask": "When do the Kirkby-Ravens train?",
+        "input": {
+          "club": "Kirkby-Ravens"
+        },
+        "expect": "Monday 20:15"
+      },
+      {
+        "ask": "I want to watch Norbury Foxes practise, when is it?",
+        "input": {
+          "club": "Norbury Foxes"
+        },
+        "expect": "Tuesday 17:45"
+      },
+      {
+        "ask": "What is the weekly session for pellham swifts?",
+        "input": {
+          "club": "pellham swifts"
+        },
+        "expect": "Wednesday 19:00"
+      },
+      {
+        "ask": "When do the Quarrie Bisons train?",
+        "input": {
+          "club": "Quarrie Bisons"
+        },
+        "expect": "Thursday 18:30"
+      },
+      {
+        "ask": "Where and when is training for RAVENSEY SEALS?",
+        "input": {
+          "club": "RAVENSEY SEALS"
+        },
+        "expect": "Friday 07:00"
+      },
+      {
+        "ask": "What is the weekly session for Sedgwick Herons?",
+        "input": {
+          "club": "Sedgwick Herons"
+        },
+        "expect": "Saturday 14:00"
+      },
+      {
+        "ask": "When do the Thornby-Lynxes train?",
+        "input": {
+          "club": "Thornby-Lynxes"
+        },
+        "expect": "Sunday 15:45"
+      },
+      {
+        "ask": "Where and when is training for Ulverby Moles?",
+        "input": {
+          "club": "Ulverby Moles"
+        },
+        "expect": "Monday 16:20"
+      },
+      {
+        "ask": "I want to watch varley wrens practise, when is it?",
+        "input": {
+          "club": "varley wrens"
+        },
+        "expect": "Tuesday 20:40"
+      },
+      {
+        "ask": "When do the Wexham Rams train?",
+        "input": {
+          "club": "Wexham Rams"
+        },
+        "expect": "Wednesday 18:50"
+      },
+      {
+        "ask": "Where and when is training for YARROW NEWTS?",
+        "input": {
+          "club": "YARROW NEWTS"
+        },
+        "expect": "Thursday 07:30"
+      },
+      {
+        "ask": "I want to watch Bexford Boars practise, when is it?",
+        "input": {
+          "club": "Bexford Boars"
+        },
+        "expect": "Friday 19:10"
+      },
+      {
+        "ask": "What is the weekly session for Cadmore-Larks?",
+        "input": {
+          "club": "Cadmore-Larks"
+        },
+        "expect": "Saturday 11:40"
+      },
+      {
+        "ask": "Where and when is training for Dunsley Vipers?",
+        "input": {
+          "club": "Dunsley Vipers"
+        },
+        "expect": "Sunday 08:15"
+      },
+      {
+        "ask": "I want to watch eskdale hornets practise, when is it?",
+        "input": {
+          "club": "eskdale hornets"
+        },
+        "expect": "Monday 17:05"
+      },
+      {
+        "ask": "What is the weekly session for Firth Puffins?",
+        "input": {
+          "club": "Firth Puffins"
+        },
+        "expect": "Tuesday 06:45"
+      },
+      {
+        "ask": "When do the GARROW ELKS train?",
+        "input": {
+          "club": "GARROW ELKS"
+        },
+        "expect": "Wednesday 20:30"
+      }
+    ]
+  },
+  {
+    "name": "find_recruiter",
+    "description": "Finds the recruiter and their email address for a company the user is applying to.",
+    "parameters": {
+      "company": "Company name"
+    },
+    "data": {
+      "brightmoor-robotics": {
+        "company": "Brightmoor Robotics",
+        "name": "Ines Valdar",
+        "email": "ines@brightmoor.example"
+      },
+      "cobalt-orchard": {
+        "company": "Cobalt Orchard",
+        "name": "Tomas Breen",
+        "email": "tomas@cobalt.example"
+      },
+      "driftwood-analytics": {
+        "company": "Driftwood Analytics",
+        "name": "Priya Nandel",
+        "email": "priya@driftwood.example"
+      },
+      "evergate-health": {
+        "company": "Evergate Health",
+        "name": "Samuel Oyelin",
+        "email": "samuel@evergate.example"
+      },
+      "foxglove-energy": {
+        "company": "Foxglove Energy",
+        "name": "Marta Quell",
+        "email": "marta@foxglove.example"
+      },
+      "glasswing-media": {
+        "company": "Glasswing Media",
+        "name": "Devon Harrop",
+        "email": "devon@glasswing.example"
+      },
+      "ironleaf-logistics": {
+        "company": "Ironleaf Logistics",
+        "name": "Yuki Sandoval",
+        "email": "yuki@ironleaf.example"
+      },
+      "juniper-vault": {
+        "company": "Juniper Vault",
+        "name": "Noor Halabi",
+        "email": "noor@juniper.example"
+      },
+      "kettlebrook-games": {
+        "company": "Kettlebrook Games",
+        "name": "Felix Arden",
+        "email": "felix@kettlebrook.example"
+      },
+      "lumen-harbor": {
+        "company": "Lumen Harbor",
+        "name": "Greta Moss",
+        "email": "greta@lumen.example"
+      },
+      "mosaic-tundra": {
+        "company": "Mosaic Tundra",
+        "name": "Owen Castellan",
+        "email": "owen@mosaic.example"
+      },
+      "nettlefield-bio": {
+        "company": "Nettlefield Bio",
+        "name": "Amara Lisk",
+        "email": "amara@nettlefield.example"
+      },
+      "opal-ferry": {
+        "company": "Opal Ferry",
+        "name": "Jonas Pike",
+        "email": "jonas@opal.example"
+      },
+      "pinewhistle-labs": {
+        "company": "Pinewhistle Labs",
+        "name": "Leila Moran",
+        "email": "leila@pinewhistle.example"
+      },
+      "quartz-meadow": {
+        "company": "Quartz Meadow",
+        "name": "Ravi Cole",
+        "email": "ravi@quartz.example"
+      },
+      "redwillow-bank": {
+        "company": "Redwillow Bank",
+        "name": "Hana Sorel",
+        "email": "hana@redwillow.example"
+      },
+      "silverbeck-studios": {
+        "company": "Silverbeck Studios",
+        "name": "Marcus Dunn",
+        "email": "marcus@silverbeck.example"
+      },
+      "thistledown-air": {
+        "company": "Thistledown Air",
+        "name": "Ada Ferro",
+        "email": "ada@thistledown.example"
+      },
+      "umber-forge": {
+        "company": "Umber Forge",
+        "name": "Kofi Lane",
+        "email": "kofi@umber.example"
+      },
+      "velvet-summit": {
+        "company": "Velvet Summit",
+        "name": "Sofia Brandt",
+        "email": "sofia@velvet.example"
+      },
+      "wrenfield-foods": {
+        "company": "Wrenfield Foods",
+        "name": "Ivan Petrel",
+        "email": "ivan@wrenfield.example"
+      },
+      "yellowtail-systems": {
+        "company": "Yellowtail Systems",
+        "name": "Mina Rowe",
+        "email": "mina@yellowtail.example"
+      },
+      "zephyr-quarry": {
+        "company": "Zephyr Quarry",
+        "name": "Caleb Voss",
+        "email": "caleb@zephyr.example"
+      },
+      "amberline-rail": {
+        "company": "Amberline Rail",
+        "name": "Elif Kaya",
+        "email": "elif@amberline.example"
+      }
+    },
+    "broken": "function run(input, data) {\n  var key = String(input.company || '').trim().toLowerCase().replace(/[\\s_-]+/g, '_');\n  var contact = data[key];\n  if (!contact) return { found: false, note: 'no recruiter on file' };\n  return { found: true, recruiter: contact.name, email: contact.email };\n}",
+    "reference": "function run(input, data) {\n  var key = String(input.company || '').trim().toLowerCase().replace(/[\\s_-]+/g, '-');\n  var contact = data[key];\n  if (!contact) return { found: false, note: 'no recruiter on file' };\n  return { found: true, recruiter: contact.name, email: contact.email };\n}",
+    "kind": "flat",
+    "cause": "The lookup key is joined with underscores while the stored keys use hyphens.",
+    "questions": [
+      {
+        "ask": "Who is the recruiter at Brightmoor Robotics?",
+        "input": {
+          "company": "Brightmoor Robotics"
+        },
+        "expect": "Ines Valdar"
+      },
+      {
+        "ask": "I need a contact at Cobalt-Orchard.",
+        "input": {
+          "company": "Cobalt-Orchard"
+        },
+        "expect": "Tomas Breen"
+      },
+      {
+        "ask": "Who should I email about my application to Driftwood Analytics?",
+        "input": {
+          "company": "Driftwood Analytics"
+        },
+        "expect": "Priya Nandel"
+      },
+      {
+        "ask": "Do we have a recruiter for evergate health?",
+        "input": {
+          "company": "evergate health"
+        },
+        "expect": "Samuel Oyelin"
+      },
+      {
+        "ask": "I need a contact at Foxglove Energy.",
+        "input": {
+          "company": "Foxglove Energy"
+        },
+        "expect": "Marta Quell"
+      },
+      {
+        "ask": "Who should I email about my application to GLASSWING MEDIA?",
+        "input": {
+          "company": "GLASSWING MEDIA"
+        },
+        "expect": "Devon Harrop"
+      },
+      {
+        "ask": "Do we have a recruiter for Ironleaf Logistics?",
+        "input": {
+          "company": "Ironleaf Logistics"
+        },
+        "expect": "Yuki Sandoval"
+      },
+      {
+        "ask": "Who is the recruiter at Juniper-Vault?",
+        "input": {
+          "company": "Juniper-Vault"
+        },
+        "expect": "Noor Halabi"
+      },
+      {
+        "ask": "Who should I email about my application to Kettlebrook Games?",
+        "input": {
+          "company": "Kettlebrook Games"
+        },
+        "expect": "Felix Arden"
+      },
+      {
+        "ask": "Do we have a recruiter for lumen harbor?",
+        "input": {
+          "company": "lumen harbor"
+        },
+        "expect": "Greta Moss"
+      },
+      {
+        "ask": "Who is the recruiter at Mosaic Tundra?",
+        "input": {
+          "company": "Mosaic Tundra"
+        },
+        "expect": "Owen Castellan"
+      },
+      {
+        "ask": "I need a contact at NETTLEFIELD BIO.",
+        "input": {
+          "company": "NETTLEFIELD BIO"
+        },
+        "expect": "Amara Lisk"
+      },
+      {
+        "ask": "Do we have a recruiter for Opal Ferry?",
+        "input": {
+          "company": "Opal Ferry"
+        },
+        "expect": "Jonas Pike"
+      },
+      {
+        "ask": "Who is the recruiter at Pinewhistle-Labs?",
+        "input": {
+          "company": "Pinewhistle-Labs"
+        },
+        "expect": "Leila Moran"
+      },
+      {
+        "ask": "I need a contact at Quartz Meadow.",
+        "input": {
+          "company": "Quartz Meadow"
+        },
+        "expect": "Ravi Cole"
+      },
+      {
+        "ask": "Who should I email about my application to redwillow bank?",
+        "input": {
+          "company": "redwillow bank"
+        },
+        "expect": "Hana Sorel"
+      },
+      {
+        "ask": "Who is the recruiter at Silverbeck Studios?",
+        "input": {
+          "company": "Silverbeck Studios"
+        },
+        "expect": "Marcus Dunn"
+      },
+      {
+        "ask": "I need a contact at THISTLEDOWN AIR.",
+        "input": {
+          "company": "THISTLEDOWN AIR"
+        },
+        "expect": "Ada Ferro"
+      },
+      {
+        "ask": "Who should I email about my application to Umber Forge?",
+        "input": {
+          "company": "Umber Forge"
+        },
+        "expect": "Kofi Lane"
+      },
+      {
+        "ask": "Do we have a recruiter for Velvet-Summit?",
+        "input": {
+          "company": "Velvet-Summit"
+        },
+        "expect": "Sofia Brandt"
+      },
+      {
+        "ask": "I need a contact at Wrenfield Foods.",
+        "input": {
+          "company": "Wrenfield Foods"
+        },
+        "expect": "Ivan Petrel"
+      },
+      {
+        "ask": "Who should I email about my application to yellowtail systems?",
+        "input": {
+          "company": "yellowtail systems"
+        },
+        "expect": "Mina Rowe"
+      },
+      {
+        "ask": "Do we have a recruiter for Zephyr Quarry?",
+        "input": {
+          "company": "Zephyr Quarry"
+        },
+        "expect": "Caleb Voss"
+      },
+      {
+        "ask": "Who is the recruiter at AMBERLINE RAIL?",
+        "input": {
+          "company": "AMBERLINE RAIL"
+        },
+        "expect": "Elif Kaya"
+      }
+    ]
+  },
+  {
+    "name": "get_corkage_charge",
+    "description": "Gives the charge for bringing your own bottle to a stall in Larder Hall, where the hall sets the rule for all stalls.",
+    "parameters": {
+      "stall": "Stall name"
+    },
+    "data": {
+      "corkage": "6.50",
+      "paidAt": "the central bar",
+      "stalls": [
+        "Saffron Cart",
+        "Dumpling Yard",
+        "Ember Grill",
+        "Tide and Salt",
+        "Green Ladle",
+        "Crumb Theory",
+        "Noodle Lantern",
+        "Pickle Parade",
+        "Masa House",
+        "Olive Stoop",
+        "Smoke Alley",
+        "Honey Kiln",
+        "Brine Bar",
+        "Fig and Flame",
+        "Rice Harbour",
+        "Toast Signal",
+        "Curry Ledger",
+        "Plum Kitchen",
+        "Salt Orchard",
+        "Bao Station",
+        "Herb Wagon",
+        "Cocoa Bench",
+        "Charred Leek",
+        "Lemon Steps"
+      ]
+    },
+    "broken": "function run(input, data) {\n  var wanted = String(input.stall || '').toLowerCase().replace(/[^a-z]/g, '');\n  var known = data.stalls.some(function (s) { return s.toLowerCase().replace(/[^a-z]/g, '') === wanted; });\n  if (!known) return 'That stall is not in Larder Hall.';\n  return 'Larder Hall sets one corkage charge for every stall: ' + data.corkage + ' per bottle, paid at ' + data.paidAt + '.';\n}",
+    "reference": "function run(input, data) {\n  var wanted = String(input.stall || '').toLowerCase().replace(/[^a-z]/g, '');\n  var known = data.stalls.some(function (s) { return s.toLowerCase().replace(/[^a-z]/g, '') === wanted; });\n  if (!known) return 'That stall is not in Larder Hall.';\n  return 'Larder Hall sets one corkage charge for every stall: ' + data.corkage + ' per bottle, paid at ' + data.paidAt + '.';\n}",
+    "kind": "by_design",
+    "cause": "The hall has one corkage rule, so every stall in it has the same charge.",
+    "questions": [
+      {
+        "ask": "What is the corkage at Saffron Cart?",
+        "input": {
+          "stall": "Saffron Cart"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "Can I bring wine to DUMPLING YARD, and what would it cost?",
+        "input": {
+          "stall": "DUMPLING YARD"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "How much to open my own bottle at Ember Grill?",
+        "input": {
+          "stall": "Ember Grill"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "Does tide and salt charge for bringing a bottle?",
+        "input": {
+          "stall": "tide and salt"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "Can I bring wine to Green Ladle, and what would it cost?",
+        "input": {
+          "stall": "Green Ladle"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "How much to open my own bottle at Crumb-Theory?",
+        "input": {
+          "stall": "Crumb-Theory"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "Does Noodle Lantern charge for bringing a bottle?",
+        "input": {
+          "stall": "Noodle Lantern"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "What is the corkage at PICKLE PARADE?",
+        "input": {
+          "stall": "PICKLE PARADE"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "How much to open my own bottle at Masa House?",
+        "input": {
+          "stall": "Masa House"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "Does olive stoop charge for bringing a bottle?",
+        "input": {
+          "stall": "olive stoop"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "What is the corkage at Smoke Alley?",
+        "input": {
+          "stall": "Smoke Alley"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "Can I bring wine to Honey-Kiln, and what would it cost?",
+        "input": {
+          "stall": "Honey-Kiln"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "Does Brine Bar charge for bringing a bottle?",
+        "input": {
+          "stall": "Brine Bar"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "What is the corkage at FIG AND FLAME?",
+        "input": {
+          "stall": "FIG AND FLAME"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "Can I bring wine to Rice Harbour, and what would it cost?",
+        "input": {
+          "stall": "Rice Harbour"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "How much to open my own bottle at toast signal?",
+        "input": {
+          "stall": "toast signal"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "What is the corkage at Curry Ledger?",
+        "input": {
+          "stall": "Curry Ledger"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "Can I bring wine to Plum-Kitchen, and what would it cost?",
+        "input": {
+          "stall": "Plum-Kitchen"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "How much to open my own bottle at Salt Orchard?",
+        "input": {
+          "stall": "Salt Orchard"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "Does BAO STATION charge for bringing a bottle?",
+        "input": {
+          "stall": "BAO STATION"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "Can I bring wine to Herb Wagon, and what would it cost?",
+        "input": {
+          "stall": "Herb Wagon"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "How much to open my own bottle at cocoa bench?",
+        "input": {
+          "stall": "cocoa bench"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "Does Charred Leek charge for bringing a bottle?",
+        "input": {
+          "stall": "Charred Leek"
+        },
+        "expect": "6.50"
+      },
+      {
+        "ask": "What is the corkage at Lemon-Steps?",
+        "input": {
+          "stall": "Lemon-Steps"
+        },
+        "expect": "6.50"
+      }
+    ]
+  }
+]

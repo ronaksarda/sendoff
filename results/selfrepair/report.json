@@ -1,0 +1,183 @@
+{
+ "checkedAt": "2026-12-24T08:03:23.583Z",
+ "agentModel": "gemini/gemini-3.5-flash-lite",
+ "proposal": {
+  "tool": "get_resume_snippets",
+  "cause": "The tool performs an overly strict category-key lookup instead of searching through the actual snippet contents and keywords for matches against the input topic.",
+  "lesson": "Always search through the content values or tokens of a dataset rather than just checking static category keys when performing topic-based lookups.",
+  "model": "gemini-3.5-flash-lite",
+  "sourceHash": "0025ac88b96b4782",
+  "oldCode": "// The resume lookup of version A, with the bug that Sendoff really had from 12 to 22 December 2026.\nfunction run(input, data) {\n  const direct = data.snippets[input.topic.toLowerCase()];\n  return {\n    candidate: data.name,\n    school: data.school,\n    topic: input.topic,\n    snippets: direct && direct.length > 0 ? direct : (data.snippets.general ?? []),\n  };\n}\n",
+  "newCode": "function run(input, data) {\n  const query = (input.topic || \"\").toLowerCase().trim();\n  const queryTerms = query.split(/\\s+/).filter(Boolean);\n  let matchedSnippets = [];\n\n  for (const [category, snippets] of Object.entries(data.snippets)) {\n    const catLower = category.toLowerCase();\n    const matchesCategory = query.includes(catLower) || catLower.includes(query) || queryTerms.some(term => catLower.includes(term));\n    \n    // Also check if any snippet text matches the query terms\n    const matchesSnippets = snippets.some(snippet => {\n      const snipLower = snippet.toLowerCase();\n      return queryTerms.length > 0 && queryTerms.some(term => snipLower.includes(term));\n    });\n\n    if (matchesCategory || matchesSnippets) {\n      // Collect matching snippets or all snippets in the category if category matches\n      matchedSnippets = snippets;\n      break;\n    }\n  }\n\n  // If no category matched via key, let's do a broader search across all snippets for any keyword match\n  if (matchedSnippets.length === 0 && queryTerms.length > 0) {\n    const collected = [];\n    for (const [category, snippets] of Object.entries(data.snippets)) {\n      if (category === \"general\") continue;\n      for (const snippet of snippets) {\n        const snipLower = snippet.toLowerCase();\n        if (queryTerms.some(term => snipLower.includes(term))) {\n          collected.push(snippet);\n        }\n      }\n    }\n    if (collected.length > 0) {\n      matchedSnippets = collected;\n    }\n  }\n\n  return {\n    candidate: data.name,\n    school: data.school,\n    topic: input.topic,\n    snippets: matchedSnippets,\n  };\n}",
+  "before": {
+   "calls": 17,
+   "inputs": 17,
+   "sameAnswer": 17,
+   "flat": true,
+   "levels": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "trial": {
+   "calls": 34,
+   "inputs": 30,
+   "sameAnswer": 18,
+   "flat": false,
+   "levels": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2
+   ]
+  },
+  "effect": {
+   "postings": 24,
+   "before": {
+    "emails": 11,
+    "suspect": 3
+   },
+   "after": {
+    "emails": 10,
+    "suspect": 2
+   }
+  },
+  "questions": 401,
+  "open": {
+   "total": 146,
+   "examples": [
+    {
+     "question": "backend distributed systems typescript observability queues",
+     "chosen": [
+      "Built a TypeScript webhook queue with SQLite persistence and exponential backoff retries.",
+      "Reduced P95 API latency by 38% on a Node.js Express service using connection pooling."
+     ],
+     "other": [
+      "Built a TypeScript webhook queue with SQLite persistence and exponential backoff retries.",
+      "Reduced P95 API latency by 38% on a Node.js Express service using connection pooling.",
+      "Instrumented a multi-step CLI tool with OpenTelemetry spans and structured JSONL logs.",
+      "Completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites."
+     ]
+    },
+    {
+     "question": "Node.js TypeScript CLI SDK",
+     "chosen": [
+      "Built a TypeScript webhook queue with SQLite persistence and exponential backoff retries.",
+      "Reduced P95 API latency by 38% on a Node.js Express service using connection pooling."
+     ],
+     "other": [
+      "Built a TypeScript webhook queue with SQLite persistence and exponential backoff retries.",
+      "Reduced P95 API latency by 38% on a Node.js Express service using connection pooling.",
+      "Completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites."
+     ]
+    },
+    {
+     "question": "firmware embedded C C++ RTOS robotics",
+     "chosen": [
+      "Built a TypeScript webhook queue with SQLite persistence and exponential backoff retries.",
+      "Reduced P95 API latency by 38% on a Node.js Express service using connection pooling."
+     ],
+     "other": []
+    },
+    {
+     "question": "Payments and API experience",
+     "chosen": [
+      "Built a TypeScript webhook queue with SQLite persistence and exponential backoff retries.",
+      "Reduced P95 API latency by 38% on a Node.js Express service using connection pooling."
+     ],
+     "other": []
+    },
+    {
+     "question": "backend systems telemetry performance projects",
+     "chosen": [
+      "Built a TypeScript webhook queue with SQLite persistence and exponential backoff retries.",
+      "Reduced P95 API latency by 38% on a Node.js Express service using connection pooling."
+     ],
+     "other": [
+      "Built a TypeScript webhook queue with SQLite persistence and exponential backoff retries.",
+      "Reduced P95 API latency by 38% on a Node.js Express service using connection pooling.",
+      "Instrumented a multi-step CLI tool with OpenTelemetry spans and structured JSONL logs."
+     ]
+    },
+    {
+     "question": "open source python rust performance",
+     "chosen": [
+      "Instrumented a multi-step CLI tool with OpenTelemetry spans and structured JSONL logs."
+     ],
+     "other": [
+      "Instrumented a multi-step CLI tool with OpenTelemetry spans and structured JSONL logs.",
+      "Completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites."
+     ]
+    }
+   ]
+  },
+  "checks": [
+   "3 of 3 independent repairs passed all 401 recorded questions, with the third that the model never saw.",
+   "They disagreed about 143 questions. After correcting each other, 146 stay open."
+  ],
+  "findTraceId": "37d3a81ec7ac4520ac98e7f7c8e48b8d",
+  "id": "91fd5578",
+  "status": "pending",
+  "createdAt": "2026-12-24T08:12:30.692Z",
+  "decidedAt": null
+ },
+ "before": {
+  "runs": 24,
+  "lookups": 17,
+  "emails": 11,
+  "flaggedEmails": 3,
+  "meanTokens": 2423
+ },
+ "trial": {
+  "runs": 24,
+  "lookups": 34,
+  "emails": 10,
+  "flaggedEmails": 2,
+  "meanTokens": 2883
+ }
+}

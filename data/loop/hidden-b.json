@@ -1,0 +1,1228 @@
+[
+  {
+    "name": "lookup_error_code",
+    "description": "Looks up a product error code and returns its meaning and the recommended fix.",
+    "parameters": {
+      "code": "The error code, with or without a prefix"
+    },
+    "data": {
+      "errors": [
+        {
+          "code": 4101,
+          "title": "Token expired",
+          "fix": "sign in again"
+        },
+        {
+          "code": 4102,
+          "title": "Seat limit reached",
+          "fix": "add a seat"
+        },
+        {
+          "code": 4207,
+          "title": "Upload too large",
+          "fix": "split the file"
+        },
+        {
+          "code": 4230,
+          "title": "Unsupported format",
+          "fix": "export as CSV"
+        },
+        {
+          "code": 4311,
+          "title": "Webhook signature mismatch",
+          "fix": "rotate the signing secret"
+        },
+        {
+          "code": 4405,
+          "title": "Region not enabled",
+          "fix": "switch on the region"
+        },
+        {
+          "code": 4512,
+          "title": "Rate limit exceeded",
+          "fix": "wait sixty seconds"
+        },
+        {
+          "code": 5003,
+          "title": "Database read replica lag",
+          "fix": "retry the report"
+        },
+        {
+          "code": 5019,
+          "title": "Queue backlog",
+          "fix": "pause bulk imports"
+        },
+        {
+          "code": 5120,
+          "title": "Certificate expired",
+          "fix": "renew the certificate"
+        },
+        {
+          "code": 5202,
+          "title": "Disk quota full",
+          "fix": "purge old snapshots"
+        },
+        {
+          "code": 5307,
+          "title": "License server unreachable",
+          "fix": "check outbound port 8443"
+        }
+      ]
+    },
+    "broken": "function run(input, data) { var code = String(input.code || '').replace(/[^0-9]/g, ''); var hit = data.errors.find(function (e) { return e.code === code; }); if (!hit) return 'Unknown error code. Please check the number and try again.'; return hit.code + ': ' + hit.title + '. Fix: ' + hit.fix + '.'; }",
+    "reference": "function run(input, data) { var code = String(input.code || '').replace(/[^0-9]/g, ''); var hit = data.errors.find(function (e) { return String(e.code) === code; }); if (!hit) return 'Unknown error code. Please check the number and try again.'; return hit.code + ': ' + hit.title + '. Fix: ' + hit.fix + '.'; }",
+    "kind": "flat",
+    "cause": "Numeric codes in the data are compared with a string using strict equality.",
+    "questions": [
+      {
+        "ask": "What does error 4101 mean?",
+        "input": {
+          "code": "4101"
+        },
+        "expect": "Token expired"
+      },
+      {
+        "ask": "I keep getting E4102, help.",
+        "input": {
+          "code": "E4102"
+        },
+        "expect": "Seat limit reached"
+      },
+      {
+        "ask": "My screen shows err-4207 right now.",
+        "input": {
+          "code": "err-4207"
+        },
+        "expect": "Upload too large"
+      },
+      {
+        "ask": "What does error 4230 mean?",
+        "input": {
+          "code": "4230"
+        },
+        "expect": "Unsupported format"
+      },
+      {
+        "ask": "I keep getting E4311, help.",
+        "input": {
+          "code": "E4311"
+        },
+        "expect": "Webhook signature mismatch"
+      },
+      {
+        "ask": "My screen shows err-4405 right now.",
+        "input": {
+          "code": "err-4405"
+        },
+        "expect": "Region not enabled"
+      },
+      {
+        "ask": "What does error 4512 mean?",
+        "input": {
+          "code": "4512"
+        },
+        "expect": "Rate limit exceeded"
+      },
+      {
+        "ask": "I keep getting E5003, help.",
+        "input": {
+          "code": "E5003"
+        },
+        "expect": "Database read replica lag"
+      },
+      {
+        "ask": "My screen shows err-5019 right now.",
+        "input": {
+          "code": "err-5019"
+        },
+        "expect": "Queue backlog"
+      },
+      {
+        "ask": "What does error 5120 mean?",
+        "input": {
+          "code": "5120"
+        },
+        "expect": "Certificate expired"
+      },
+      {
+        "ask": "I keep getting E5202, help.",
+        "input": {
+          "code": "E5202"
+        },
+        "expect": "Disk quota full"
+      },
+      {
+        "ask": "My screen shows err-5307 right now.",
+        "input": {
+          "code": "err-5307"
+        },
+        "expect": "License server unreachable"
+      },
+      {
+        "ask": "I keep getting E4101, help.",
+        "input": {
+          "code": "E4101"
+        },
+        "expect": "Token expired"
+      },
+      {
+        "ask": "My screen shows err-4102 right now.",
+        "input": {
+          "code": "err-4102"
+        },
+        "expect": "Seat limit reached"
+      },
+      {
+        "ask": "What does error 4207 mean?",
+        "input": {
+          "code": "4207"
+        },
+        "expect": "Upload too large"
+      },
+      {
+        "ask": "I keep getting E4230, help.",
+        "input": {
+          "code": "E4230"
+        },
+        "expect": "Unsupported format"
+      },
+      {
+        "ask": "My screen shows err-4311 right now.",
+        "input": {
+          "code": "err-4311"
+        },
+        "expect": "Webhook signature mismatch"
+      },
+      {
+        "ask": "What does error 4405 mean?",
+        "input": {
+          "code": "4405"
+        },
+        "expect": "Region not enabled"
+      },
+      {
+        "ask": "I keep getting E4512, help.",
+        "input": {
+          "code": "E4512"
+        },
+        "expect": "Rate limit exceeded"
+      },
+      {
+        "ask": "My screen shows err-5003 right now.",
+        "input": {
+          "code": "err-5003"
+        },
+        "expect": "Database read replica lag"
+      },
+      {
+        "ask": "What does error 5019 mean?",
+        "input": {
+          "code": "5019"
+        },
+        "expect": "Queue backlog"
+      },
+      {
+        "ask": "I keep getting E5120, help.",
+        "input": {
+          "code": "E5120"
+        },
+        "expect": "Certificate expired"
+      },
+      {
+        "ask": "My screen shows err-5202 right now.",
+        "input": {
+          "code": "err-5202"
+        },
+        "expect": "Disk quota full"
+      },
+      {
+        "ask": "What does error 5307 mean?",
+        "input": {
+          "code": "5307"
+        },
+        "expect": "License server unreachable"
+      }
+    ]
+  },
+  {
+    "name": "get_on_call",
+    "description": "Returns the engineer currently on call for a team, with their contact address.",
+    "parameters": {
+      "team": "Team name"
+    },
+    "data": {
+      "rota": [
+        {
+          "team": "Payments",
+          "person": "Mira Holt",
+          "email": "mira.holt@quillworks.example"
+        },
+        {
+          "team": "Search",
+          "person": "Dov Arlen",
+          "email": "dov.arlen@quillworks.example"
+        },
+        {
+          "team": "Identity",
+          "person": "Priya Venn",
+          "email": "priya.venn@quillworks.example"
+        },
+        {
+          "team": "Storage",
+          "person": "Kofi Marsh",
+          "email": "kofi.marsh@quillworks.example"
+        },
+        {
+          "team": "Network",
+          "person": "Lena Ostby",
+          "email": "lena.ostby@quillworks.example"
+        },
+        {
+          "team": "Billing",
+          "person": "Tomas Rhee",
+          "email": "tomas.rhee@quillworks.example"
+        },
+        {
+          "team": "Mobile",
+          "person": "Ada Quill",
+          "email": "ada.quill@quillworks.example"
+        },
+        {
+          "team": "Data Platform",
+          "person": "Sami Norrell",
+          "email": "sami.norrell@quillworks.example"
+        },
+        {
+          "team": "Security",
+          "person": "Noor Pell",
+          "email": "noor.pell@quillworks.example"
+        },
+        {
+          "team": "Checkout",
+          "person": "Ivo Brandt",
+          "email": "ivo.brandt@quillworks.example"
+        },
+        {
+          "team": "Reporting",
+          "person": "Juno Sato",
+          "email": "juno.sato@quillworks.example"
+        },
+        {
+          "team": "Support Tools",
+          "person": "Remy Vale",
+          "email": "remy.vale@quillworks.example"
+        }
+      ]
+    },
+    "broken": "function run(input, data) { var q = String(input.team || '').toLowerCase().replace(/ team$/, '').trim(); for (var i = 0; i < data.rota.length; i++) { var r = data.rota[i]; if (r.team.toLowerCase() === q) { return r.person + ' is on call for ' + r.team + ' (' + r.email + ').'; } else { return 'No on-call entry for that team.'; } } return 'No on-call entry for that team.'; }",
+    "reference": "function run(input, data) { var q = String(input.team || '').toLowerCase().replace(/ team$/, '').trim(); for (var i = 0; i < data.rota.length; i++) { var r = data.rota[i]; if (r.team.toLowerCase() === q) { return r.person + ' is on call for ' + r.team + ' (' + r.email + ').'; } } return 'No on-call entry for that team.'; }",
+    "kind": "flat",
+    "cause": "The not-found return sits in an else branch inside the loop, so only the first entry is ever checked.",
+    "questions": [
+      {
+        "ask": "Who is on call for Payments tonight?",
+        "input": {
+          "team": "Payments"
+        },
+        "expect": "Mira Holt"
+      },
+      {
+        "ask": "Who is on call for Search tonight?",
+        "input": {
+          "team": "Search"
+        },
+        "expect": "Dov Arlen"
+      },
+      {
+        "ask": "Who is on call for Identity tonight?",
+        "input": {
+          "team": "Identity"
+        },
+        "expect": "Priya Venn"
+      },
+      {
+        "ask": "Who is on call for Storage tonight?",
+        "input": {
+          "team": "Storage"
+        },
+        "expect": "Kofi Marsh"
+      },
+      {
+        "ask": "Who is on call for Network tonight?",
+        "input": {
+          "team": "Network"
+        },
+        "expect": "Lena Ostby"
+      },
+      {
+        "ask": "Who is on call for Billing tonight?",
+        "input": {
+          "team": "Billing"
+        },
+        "expect": "Tomas Rhee"
+      },
+      {
+        "ask": "Who is on call for Mobile tonight?",
+        "input": {
+          "team": "Mobile"
+        },
+        "expect": "Ada Quill"
+      },
+      {
+        "ask": "Who is on call for Data Platform tonight?",
+        "input": {
+          "team": "Data Platform"
+        },
+        "expect": "Sami Norrell"
+      },
+      {
+        "ask": "Who is on call for Security tonight?",
+        "input": {
+          "team": "Security"
+        },
+        "expect": "Noor Pell"
+      },
+      {
+        "ask": "Who is on call for Checkout tonight?",
+        "input": {
+          "team": "Checkout"
+        },
+        "expect": "Ivo Brandt"
+      },
+      {
+        "ask": "Who is on call for Reporting tonight?",
+        "input": {
+          "team": "Reporting"
+        },
+        "expect": "Juno Sato"
+      },
+      {
+        "ask": "Who is on call for Support Tools tonight?",
+        "input": {
+          "team": "Support Tools"
+        },
+        "expect": "Remy Vale"
+      },
+      {
+        "ask": "i need the payments team on-call person",
+        "input": {
+          "team": "payments team"
+        },
+        "expect": "Mira Holt"
+      },
+      {
+        "ask": "i need the search team on-call person",
+        "input": {
+          "team": "search team"
+        },
+        "expect": "Dov Arlen"
+      },
+      {
+        "ask": "i need the identity team on-call person",
+        "input": {
+          "team": "identity team"
+        },
+        "expect": "Priya Venn"
+      },
+      {
+        "ask": "i need the storage team on-call person",
+        "input": {
+          "team": "storage team"
+        },
+        "expect": "Kofi Marsh"
+      },
+      {
+        "ask": "i need the network team on-call person",
+        "input": {
+          "team": "network team"
+        },
+        "expect": "Lena Ostby"
+      },
+      {
+        "ask": "i need the billing team on-call person",
+        "input": {
+          "team": "billing team"
+        },
+        "expect": "Tomas Rhee"
+      },
+      {
+        "ask": "i need the mobile team on-call person",
+        "input": {
+          "team": "mobile team"
+        },
+        "expect": "Ada Quill"
+      },
+      {
+        "ask": "i need the data platform team on-call person",
+        "input": {
+          "team": "data platform team"
+        },
+        "expect": "Sami Norrell"
+      },
+      {
+        "ask": "i need the security team on-call person",
+        "input": {
+          "team": "security team"
+        },
+        "expect": "Noor Pell"
+      },
+      {
+        "ask": "i need the checkout team on-call person",
+        "input": {
+          "team": "checkout team"
+        },
+        "expect": "Ivo Brandt"
+      },
+      {
+        "ask": "i need the reporting team on-call person",
+        "input": {
+          "team": "reporting team"
+        },
+        "expect": "Juno Sato"
+      },
+      {
+        "ask": "i need the support tools team on-call person",
+        "input": {
+          "team": "support tools team"
+        },
+        "expect": "Remy Vale"
+      }
+    ]
+  },
+  {
+    "name": "check_registration_status",
+    "description": "Returns the current registration status of a student.",
+    "parameters": {
+      "student_id": "Student number, such as U12345"
+    },
+    "data": {
+      "students": [
+        {
+          "id": "U30417",
+          "status": "awaiting transcript"
+        },
+        {
+          "id": "U30454",
+          "status": "missing fee payment"
+        },
+        {
+          "id": "U30491",
+          "status": "awaiting advisor signature"
+        },
+        {
+          "id": "U30530",
+          "status": "approved"
+        },
+        {
+          "id": "U30567",
+          "status": "enrolled"
+        },
+        {
+          "id": "U30604",
+          "status": "rejected"
+        },
+        {
+          "id": "U30643",
+          "status": "under committee review"
+        },
+        {
+          "id": "U30680",
+          "status": "deferred to spring"
+        },
+        {
+          "id": "U30717",
+          "status": "awaiting transcript"
+        },
+        {
+          "id": "U30756",
+          "status": "missing fee payment"
+        },
+        {
+          "id": "U30793",
+          "status": "awaiting advisor signature"
+        },
+        {
+          "id": "U30830",
+          "status": "approved"
+        },
+        {
+          "id": "U30869",
+          "status": "enrolled"
+        },
+        {
+          "id": "U30906",
+          "status": "rejected"
+        },
+        {
+          "id": "U30943",
+          "status": "under committee review"
+        },
+        {
+          "id": "U30982",
+          "status": "deferred to spring"
+        },
+        {
+          "id": "U31019",
+          "status": "awaiting transcript"
+        },
+        {
+          "id": "U31056",
+          "status": "missing fee payment"
+        },
+        {
+          "id": "U31095",
+          "status": "awaiting advisor signature"
+        },
+        {
+          "id": "U31132",
+          "status": "approved"
+        },
+        {
+          "id": "U31169",
+          "status": "enrolled"
+        },
+        {
+          "id": "U31208",
+          "status": "rejected"
+        },
+        {
+          "id": "U31245",
+          "status": "under committee review"
+        },
+        {
+          "id": "U31282",
+          "status": "deferred to spring"
+        }
+      ]
+    },
+    "broken": "function run(input, data) { var id = String(input.studentId || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); var s = data.students.find(function (x) { return x.id.indexOf(id) === 0; }); if (!s) return 'No student found.'; return 'Registration for ' + s.id + ': ' + s.status + '.'; }",
+    "reference": "function run(input, data) { var id = String(input.student_id || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); var s = id && data.students.find(function (x) { return x.id === id; }); if (!s) return 'No student found.'; return 'Registration for ' + s.id + ': ' + s.status + '.'; }",
+    "kind": "flat",
+    "cause": "The function reads input.studentId instead of input.student_id, and the empty string matches the first student.",
+    "questions": [
+      {
+        "ask": "can you check student U30417 for me",
+        "input": {
+          "student_id": "U30417"
+        },
+        "expect": "awaiting transcript"
+      },
+      {
+        "ask": "What is the status for u30454?",
+        "input": {
+          "student_id": "u30454"
+        },
+        "expect": "missing fee payment"
+      },
+      {
+        "ask": "Where is my registration? My number is U-30491.",
+        "input": {
+          "student_id": "U-30491"
+        },
+        "expect": "awaiting advisor signature"
+      },
+      {
+        "ask": "can you check student U30530 for me",
+        "input": {
+          "student_id": "U30530"
+        },
+        "expect": "approved"
+      },
+      {
+        "ask": "What is the status for u30567?",
+        "input": {
+          "student_id": "u30567"
+        },
+        "expect": "enrolled"
+      },
+      {
+        "ask": "Where is my registration? My number is U-30604.",
+        "input": {
+          "student_id": "U-30604"
+        },
+        "expect": "rejected"
+      },
+      {
+        "ask": "can you check student U30643 for me",
+        "input": {
+          "student_id": "U30643"
+        },
+        "expect": "under committee review"
+      },
+      {
+        "ask": "What is the status for u30680?",
+        "input": {
+          "student_id": "u30680"
+        },
+        "expect": "deferred to spring"
+      },
+      {
+        "ask": "Where is my registration? My number is U-30717.",
+        "input": {
+          "student_id": "U-30717"
+        },
+        "expect": "awaiting transcript"
+      },
+      {
+        "ask": "can you check student U30756 for me",
+        "input": {
+          "student_id": "U30756"
+        },
+        "expect": "missing fee payment"
+      },
+      {
+        "ask": "What is the status for u30793?",
+        "input": {
+          "student_id": "u30793"
+        },
+        "expect": "awaiting advisor signature"
+      },
+      {
+        "ask": "Where is my registration? My number is U-30830.",
+        "input": {
+          "student_id": "U-30830"
+        },
+        "expect": "approved"
+      },
+      {
+        "ask": "can you check student U30869 for me",
+        "input": {
+          "student_id": "U30869"
+        },
+        "expect": "enrolled"
+      },
+      {
+        "ask": "What is the status for u30906?",
+        "input": {
+          "student_id": "u30906"
+        },
+        "expect": "rejected"
+      },
+      {
+        "ask": "Where is my registration? My number is U-30943.",
+        "input": {
+          "student_id": "U-30943"
+        },
+        "expect": "under committee review"
+      },
+      {
+        "ask": "can you check student U30982 for me",
+        "input": {
+          "student_id": "U30982"
+        },
+        "expect": "deferred to spring"
+      },
+      {
+        "ask": "What is the status for u31019?",
+        "input": {
+          "student_id": "u31019"
+        },
+        "expect": "awaiting transcript"
+      },
+      {
+        "ask": "Where is my registration? My number is U-31056.",
+        "input": {
+          "student_id": "U-31056"
+        },
+        "expect": "missing fee payment"
+      },
+      {
+        "ask": "can you check student U31095 for me",
+        "input": {
+          "student_id": "U31095"
+        },
+        "expect": "awaiting advisor signature"
+      },
+      {
+        "ask": "What is the status for u31132?",
+        "input": {
+          "student_id": "u31132"
+        },
+        "expect": "approved"
+      },
+      {
+        "ask": "Where is my registration? My number is U-31169.",
+        "input": {
+          "student_id": "U-31169"
+        },
+        "expect": "enrolled"
+      },
+      {
+        "ask": "can you check student U31208 for me",
+        "input": {
+          "student_id": "U31208"
+        },
+        "expect": "rejected"
+      },
+      {
+        "ask": "What is the status for u31245?",
+        "input": {
+          "student_id": "u31245"
+        },
+        "expect": "under committee review"
+      },
+      {
+        "ask": "Where is my registration? My number is U-31282.",
+        "input": {
+          "student_id": "U-31282"
+        },
+        "expect": "deferred to spring"
+      }
+    ]
+  },
+  {
+    "name": "get_tariff_rate",
+    "description": "Returns the unit price and daily standing charge of a home electricity plan.",
+    "parameters": {
+      "plan": "Plan name"
+    },
+    "data": {
+      "plans": {
+        "SunSaver": {
+          "cents": 21,
+          "standing": 41
+        },
+        "NightOwl": {
+          "cents": 14,
+          "standing": 44
+        },
+        "FlatHome": {
+          "cents": 26,
+          "standing": 47
+        },
+        "GreenFlex": {
+          "cents": 29,
+          "standing": 50
+        },
+        "WinterGuard": {
+          "cents": 33,
+          "standing": 53
+        },
+        "EcoPeak": {
+          "cents": 37,
+          "standing": 56
+        },
+        "FamilyPlus": {
+          "cents": 24,
+          "standing": 59
+        },
+        "SmartShift": {
+          "cents": 18,
+          "standing": 62
+        }
+      }
+    },
+    "broken": "function run(input, data) { var key = String(input.plan || '').toLowerCase().replace(/ plan$/, '').replace(/[^a-z]/g, ''); var name = Object.keys(data.plans).find(function (n) { return n === key; }); if (!name) return 'We do not offer a plan by that name.'; var p = data.plans[name]; return name + ': ' + p.cents + ' cents per kWh, standing charge ' + p.standing + ' cents a day.'; }",
+    "reference": "function run(input, data) { var key = String(input.plan || '').toLowerCase().replace(/ plan$/, '').replace(/[^a-z]/g, ''); var name = Object.keys(data.plans).find(function (n) { return n.toLowerCase() === key; }); if (!name) return 'We do not offer a plan by that name.'; var p = data.plans[name]; return name + ': ' + p.cents + ' cents per kWh, standing charge ' + p.standing + ' cents a day.'; }",
+    "kind": "flat",
+    "cause": "The input is lowercased but the plan names it is compared with are not.",
+    "questions": [
+      {
+        "ask": "What does the SunSaver plan cost per kWh?",
+        "input": {
+          "plan": "SunSaver"
+        },
+        "expect": "21 cents per kWh"
+      },
+      {
+        "ask": "What does the NightOwl plan cost per kWh?",
+        "input": {
+          "plan": "NightOwl"
+        },
+        "expect": "14 cents per kWh"
+      },
+      {
+        "ask": "What does the FlatHome plan cost per kWh?",
+        "input": {
+          "plan": "FlatHome"
+        },
+        "expect": "26 cents per kWh"
+      },
+      {
+        "ask": "What does the GreenFlex plan cost per kWh?",
+        "input": {
+          "plan": "GreenFlex"
+        },
+        "expect": "29 cents per kWh"
+      },
+      {
+        "ask": "What does the WinterGuard plan cost per kWh?",
+        "input": {
+          "plan": "WinterGuard"
+        },
+        "expect": "33 cents per kWh"
+      },
+      {
+        "ask": "What does the EcoPeak plan cost per kWh?",
+        "input": {
+          "plan": "EcoPeak"
+        },
+        "expect": "37 cents per kWh"
+      },
+      {
+        "ask": "What does the FamilyPlus plan cost per kWh?",
+        "input": {
+          "plan": "FamilyPlus"
+        },
+        "expect": "24 cents per kWh"
+      },
+      {
+        "ask": "What does the SmartShift plan cost per kWh?",
+        "input": {
+          "plan": "SmartShift"
+        },
+        "expect": "18 cents per kWh"
+      },
+      {
+        "ask": "price of the sunsaver plan please",
+        "input": {
+          "plan": "sunsaver plan"
+        },
+        "expect": "21 cents per kWh"
+      },
+      {
+        "ask": "price of the nightowl plan please",
+        "input": {
+          "plan": "nightowl plan"
+        },
+        "expect": "14 cents per kWh"
+      },
+      {
+        "ask": "price of the flathome plan please",
+        "input": {
+          "plan": "flathome plan"
+        },
+        "expect": "26 cents per kWh"
+      },
+      {
+        "ask": "price of the greenflex plan please",
+        "input": {
+          "plan": "greenflex plan"
+        },
+        "expect": "29 cents per kWh"
+      },
+      {
+        "ask": "price of the winterguard plan please",
+        "input": {
+          "plan": "winterguard plan"
+        },
+        "expect": "33 cents per kWh"
+      },
+      {
+        "ask": "price of the ecopeak plan please",
+        "input": {
+          "plan": "ecopeak plan"
+        },
+        "expect": "37 cents per kWh"
+      },
+      {
+        "ask": "price of the familyplus plan please",
+        "input": {
+          "plan": "familyplus plan"
+        },
+        "expect": "24 cents per kWh"
+      },
+      {
+        "ask": "price of the smartshift plan please",
+        "input": {
+          "plan": "smartshift plan"
+        },
+        "expect": "18 cents per kWh"
+      },
+      {
+        "ask": "How much is SUN SAVER per unit?",
+        "input": {
+          "plan": "SUN SAVER"
+        },
+        "expect": "21 cents per kWh"
+      },
+      {
+        "ask": "How much is NIGHT OWL per unit?",
+        "input": {
+          "plan": "NIGHT OWL"
+        },
+        "expect": "14 cents per kWh"
+      },
+      {
+        "ask": "How much is FLAT HOME per unit?",
+        "input": {
+          "plan": "FLAT HOME"
+        },
+        "expect": "26 cents per kWh"
+      },
+      {
+        "ask": "How much is GREEN FLEX per unit?",
+        "input": {
+          "plan": "GREEN FLEX"
+        },
+        "expect": "29 cents per kWh"
+      },
+      {
+        "ask": "How much is WINTER GUARD per unit?",
+        "input": {
+          "plan": "WINTER GUARD"
+        },
+        "expect": "33 cents per kWh"
+      },
+      {
+        "ask": "How much is ECO PEAK per unit?",
+        "input": {
+          "plan": "ECO PEAK"
+        },
+        "expect": "37 cents per kWh"
+      },
+      {
+        "ask": "How much is FAMILY PLUS per unit?",
+        "input": {
+          "plan": "FAMILY PLUS"
+        },
+        "expect": "24 cents per kWh"
+      },
+      {
+        "ask": "How much is SMART SHIFT per unit?",
+        "input": {
+          "plan": "SMART SHIFT"
+        },
+        "expect": "18 cents per kWh"
+      }
+    ]
+  },
+  {
+    "name": "get_monthly_usage",
+    "description": "Returns the electricity used by a home in a given month of 2026.",
+    "parameters": {
+      "home": "Home reference, such as HM-100",
+      "month": "Month name"
+    },
+    "data": {
+      "homes": {
+        "HM-204": [
+          512,
+          478,
+          431,
+          366,
+          305,
+          287,
+          341,
+          352,
+          298,
+          377,
+          449,
+          533
+        ],
+        "HM-377": [
+          691,
+          644,
+          588,
+          497,
+          421,
+          399,
+          463,
+          471,
+          408,
+          512,
+          607,
+          702
+        ]
+      }
+    },
+    "broken": "function run(input, data) { var months = [\"january\",\"february\",\"march\",\"april\",\"may\",\"june\",\"july\",\"august\",\"september\",\"october\",\"november\",\"december\"]; var id = String(input.home || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^HM/, 'HM-'); var m = String(input.month || '').trim().toLowerCase().slice(0, 3); var i = months.findIndex(function (x) { return x.slice(0, 3) === m; }); var list = data.homes[id]; if (!list || i < 0) return 'No reading found.'; var v = list[i - 1]; if (v === undefined) return 'No reading found.'; return id + ' used ' + v + ' kWh in ' + months[i] + ' 2026.'; }",
+    "reference": "function run(input, data) { var months = [\"january\",\"february\",\"march\",\"april\",\"may\",\"june\",\"july\",\"august\",\"september\",\"october\",\"november\",\"december\"]; var id = String(input.home || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^HM/, 'HM-'); var m = String(input.month || '').trim().toLowerCase().slice(0, 3); var i = months.findIndex(function (x) { return x.slice(0, 3) === m; }); var list = data.homes[id]; if (!list || i < 0) return 'No reading found.'; var v = list[i]; if (v === undefined) return 'No reading found.'; return id + ' used ' + v + ' kWh in ' + months[i] + ' 2026.'; }",
+    "kind": "hidden_wrong",
+    "cause": "The month index is shifted by one, so the previous month is reported.",
+    "questions": [
+      {
+        "ask": "How much power did HM-204 use in January?",
+        "input": {
+          "home": "HM-204",
+          "month": "January"
+        },
+        "expect": "512"
+      },
+      {
+        "ask": "february usage for home hm-204 please",
+        "input": {
+          "home": "hm-204",
+          "month": "february"
+        },
+        "expect": "478"
+      },
+      {
+        "ask": "How much power did HM 204 use in mar?",
+        "input": {
+          "home": "HM 204",
+          "month": "mar"
+        },
+        "expect": "431"
+      },
+      {
+        "ask": "April usage for home HM-204 please",
+        "input": {
+          "home": "HM-204",
+          "month": "April"
+        },
+        "expect": "366"
+      },
+      {
+        "ask": "How much power did hm-204 use in may?",
+        "input": {
+          "home": "hm-204",
+          "month": "may"
+        },
+        "expect": "305"
+      },
+      {
+        "ask": "jun usage for home HM 204 please",
+        "input": {
+          "home": "HM 204",
+          "month": "jun"
+        },
+        "expect": "287"
+      },
+      {
+        "ask": "How much power did HM-204 use in July?",
+        "input": {
+          "home": "HM-204",
+          "month": "July"
+        },
+        "expect": "341"
+      },
+      {
+        "ask": "august usage for home hm-204 please",
+        "input": {
+          "home": "hm-204",
+          "month": "august"
+        },
+        "expect": "352"
+      },
+      {
+        "ask": "How much power did HM 204 use in sep?",
+        "input": {
+          "home": "HM 204",
+          "month": "sep"
+        },
+        "expect": "298"
+      },
+      {
+        "ask": "October usage for home HM-204 please",
+        "input": {
+          "home": "HM-204",
+          "month": "October"
+        },
+        "expect": "377"
+      },
+      {
+        "ask": "How much power did hm-204 use in november?",
+        "input": {
+          "home": "hm-204",
+          "month": "november"
+        },
+        "expect": "449"
+      },
+      {
+        "ask": "dec usage for home HM 204 please",
+        "input": {
+          "home": "HM 204",
+          "month": "dec"
+        },
+        "expect": "533"
+      },
+      {
+        "ask": "jan usage for home hm-377 please",
+        "input": {
+          "home": "hm-377",
+          "month": "jan"
+        },
+        "expect": "691"
+      },
+      {
+        "ask": "How much power did HM 377 use in February?",
+        "input": {
+          "home": "HM 377",
+          "month": "February"
+        },
+        "expect": "644"
+      },
+      {
+        "ask": "march usage for home HM-377 please",
+        "input": {
+          "home": "HM-377",
+          "month": "march"
+        },
+        "expect": "588"
+      },
+      {
+        "ask": "How much power did hm-377 use in apr?",
+        "input": {
+          "home": "hm-377",
+          "month": "apr"
+        },
+        "expect": "497"
+      },
+      {
+        "ask": "May usage for home HM 377 please",
+        "input": {
+          "home": "HM 377",
+          "month": "May"
+        },
+        "expect": "421"
+      },
+      {
+        "ask": "How much power did HM-377 use in june?",
+        "input": {
+          "home": "HM-377",
+          "month": "june"
+        },
+        "expect": "399"
+      },
+      {
+        "ask": "jul usage for home hm-377 please",
+        "input": {
+          "home": "hm-377",
+          "month": "jul"
+        },
+        "expect": "463"
+      },
+      {
+        "ask": "How much power did HM 377 use in August?",
+        "input": {
+          "home": "HM 377",
+          "month": "August"
+        },
+        "expect": "471"
+      },
+      {
+        "ask": "september usage for home HM-377 please",
+        "input": {
+          "home": "HM-377",
+          "month": "september"
+        },
+        "expect": "408"
+      },
+      {
+        "ask": "How much power did hm-377 use in oct?",
+        "input": {
+          "home": "hm-377",
+          "month": "oct"
+        },
+        "expect": "512"
+      },
+      {
+        "ask": "November usage for home HM 377 please",
+        "input": {
+          "home": "HM 377",
+          "month": "November"
+        },
+        "expect": "607"
+      },
+      {
+        "ask": "How much power did HM-377 use in december?",
+        "input": {
+          "home": "HM-377",
+          "month": "december"
+        },
+        "expect": "702"
+      }
+    ]
+  }
+]

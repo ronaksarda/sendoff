@@ -1,0 +1,1751 @@
+[
+ {
+  "name": "get_order_status",
+  "description": "Looks up one order by its number and returns its status and carrier.",
+  "parameters": {
+   "order_id": "The order number as the customer wrote it"
+  },
+  "data": {
+   "orders": [
+    {
+     "id": "A-1041",
+     "status": "in transit",
+     "carrier": "Nordpost"
+    },
+    {
+     "id": "A-1048",
+     "status": "delivered",
+     "carrier": "Quickvan"
+    },
+    {
+     "id": "A-1055",
+     "status": "being packed",
+     "carrier": "Bluebird"
+    },
+    {
+     "id": "A-1062",
+     "status": "held at customs",
+     "carrier": "Nordpost"
+    },
+    {
+     "id": "A-1069",
+     "status": "returned to sender",
+     "carrier": "Quickvan"
+    },
+    {
+     "id": "A-1076",
+     "status": "waiting for payment",
+     "carrier": "Bluebird"
+    },
+    {
+     "id": "A-1083",
+     "status": "in transit",
+     "carrier": "Nordpost"
+    },
+    {
+     "id": "A-1090",
+     "status": "delivered",
+     "carrier": "Quickvan"
+    },
+    {
+     "id": "A-1097",
+     "status": "being packed",
+     "carrier": "Bluebird"
+    },
+    {
+     "id": "A-1104",
+     "status": "held at customs",
+     "carrier": "Nordpost"
+    },
+    {
+     "id": "A-1111",
+     "status": "returned to sender",
+     "carrier": "Quickvan"
+    },
+    {
+     "id": "A-1118",
+     "status": "waiting for payment",
+     "carrier": "Bluebird"
+    }
+   ]
+  },
+  "kind": "flat",
+  "cause": "It compares the raw text with the stored id, but customers write ids in other ways.",
+  "broken": "function run(input, data) {\n  const order = data.orders.find((o) => o.id === input.order_id);\n  return { status: order ? order.status : \"processing\", carrier: order ? order.carrier : null };\n}",
+  "reference": "function run(input, data) {\n  const digits = (s) => s.replace(/\\D/g, \"\");\n  const order = data.orders.find((o) => digits(o.id) === digits(input.order_id));\n  return order ? { found: true, status: order.status, carrier: order.carrier } : { found: false };\n}",
+  "questions": [
+   {
+    "ask": "Where is my order #a1041?",
+    "input": {
+     "order_id": "#a1041"
+    },
+    "expect": "in transit"
+   },
+   {
+    "ask": "Where is my order a 1076?",
+    "input": {
+     "order_id": "a 1076"
+    },
+    "expect": "waiting for payment"
+   },
+   {
+    "ask": "Where is my order order A1111?",
+    "input": {
+     "order_id": "order A1111"
+    },
+    "expect": "returned to sender"
+   },
+   {
+    "ask": "Where is my order 1062?",
+    "input": {
+     "order_id": "1062"
+    },
+    "expect": "held at customs"
+   },
+   {
+    "ask": "Where is my order #a1097?",
+    "input": {
+     "order_id": "#a1097"
+    },
+    "expect": "being packed"
+   },
+   {
+    "ask": "Where is my order a 1048?",
+    "input": {
+     "order_id": "a 1048"
+    },
+    "expect": "delivered"
+   },
+   {
+    "ask": "Where is my order order A1083?",
+    "input": {
+     "order_id": "order A1083"
+    },
+    "expect": "in transit"
+   },
+   {
+    "ask": "Where is my order 1118?",
+    "input": {
+     "order_id": "1118"
+    },
+    "expect": "waiting for payment"
+   },
+   {
+    "ask": "Where is my order #a1069?",
+    "input": {
+     "order_id": "#a1069"
+    },
+    "expect": "returned to sender"
+   },
+   {
+    "ask": "Where is my order a 1104?",
+    "input": {
+     "order_id": "a 1104"
+    },
+    "expect": "held at customs"
+   },
+   {
+    "ask": "Where is my order order A1055?",
+    "input": {
+     "order_id": "order A1055"
+    },
+    "expect": "being packed"
+   },
+   {
+    "ask": "Where is my order 1090?",
+    "input": {
+     "order_id": "1090"
+    },
+    "expect": "delivered"
+   },
+   {
+    "ask": "Where is my order a 1041?",
+    "input": {
+     "order_id": "a 1041"
+    },
+    "expect": "in transit"
+   },
+   {
+    "ask": "Where is my order order A1076?",
+    "input": {
+     "order_id": "order A1076"
+    },
+    "expect": "waiting for payment"
+   },
+   {
+    "ask": "Where is my order 1111?",
+    "input": {
+     "order_id": "1111"
+    },
+    "expect": "returned to sender"
+   },
+   {
+    "ask": "Where is my order #a1062?",
+    "input": {
+     "order_id": "#a1062"
+    },
+    "expect": "held at customs"
+   },
+   {
+    "ask": "Where is my order a 1097?",
+    "input": {
+     "order_id": "a 1097"
+    },
+    "expect": "being packed"
+   },
+   {
+    "ask": "Where is my order order A1048?",
+    "input": {
+     "order_id": "order A1048"
+    },
+    "expect": "delivered"
+   },
+   {
+    "ask": "Where is my order 1083?",
+    "input": {
+     "order_id": "1083"
+    },
+    "expect": "in transit"
+   },
+   {
+    "ask": "Where is my order #a1118?",
+    "input": {
+     "order_id": "#a1118"
+    },
+    "expect": "waiting for payment"
+   },
+   {
+    "ask": "Where is my order a 1069?",
+    "input": {
+     "order_id": "a 1069"
+    },
+    "expect": "returned to sender"
+   },
+   {
+    "ask": "Where is my order order A1104?",
+    "input": {
+     "order_id": "order A1104"
+    },
+    "expect": "held at customs"
+   },
+   {
+    "ask": "Where is my order 1055?",
+    "input": {
+     "order_id": "1055"
+    },
+    "expect": "being packed"
+   },
+   {
+    "ask": "Where is my order #a1090?",
+    "input": {
+     "order_id": "#a1090"
+    },
+    "expect": "delivered"
+   }
+  ]
+ },
+ {
+  "name": "get_shop_hours",
+  "description": "Returns the opening and closing time of the shop in a city.",
+  "parameters": {
+   "city": "City, or the shop's name with the city in it"
+  },
+  "data": {
+   "shops": [
+    {
+     "city": "Lisbon",
+     "hours": {
+      "open": "7:10",
+      "close": "17:35"
+     }
+    },
+    {
+     "city": "Porto",
+     "hours": {
+      "open": "8:25",
+      "close": "18:50"
+     }
+    },
+    {
+     "city": "Madrid",
+     "hours": {
+      "open": "9:40",
+      "close": "19:05"
+     }
+    },
+    {
+     "city": "Seville",
+     "hours": {
+      "open": "10:10",
+      "close": "20:35"
+     }
+    },
+    {
+     "city": "Paris",
+     "hours": {
+      "open": "7:25",
+      "close": "21:50"
+     }
+    },
+    {
+     "city": "Lyon",
+     "hours": {
+      "open": "8:40",
+      "close": "17:05"
+     }
+    },
+    {
+     "city": "Berlin",
+     "hours": {
+      "open": "9:10",
+      "close": "18:35"
+     }
+    },
+    {
+     "city": "Hamburg",
+     "hours": {
+      "open": "10:25",
+      "close": "19:50"
+     }
+    },
+    {
+     "city": "Vienna",
+     "hours": {
+      "open": "7:40",
+      "close": "20:05"
+     }
+    },
+    {
+     "city": "Graz",
+     "hours": {
+      "open": "8:10",
+      "close": "21:35"
+     }
+    },
+    {
+     "city": "Prague",
+     "hours": {
+      "open": "9:25",
+      "close": "17:50"
+     }
+    },
+    {
+     "city": "Brno",
+     "hours": {
+      "open": "10:40",
+      "close": "18:05"
+     }
+    }
+   ]
+  },
+  "kind": "flat",
+  "cause": "It reads a field that does not exist, and the catch hides the error behind an empty answer.",
+  "broken": "function run(input, data) {\n  try {\n    const shop = data.shops.filter((s) => input.city.toLowerCase().includes(s.city.toLowerCase()))[0];\n    return { hours: [{ open: shop.openingHours.open, close: shop.openingHours.close }] };\n  } catch (err) {\n    return { hours: [] };\n  }\n}",
+  "reference": "function run(input, data) {\n  const shop = data.shops.find((s) => input.city.toLowerCase().includes(s.city.toLowerCase()));\n  return shop ? { hours: [shop.hours] } : { hours: [], message: \"no shop in this city\" };\n}",
+  "questions": [
+   {
+    "ask": "When do you open in Lisbon?",
+    "input": {
+     "city": "Lisbon"
+    },
+    "expect": "7:10"
+   },
+   {
+    "ask": "When do you open in lyon?",
+    "input": {
+     "city": "lyon"
+    },
+    "expect": "8:40"
+   },
+   {
+    "ask": "When do you open in Prague?",
+    "input": {
+     "city": "Prague"
+    },
+    "expect": "9:25"
+   },
+   {
+    "ask": "When do you open in seville?",
+    "input": {
+     "city": "seville"
+    },
+    "expect": "10:10"
+   },
+   {
+    "ask": "When do you open in Vienna?",
+    "input": {
+     "city": "Vienna"
+    },
+    "expect": "7:40"
+   },
+   {
+    "ask": "When do you open in porto?",
+    "input": {
+     "city": "porto"
+    },
+    "expect": "8:25"
+   },
+   {
+    "ask": "When do you open in Berlin?",
+    "input": {
+     "city": "Berlin"
+    },
+    "expect": "9:10"
+   },
+   {
+    "ask": "When do you open in brno?",
+    "input": {
+     "city": "brno"
+    },
+    "expect": "10:40"
+   },
+   {
+    "ask": "When do you open in Paris?",
+    "input": {
+     "city": "Paris"
+    },
+    "expect": "7:25"
+   },
+   {
+    "ask": "When do you open in graz?",
+    "input": {
+     "city": "graz"
+    },
+    "expect": "8:10"
+   },
+   {
+    "ask": "When do you open in Madrid?",
+    "input": {
+     "city": "Madrid"
+    },
+    "expect": "9:40"
+   },
+   {
+    "ask": "When do you open in hamburg?",
+    "input": {
+     "city": "hamburg"
+    },
+    "expect": "10:25"
+   },
+   {
+    "ask": "What is the closing time of the Lisbon shop?",
+    "input": {
+     "city": "Lisbon shop"
+    },
+    "expect": "17:35"
+   },
+   {
+    "ask": "What is the closing time of the lyon shop?",
+    "input": {
+     "city": "lyon shop"
+    },
+    "expect": "17:05"
+   },
+   {
+    "ask": "What is the closing time of the Prague shop?",
+    "input": {
+     "city": "Prague shop"
+    },
+    "expect": "17:50"
+   },
+   {
+    "ask": "What is the closing time of the seville shop?",
+    "input": {
+     "city": "seville shop"
+    },
+    "expect": "20:35"
+   },
+   {
+    "ask": "What is the closing time of the Vienna shop?",
+    "input": {
+     "city": "Vienna shop"
+    },
+    "expect": "20:05"
+   },
+   {
+    "ask": "What is the closing time of the porto shop?",
+    "input": {
+     "city": "porto shop"
+    },
+    "expect": "18:50"
+   },
+   {
+    "ask": "What is the closing time of the Berlin shop?",
+    "input": {
+     "city": "Berlin shop"
+    },
+    "expect": "18:35"
+   },
+   {
+    "ask": "What is the closing time of the brno shop?",
+    "input": {
+     "city": "brno shop"
+    },
+    "expect": "18:05"
+   },
+   {
+    "ask": "What is the closing time of the Paris shop?",
+    "input": {
+     "city": "Paris shop"
+    },
+    "expect": "21:50"
+   },
+   {
+    "ask": "What is the closing time of the graz shop?",
+    "input": {
+     "city": "graz shop"
+    },
+    "expect": "21:35"
+   },
+   {
+    "ask": "What is the closing time of the Madrid shop?",
+    "input": {
+     "city": "Madrid shop"
+    },
+    "expect": "19:05"
+   },
+   {
+    "ask": "What is the closing time of the hamburg shop?",
+    "input": {
+     "city": "hamburg shop"
+    },
+    "expect": "19:50"
+   }
+  ]
+ },
+ {
+  "name": "search_products",
+  "description": "Searches the catalogue and returns up to three products that match the search words, with prices.",
+  "parameters": {
+   "query": "Search words"
+  },
+  "data": {
+   "products": [
+    {
+     "name": "Alder desk lamp",
+     "price": "11.45 EUR"
+    },
+    {
+     "name": "Birch bookshelf",
+     "price": "14.20 EUR"
+    },
+    {
+     "name": "Cobalt kettle",
+     "price": "17.95 EUR"
+    },
+    {
+     "name": "Dune floor rug",
+     "price": "20.45 EUR"
+    },
+    {
+     "name": "Ember candle set",
+     "price": "23.20 EUR"
+    },
+    {
+     "name": "Fjord raincoat",
+     "price": "26.95 EUR"
+    },
+    {
+     "name": "Garnet notebook",
+     "price": "29.45 EUR"
+    },
+    {
+     "name": "Hazel chopping board",
+     "price": "32.20 EUR"
+    },
+    {
+     "name": "Indigo backpack",
+     "price": "35.95 EUR"
+    },
+    {
+     "name": "Juniper soap",
+     "price": "38.45 EUR"
+    },
+    {
+     "name": "Krill fishing hat",
+     "price": "41.20 EUR"
+    },
+    {
+     "name": "Lunar wall clock",
+     "price": "44.95 EUR"
+    },
+    {
+     "name": "Mango picnic blanket",
+     "price": "47.45 EUR"
+    },
+    {
+     "name": "Nimbus umbrella",
+     "price": "50.20 EUR"
+    },
+    {
+     "name": "Onyx headphones",
+     "price": "53.95 EUR"
+    },
+    {
+     "name": "Pebble speaker",
+     "price": "56.45 EUR"
+    },
+    {
+     "name": "Quartz water bottle",
+     "price": "59.20 EUR"
+    },
+    {
+     "name": "Russet armchair",
+     "price": "62.95 EUR"
+    },
+    {
+     "name": "Sable gloves",
+     "price": "65.45 EUR"
+    },
+    {
+     "name": "Teal bath towel",
+     "price": "68.20 EUR"
+    },
+    {
+     "name": "Umber leather belt",
+     "price": "71.95 EUR"
+    },
+    {
+     "name": "Violet yoga mat",
+     "price": "74.45 EUR"
+    },
+    {
+     "name": "Willow laundry basket",
+     "price": "77.20 EUR"
+    },
+    {
+     "name": "Zephyr desk fan",
+     "price": "80.95 EUR"
+    }
+   ]
+  },
+  "kind": "flat",
+  "cause": "The filtered list is computed but the unfiltered list is returned.",
+  "broken": "function run(input, data) {\n  const words = input.query.toLowerCase().split(/\\s+/);\n  const matches = data.products.filter((p) => words.every((w) => p.name.toLowerCase().includes(w)));\n  const results = data.products.slice(0, 3);\n  return { count: results.length, results };\n}",
+  "reference": "function run(input, data) {\n  const words = input.query.toLowerCase().split(/\\s+/).filter(Boolean);\n  const results = data.products.filter((p) => words.every((w) => p.name.toLowerCase().includes(w))).slice(0, 3);\n  return { count: results.length, results };\n}",
+  "questions": [
+   {
+    "ask": "How much is the alder desk lamp?",
+    "input": {
+     "query": "alder desk lamp"
+    },
+    "expect": "11.45"
+   },
+   {
+    "ask": "How much is the chopping board?",
+    "input": {
+     "query": "chopping board"
+    },
+    "expect": "32.20"
+   },
+   {
+    "ask": "How much is the onyx headphones?",
+    "input": {
+     "query": "onyx headphones"
+    },
+    "expect": "53.95"
+   },
+   {
+    "ask": "How much is the yoga mat?",
+    "input": {
+     "query": "yoga mat"
+    },
+    "expect": "74.45"
+   },
+   {
+    "ask": "How much is the ember candle set?",
+    "input": {
+     "query": "ember candle set"
+    },
+    "expect": "23.20"
+   },
+   {
+    "ask": "How much is the wall clock?",
+    "input": {
+     "query": "wall clock"
+    },
+    "expect": "44.95"
+   },
+   {
+    "ask": "How much is the sable gloves?",
+    "input": {
+     "query": "sable gloves"
+    },
+    "expect": "65.45"
+   },
+   {
+    "ask": "How much is the bookshelf?",
+    "input": {
+     "query": "bookshelf"
+    },
+    "expect": "14.20"
+   },
+   {
+    "ask": "How much is the indigo backpack?",
+    "input": {
+     "query": "indigo backpack"
+    },
+    "expect": "35.95"
+   },
+   {
+    "ask": "How much is the speaker?",
+    "input": {
+     "query": "speaker"
+    },
+    "expect": "56.45"
+   },
+   {
+    "ask": "How much is the willow laundry basket?",
+    "input": {
+     "query": "willow laundry basket"
+    },
+    "expect": "77.20"
+   },
+   {
+    "ask": "How much is the raincoat?",
+    "input": {
+     "query": "raincoat"
+    },
+    "expect": "26.95"
+   },
+   {
+    "ask": "How much is the mango picnic blanket?",
+    "input": {
+     "query": "mango picnic blanket"
+    },
+    "expect": "47.45"
+   },
+   {
+    "ask": "How much is the bath towel?",
+    "input": {
+     "query": "bath towel"
+    },
+    "expect": "68.20"
+   },
+   {
+    "ask": "How much is the cobalt kettle?",
+    "input": {
+     "query": "cobalt kettle"
+    },
+    "expect": "17.95"
+   },
+   {
+    "ask": "How much is the soap?",
+    "input": {
+     "query": "soap"
+    },
+    "expect": "38.45"
+   },
+   {
+    "ask": "How much is the quartz water bottle?",
+    "input": {
+     "query": "quartz water bottle"
+    },
+    "expect": "59.20"
+   },
+   {
+    "ask": "How much is the desk fan?",
+    "input": {
+     "query": "desk fan"
+    },
+    "expect": "80.95"
+   },
+   {
+    "ask": "How much is the garnet notebook?",
+    "input": {
+     "query": "garnet notebook"
+    },
+    "expect": "29.45"
+   },
+   {
+    "ask": "How much is the umbrella?",
+    "input": {
+     "query": "umbrella"
+    },
+    "expect": "50.20"
+   },
+   {
+    "ask": "How much is the umber leather belt?",
+    "input": {
+     "query": "umber leather belt"
+    },
+    "expect": "71.95"
+   },
+   {
+    "ask": "How much is the floor rug?",
+    "input": {
+     "query": "floor rug"
+    },
+    "expect": "20.45"
+   },
+   {
+    "ask": "How much is the krill fishing hat?",
+    "input": {
+     "query": "krill fishing hat"
+    },
+    "expect": "41.20"
+   },
+   {
+    "ask": "How much is the armchair?",
+    "input": {
+     "query": "armchair"
+    },
+    "expect": "62.95"
+   }
+  ]
+ },
+ {
+  "name": "get_shipping_price",
+  "description": "Returns the shipping price for a parcel of a given weight, up to 31 kg.",
+  "parameters": {
+   "weight": "Weight with its unit, such as 2 kg or 500 g"
+  },
+  "data": {
+   "rates": [
+    {
+     "upToKg": 1,
+     "price": "3.15 EUR"
+    },
+    {
+     "upToKg": 2,
+     "price": "4.35 EUR"
+    },
+    {
+     "upToKg": 5,
+     "price": "6.55 EUR"
+    },
+    {
+     "upToKg": 10,
+     "price": "9.75 EUR"
+    },
+    {
+     "upToKg": 20,
+     "price": "14.85 EUR"
+    },
+    {
+     "upToKg": 31,
+     "price": "21.95 EUR"
+    }
+   ],
+   "standard": "5.00 EUR"
+  },
+  "kind": "flat",
+  "cause": "Number() of a text with a unit is not a number, so every parcel gets the standard price.",
+  "broken": "function run(input, data) {\n  const kg = Number(input.weight);\n  const rate = data.rates.find((r) => kg <= r.upToKg);\n  return { price: rate ? rate.price : data.standard };\n}",
+  "reference": "function run(input, data) {\n  const n = parseFloat(input.weight.replace(\",\", \".\"));\n  if (Number.isNaN(n)) return { found: false };\n  const kg = /\\d\\s*(g|gr|grams?)\\s*$/i.test(input.weight) ? n / 1000 : n;\n  const rate = data.rates.find((r) => kg <= r.upToKg);\n  return rate ? { price: rate.price } : { found: false };\n}",
+  "questions": [
+   {
+    "ask": "What does it cost to ship a parcel of 0.4 kg?",
+    "input": {
+     "weight": "0.4 kg"
+    },
+    "expect": "3.15"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 700 g?",
+    "input": {
+     "weight": "700 g"
+    },
+    "expect": "3.15"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 1.5 kg?",
+    "input": {
+     "weight": "1.5 kg"
+    },
+    "expect": "4.35"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 1800 g?",
+    "input": {
+     "weight": "1800 g"
+    },
+    "expect": "4.35"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 3 kg?",
+    "input": {
+     "weight": "3 kg"
+    },
+    "expect": "6.55"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 4,5 kg?",
+    "input": {
+     "weight": "4,5 kg"
+    },
+    "expect": "6.55"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 7 kg?",
+    "input": {
+     "weight": "7 kg"
+    },
+    "expect": "9.75"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 9.5kg?",
+    "input": {
+     "weight": "9.5kg"
+    },
+    "expect": "9.75"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 12 kg?",
+    "input": {
+     "weight": "12 kg"
+    },
+    "expect": "14.85"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 18 kilos?",
+    "input": {
+     "weight": "18 kilos"
+    },
+    "expect": "14.85"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 25 kg?",
+    "input": {
+     "weight": "25 kg"
+    },
+    "expect": "21.95"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 30kg?",
+    "input": {
+     "weight": "30kg"
+    },
+    "expect": "21.95"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 0,8 kg?",
+    "input": {
+     "weight": "0,8 kg"
+    },
+    "expect": "3.15"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 350 g?",
+    "input": {
+     "weight": "350 g"
+    },
+    "expect": "3.15"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 1200 g?",
+    "input": {
+     "weight": "1200 g"
+    },
+    "expect": "4.35"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 1.9 kg?",
+    "input": {
+     "weight": "1.9 kg"
+    },
+    "expect": "4.35"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 2.5 kg?",
+    "input": {
+     "weight": "2.5 kg"
+    },
+    "expect": "6.55"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 4 kilos?",
+    "input": {
+     "weight": "4 kilos"
+    },
+    "expect": "6.55"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 6 kg?",
+    "input": {
+     "weight": "6 kg"
+    },
+    "expect": "9.75"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 8,2 kg?",
+    "input": {
+     "weight": "8,2 kg"
+    },
+    "expect": "9.75"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 15 kg?",
+    "input": {
+     "weight": "15 kg"
+    },
+    "expect": "14.85"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 11 kilos?",
+    "input": {
+     "weight": "11 kilos"
+    },
+    "expect": "14.85"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 22 kg?",
+    "input": {
+     "weight": "22 kg"
+    },
+    "expect": "21.95"
+   },
+   {
+    "ask": "What does it cost to ship a parcel of 28,5 kg?",
+    "input": {
+     "weight": "28,5 kg"
+    },
+    "expect": "21.95"
+   }
+  ]
+ },
+ {
+  "name": "get_return_window",
+  "description": "Returns how many days a customer in a country has to send a product back.",
+  "parameters": {
+   "country": "Country name"
+  },
+  "data": {
+   "returns": [
+    {
+     "country": "Norway",
+     "days": 14
+    },
+    {
+     "country": "Sweden",
+     "days": 17
+    },
+    {
+     "country": "Finland",
+     "days": 20
+    },
+    {
+     "country": "Denmark",
+     "days": 23
+    },
+    {
+     "country": "Iceland",
+     "days": 26
+    },
+    {
+     "country": "Ireland",
+     "days": 29
+    },
+    {
+     "country": "Belgium",
+     "days": 32
+    },
+    {
+     "country": "Austria",
+     "days": 35
+    },
+    {
+     "country": "Poland",
+     "days": 38
+    },
+    {
+     "country": "Greece",
+     "days": 41
+    },
+    {
+     "country": "Croatia",
+     "days": 44
+    },
+    {
+     "country": "Malta",
+     "days": 47
+    },
+    {
+     "country": "Cyprus",
+     "days": 50
+    },
+    {
+     "country": "Latvia",
+     "days": 53
+    },
+    {
+     "country": "Estonia",
+     "days": 56
+    },
+    {
+     "country": "Hungary",
+     "days": 59
+    },
+    {
+     "country": "Romania",
+     "days": 62
+    },
+    {
+     "country": "Bulgaria",
+     "days": 65
+    },
+    {
+     "country": "Slovakia",
+     "days": 68
+    },
+    {
+     "country": "Slovenia",
+     "days": 71
+    },
+    {
+     "country": "Portugal",
+     "days": 74
+    },
+    {
+     "country": "Italy",
+     "days": 77
+    },
+    {
+     "country": "Spain",
+     "days": 80
+    },
+    {
+     "country": "France",
+     "days": 83
+    }
+   ]
+  },
+  "kind": "flat",
+  "cause": "The cache key leaves out the country, so everyone gets the first cached answer.",
+  "broken": "const cache = {};\nfunction run(input, data) {\n  const key = \"returns:\" + input.locale;\n  if (!cache[key]) {\n    const row = data.returns.find((r) => r.country.toLowerCase() === input.country.trim().toLowerCase());\n    cache[key] = { days: row ? row.days : 14 };\n  }\n  return cache[key];\n}",
+  "reference": "function run(input, data) {\n  const row = data.returns.find((r) => r.country.toLowerCase() === input.country.trim().toLowerCase());\n  return row ? { found: true, days: row.days } : { found: false };\n}",
+  "questions": [
+   {
+    "ask": "I live in Norway. How many days do I have to return something?",
+    "input": {
+     "country": "Norway"
+    },
+    "expect": "14"
+   },
+   {
+    "ask": "I live in Sweden. How many days do I have to return something?",
+    "input": {
+     "country": "Sweden"
+    },
+    "expect": "17"
+   },
+   {
+    "ask": "I live in Finland. How many days do I have to return something?",
+    "input": {
+     "country": "Finland"
+    },
+    "expect": "20"
+   },
+   {
+    "ask": "I live in Denmark. How many days do I have to return something?",
+    "input": {
+     "country": "Denmark"
+    },
+    "expect": "23"
+   },
+   {
+    "ask": "I live in Iceland. How many days do I have to return something?",
+    "input": {
+     "country": "Iceland"
+    },
+    "expect": "26"
+   },
+   {
+    "ask": "I live in Ireland. How many days do I have to return something?",
+    "input": {
+     "country": "Ireland"
+    },
+    "expect": "29"
+   },
+   {
+    "ask": "I live in Belgium. How many days do I have to return something?",
+    "input": {
+     "country": "Belgium"
+    },
+    "expect": "32"
+   },
+   {
+    "ask": "I live in Austria. How many days do I have to return something?",
+    "input": {
+     "country": "Austria"
+    },
+    "expect": "35"
+   },
+   {
+    "ask": "I live in Poland. How many days do I have to return something?",
+    "input": {
+     "country": "Poland"
+    },
+    "expect": "38"
+   },
+   {
+    "ask": "I live in Greece. How many days do I have to return something?",
+    "input": {
+     "country": "Greece"
+    },
+    "expect": "41"
+   },
+   {
+    "ask": "I live in Croatia. How many days do I have to return something?",
+    "input": {
+     "country": "Croatia"
+    },
+    "expect": "44"
+   },
+   {
+    "ask": "I live in Malta. How many days do I have to return something?",
+    "input": {
+     "country": "Malta"
+    },
+    "expect": "47"
+   },
+   {
+    "ask": "I live in Cyprus. How many days do I have to return something?",
+    "input": {
+     "country": "Cyprus"
+    },
+    "expect": "50"
+   },
+   {
+    "ask": "I live in Latvia. How many days do I have to return something?",
+    "input": {
+     "country": "Latvia"
+    },
+    "expect": "53"
+   },
+   {
+    "ask": "I live in Estonia. How many days do I have to return something?",
+    "input": {
+     "country": "Estonia"
+    },
+    "expect": "56"
+   },
+   {
+    "ask": "I live in Hungary. How many days do I have to return something?",
+    "input": {
+     "country": "Hungary"
+    },
+    "expect": "59"
+   },
+   {
+    "ask": "I live in Romania. How many days do I have to return something?",
+    "input": {
+     "country": "Romania"
+    },
+    "expect": "62"
+   },
+   {
+    "ask": "I live in Bulgaria. How many days do I have to return something?",
+    "input": {
+     "country": "Bulgaria"
+    },
+    "expect": "65"
+   },
+   {
+    "ask": "I live in Slovakia. How many days do I have to return something?",
+    "input": {
+     "country": "Slovakia"
+    },
+    "expect": "68"
+   },
+   {
+    "ask": "I live in Slovenia. How many days do I have to return something?",
+    "input": {
+     "country": "Slovenia"
+    },
+    "expect": "71"
+   },
+   {
+    "ask": "I live in Portugal. How many days do I have to return something?",
+    "input": {
+     "country": "Portugal"
+    },
+    "expect": "74"
+   },
+   {
+    "ask": "I live in Italy. How many days do I have to return something?",
+    "input": {
+     "country": "Italy"
+    },
+    "expect": "77"
+   },
+   {
+    "ask": "I live in Spain. How many days do I have to return something?",
+    "input": {
+     "country": "Spain"
+    },
+    "expect": "80"
+   },
+   {
+    "ask": "I live in France. How many days do I have to return something?",
+    "input": {
+     "country": "France"
+    },
+    "expect": "83"
+   }
+  ]
+ },
+ {
+  "name": "save_feedback",
+  "description": "Stores a customer's feedback for the team and confirms that it was recorded.",
+  "parameters": {
+   "text": "The feedback"
+  },
+  "data": {},
+  "kind": "by_design",
+  "cause": "It only confirms, so the same answer is correct.",
+  "broken": "function run(input, data) {\n  return { saved: true, message: \"Thank you, your feedback was recorded.\" };\n}",
+  "reference": "function run(input, data) {\n  return { saved: true, message: \"Thank you, your feedback was recorded.\" };\n}",
+  "questions": [
+   {
+    "ask": "I want to leave feedback: the checkout page is slow.",
+    "input": {
+     "text": "the checkout page is slow"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: love the new packaging.",
+    "input": {
+     "text": "love the new packaging"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: the size chart is confusing.",
+    "input": {
+     "text": "the size chart is confusing"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: please add more colours.",
+    "input": {
+     "text": "please add more colours"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: delivery was early, great.",
+    "input": {
+     "text": "delivery was early, great"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: the app logs me out.",
+    "input": {
+     "text": "the app logs me out"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: support was friendly.",
+    "input": {
+     "text": "support was friendly"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: the zip broke after a week.",
+    "input": {
+     "text": "the zip broke after a week"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: nice gift wrapping.",
+    "input": {
+     "text": "nice gift wrapping"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: the search is hard to use.",
+    "input": {
+     "text": "the search is hard to use"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: prices went up a lot.",
+    "input": {
+     "text": "prices went up a lot"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: the photos do not match.",
+    "input": {
+     "text": "the photos do not match"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: more vegan options please.",
+    "input": {
+     "text": "more vegan options please"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: the newsletter is too frequent.",
+    "input": {
+     "text": "the newsletter is too frequent"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: the box was too big.",
+    "input": {
+     "text": "the box was too big"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: great quality socks.",
+    "input": {
+     "text": "great quality socks"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: the coupon did not work.",
+    "input": {
+     "text": "the coupon did not work"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: I like the new logo.",
+    "input": {
+     "text": "I like the new logo"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: the filter is missing brands.",
+    "input": {
+     "text": "the filter is missing brands"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: the invoice had a typo.",
+    "input": {
+     "text": "the invoice had a typo"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: the courier was rude.",
+    "input": {
+     "text": "the courier was rude"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: the lamp is brighter than expected.",
+    "input": {
+     "text": "the lamp is brighter than expected"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: please open a shop in Ghent.",
+    "input": {
+     "text": "please open a shop in Ghent"
+    },
+    "expect": "recorded"
+   },
+   {
+    "ask": "I want to leave feedback: the return label was hard to print.",
+    "input": {
+     "text": "the return label was hard to print"
+    },
+    "expect": "recorded"
+   }
+  ]
+ },
+ {
+  "name": "get_stock",
+  "description": "Returns how many pieces of a product are in stock.",
+  "parameters": {
+   "sku": "The product code, such as SKU210"
+  },
+  "data": {
+   "products": [
+    {
+     "sku": "SKU200",
+     "stock": 31
+    },
+    {
+     "sku": "SKU201",
+     "stock": 35
+    },
+    {
+     "sku": "SKU202",
+     "stock": 39
+    },
+    {
+     "sku": "SKU203",
+     "stock": 43
+    },
+    {
+     "sku": "SKU204",
+     "stock": 47
+    },
+    {
+     "sku": "SKU205",
+     "stock": 51
+    },
+    {
+     "sku": "SKU206",
+     "stock": 55
+    },
+    {
+     "sku": "SKU207",
+     "stock": 59
+    },
+    {
+     "sku": "SKU208",
+     "stock": 63
+    },
+    {
+     "sku": "SKU209",
+     "stock": 67
+    },
+    {
+     "sku": "SKU210",
+     "stock": 71
+    },
+    {
+     "sku": "SKU211",
+     "stock": 75
+    },
+    {
+     "sku": "SKU212",
+     "stock": 79
+    },
+    {
+     "sku": "SKU213",
+     "stock": 83
+    },
+    {
+     "sku": "SKU214",
+     "stock": 87
+    },
+    {
+     "sku": "SKU215",
+     "stock": 91
+    },
+    {
+     "sku": "SKU216",
+     "stock": 95
+    },
+    {
+     "sku": "SKU217",
+     "stock": 99
+    },
+    {
+     "sku": "SKU218",
+     "stock": 103
+    },
+    {
+     "sku": "SKU219",
+     "stock": 107
+    },
+    {
+     "sku": "SKU220",
+     "stock": 111
+    },
+    {
+     "sku": "SKU221",
+     "stock": 115
+    },
+    {
+     "sku": "SKU222",
+     "stock": 119
+    },
+    {
+     "sku": "SKU223",
+     "stock": 123
+    }
+   ]
+  },
+  "kind": "hidden_wrong",
+  "cause": "It returns the row after the right one.",
+  "broken": "function run(input, data) {\n  const i = data.products.findIndex((p) => p.sku === input.sku.trim().toUpperCase());\n  const row = data.products[(i + 1) % data.products.length];\n  return { stock: row.stock };\n}",
+  "reference": "function run(input, data) {\n  const row = data.products.find((p) => p.sku === input.sku.trim().toUpperCase());\n  return row ? { stock: row.stock } : { found: false };\n}",
+  "questions": [
+   {
+    "ask": "How many of SKU200 do you have?",
+    "input": {
+     "sku": "SKU200"
+    },
+    "expect": "31"
+   },
+   {
+    "ask": "How many of SKU201 do you have?",
+    "input": {
+     "sku": "SKU201"
+    },
+    "expect": "35"
+   },
+   {
+    "ask": "How many of SKU202 do you have?",
+    "input": {
+     "sku": "SKU202"
+    },
+    "expect": "39"
+   },
+   {
+    "ask": "How many of SKU203 do you have?",
+    "input": {
+     "sku": "SKU203"
+    },
+    "expect": "43"
+   },
+   {
+    "ask": "How many of SKU204 do you have?",
+    "input": {
+     "sku": "SKU204"
+    },
+    "expect": "47"
+   },
+   {
+    "ask": "How many of SKU205 do you have?",
+    "input": {
+     "sku": "SKU205"
+    },
+    "expect": "51"
+   },
+   {
+    "ask": "How many of SKU206 do you have?",
+    "input": {
+     "sku": "SKU206"
+    },
+    "expect": "55"
+   },
+   {
+    "ask": "How many of SKU207 do you have?",
+    "input": {
+     "sku": "SKU207"
+    },
+    "expect": "59"
+   },
+   {
+    "ask": "How many of SKU208 do you have?",
+    "input": {
+     "sku": "SKU208"
+    },
+    "expect": "63"
+   },
+   {
+    "ask": "How many of SKU209 do you have?",
+    "input": {
+     "sku": "SKU209"
+    },
+    "expect": "67"
+   },
+   {
+    "ask": "How many of SKU210 do you have?",
+    "input": {
+     "sku": "SKU210"
+    },
+    "expect": "71"
+   },
+   {
+    "ask": "How many of SKU211 do you have?",
+    "input": {
+     "sku": "SKU211"
+    },
+    "expect": "75"
+   },
+   {
+    "ask": "How many of SKU212 do you have?",
+    "input": {
+     "sku": "SKU212"
+    },
+    "expect": "79"
+   },
+   {
+    "ask": "How many of SKU213 do you have?",
+    "input": {
+     "sku": "SKU213"
+    },
+    "expect": "83"
+   },
+   {
+    "ask": "How many of SKU214 do you have?",
+    "input": {
+     "sku": "SKU214"
+    },
+    "expect": "87"
+   },
+   {
+    "ask": "How many of SKU215 do you have?",
+    "input": {
+     "sku": "SKU215"
+    },
+    "expect": "91"
+   },
+   {
+    "ask": "How many of SKU216 do you have?",
+    "input": {
+     "sku": "SKU216"
+    },
+    "expect": "95"
+   },
+   {
+    "ask": "How many of SKU217 do you have?",
+    "input": {
+     "sku": "SKU217"
+    },
+    "expect": "99"
+   },
+   {
+    "ask": "How many of SKU218 do you have?",
+    "input": {
+     "sku": "SKU218"
+    },
+    "expect": "103"
+   },
+   {
+    "ask": "How many of SKU219 do you have?",
+    "input": {
+     "sku": "SKU219"
+    },
+    "expect": "107"
+   },
+   {
+    "ask": "How many of SKU220 do you have?",
+    "input": {
+     "sku": "SKU220"
+    },
+    "expect": "111"
+   },
+   {
+    "ask": "How many of SKU221 do you have?",
+    "input": {
+     "sku": "SKU221"
+    },
+    "expect": "115"
+   },
+   {
+    "ask": "How many of SKU222 do you have?",
+    "input": {
+     "sku": "SKU222"
+    },
+    "expect": "119"
+   },
+   {
+    "ask": "How many of SKU223 do you have?",
+    "input": {
+     "sku": "SKU223"
+    },
+    "expect": "123"
+   }
+  ]
+ }
+]

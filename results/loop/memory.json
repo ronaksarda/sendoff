@@ -1,0 +1,119 @@
+{
+  "lessons": [
+    {
+      "tool": "get_order_status",
+      "cause": "The code used a strict equality check that failed on minor formatting differences and returned a hardcoded default status when no match was found.",
+      "lesson": "Tools should normalize identifiers for comparison and explicitly report when a record is not found instead of returning a misleading default value."
+    },
+    {
+      "tool": "get_shop_hours",
+      "cause": "The code incorrectly references the property 'openingHours' instead of 'hours' and suppresses the resulting error by returning a default empty array.",
+      "lesson": "Always verify property names against the data schema and explicitly report missing records instead of returning misleading default values."
+    },
+    {
+      "tool": "search_products",
+      "cause": "The function calculates the filtered products in a variable called `matches` but then ignores it, returning the first three items from the original `data.products` array instead.",
+      "lesson": "Always verify that the final output of a search function is derived from the filtered results rather than accidentally returning a default slice of the original dataset."
+    },
+    {
+      "tool": "get_shipping_price",
+      "cause": "The code fails to parse the weight string and its units, resulting in a NaN value that causes the lookup to fail and incorrectly return a fallback \"standard\" price.",
+      "lesson": "Always sanitize and normalize numeric inputs that include units or non-standard formatting before using them in logical comparisons."
+    },
+    {
+      "tool": "get_return_window",
+      "cause": "The tool caches results using an undefined property as a key and returns a hardcoded default of 14 days when a record is not found.",
+      "lesson": "Always ensure cache keys are unique to the input parameters and avoid returning hardcoded default values when a lookup fails."
+    },
+    {
+      "tool": "next_clinic_slot",
+      "cause": "The function incorrectly returns a \"not found\" message if the first item in the dataset is not a match, and it returns a hardcoded string template instead of a structured object.",
+      "lesson": "Always iterate through the entire dataset before returning a \"not found\" result and return data in a structured object format to avoid including unauthorized text in the output."
+    },
+    {
+      "tool": "loan_due_date",
+      "cause": "The function uses an assignment operator (=) instead of a comparison operator (===) in the search loop, causing it to return the first loan entry for every input.",
+      "lesson": "Always use comparison operators for equality checks and return results as structured objects to avoid including hardcoded text not present in the data."
+    },
+    {
+      "tool": "tourist_tax_rate",
+      "cause": "The tool uses the incorrect input property \"resort\", lacks consistent normalization, has a hardcoded default rate, and returns a formatted string instead of a structured object.",
+      "lesson": "Always verify input property names against the tool definition and return lookup results as structured objects to ensure they only contain data from the source schema."
+    },
+    {
+      "tool": "lookup_error_code",
+      "cause": "The tool failed to match numeric error codes with string inputs due to strict type comparison and was rejected for returning a formatted string containing unauthorized punctuation and labels.",
+      "lesson": "Always return lookup results as structured objects to ensure they only contain data from the source schema and use type-insensitive comparisons for identifiers."
+    },
+    {
+      "tool": "check_registration_status",
+      "cause": "The tool used the incorrect property name studentId and returned a formatted string containing unauthorized text instead of a structured object.",
+      "lesson": "Always verify input property names against the tool definition and return lookup results as structured objects to ensure they only contain data from the source schema."
+    },
+    {
+      "tool": "get_tariff_rate",
+      "cause": "The tool compared a normalized search string against case-sensitive keys and returned results in a human-readable string instead of a structured object.",
+      "lesson": "Normalize both the search term and the dataset identifiers during lookups and return results as structured objects to ensure they only contain schema-authorized data."
+    },
+    {
+      "tool": "get_interview_slot",
+      "cause": "The `clean` function aggressively strips out all non-alphabetic characters, turning requisition numbers like `\"REQ-1042\"` into `\"req\"`, which matches the first element in the dataset every time.",
+      "lesson": "Always ensure normalization functions do not strip essential distinguishing characters like numbers from unique identifiers."
+    },
+    {
+      "tool": "get_salary_band",
+      "cause": "The loop in the search function returns \"No salary band is published for that role.\" immediately on the first iteration if the role does not match, instead of checking the rest of the array.",
+      "lesson": "Always ensure lookup loops iterate through the entire dataset before returning a \"not found\" fallback result."
+    },
+    {
+      "tool": "get_dish_allergens",
+      "cause": "An assignment operator (`=`) was used instead of a comparison operator (`===`) inside the `.find()` callback, causing every row to be evaluated as truthy and always returning the first item in the dataset.",
+      "lesson": "Always ensure comparison operators (`===`) rather than assignment operators (`=`) are used within search and filter predicates to prevent unintended mutation and incorrect matching."
+    },
+    {
+      "tool": "get_training_session",
+      "cause": "Array.prototype.forEach does not return values or stop upon finding a match, causing `found` to always be undefined.",
+      "lesson": "Always use array methods like `find` instead of `forEach` when searching for a specific record in a dataset."
+    },
+    {
+      "tool": "find_recruiter",
+      "cause": "The lookup key was normalized by replacing hyphens and underscores with underscores, but the keys in the data object use hyphens instead of underscores.",
+      "lesson": "Always ensure that key normalization logic matches the exact formatting conventions used in the lookup dataset keys."
+    },
+    {
+      "tool": "find_insurance_branch",
+      "cause": "The function prematurely returns a \"not found\" error inside the loop on the very first iteration if the first branch does not match the input.",
+      "lesson": "Always ensure lookup loops iterate through the entire dataset before returning a \"not found\" fallback result."
+    },
+    {
+      "tool": "get_product_terms",
+      "cause": "The code attempted to access `data.products.key` using dot notation with a literal string `\"key\"` instead of evaluating the variable `key`.",
+      "lesson": "Always use bracket notation (`data.products[key]`) rather than dot notation (`data.products.key`) when performing dynamic property lookups with a variable."
+    },
+    {
+      "tool": "list_gallery_exhibitions",
+      "cause": "The filter callback uses an expression statement (`e.gallery.toLowerCase() === wanted;`) instead of returning the boolean result, causing the filter to always evaluate to falsy and return an empty array.",
+      "lesson": "Always ensure that filter callbacks explicitly return the result of their comparison expressions rather than just stating them as expressions."
+    },
+    {
+      "tool": "track_shipment",
+      "cause": "Inside the `forEach` loop, the variable `match` was being reassigned using `var match = s;` instead of updating the outer scope variable, leaving `match` pointing to the default first element (`data.shipments[0]`) for every lookup.",
+      "lesson": "Always use proper assignment (`=`) without redeclaring variables (`var`/`let`/`const`) inside loops when updating outer-scope reference variables, or prefer cleaner array methods like `.find()`."
+    },
+    {
+      "tool": "get_festival_session",
+      "cause": "The tool removes all non-digits from the session number input using regex, but the session numbers in the data are stored as numbers rather than strings, causing strict equality checks to fail.",
+      "lesson": "Always ensure that identifier types match between input parameters and dataset records during lookup comparisons."
+    }
+  ],
+  "byDesign": {
+    "8f262a9a1d29683b": {
+      "tool": "save_feedback",
+      "reason": "The tool is intended to confirm the storage of feedback, and a standard success message is the appropriate response for any valid feedback text provided."
+    },
+    "09654317ed3e0e62": {
+      "tool": "get_corkage_charge",
+      "reason": "The tool correctly returns the single hall-wide corkage charge set by Larder Hall for every valid stall, and correctly rejects unknown stalls."
+    }
+  }
+}

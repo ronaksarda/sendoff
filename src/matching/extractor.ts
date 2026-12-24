@@ -131,7 +131,7 @@ export function extractPostingFields(
 ): { fields: ExtractedPostingFields; cacheHit: boolean } {
   const hash = crypto
     .createHash("sha256")
-    .update(`${posting.title}\n${posting.company}\n${posting.text}`)
+    .update(`${posting.title}\n${posting.company}\n${posting.text}${posting.reader ? `\n${posting.reader.internship}` : ""}`)
     .digest("hex")
     .slice(0, 16);
 
@@ -145,7 +145,8 @@ export function extractPostingFields(
   const lower = combined.toLowerCase();
   const { workMode, remoteScope, allowedCountries } = parseRemoteScope(lower);
 
-  const employmentType: EmploymentType = /\bintern(ship)?\b/.test(lower)
+  // The job reader has already decided for its posts. A person can correct and repair it, but not this line.
+  const employmentType: EmploymentType = (posting.reader ? posting.reader.internship : /\bintern(ship)?\b/.test(lower))
     ? "internship"
     : /\bcontract(or)?\b/.test(lower)
       ? "contract"

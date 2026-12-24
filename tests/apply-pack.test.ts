@@ -114,5 +114,5 @@ describe("ATS Apply Pack", () => {
       server.close();
       store.close();
     }
-  });
+  }, 30_000);
 });

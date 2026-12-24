@@ -1,0 +1,1496 @@
+[
+ {
+  "name": "find_insurance_branch",
+  "description": "Returns the address, phone and email of the Thornshield Insurance branch in a given town.",
+  "parameters": {
+   "town": "Town name of the branch"
+  },
+  "data": {
+   "branches": [
+    {
+     "town": "Aldermoor",
+     "address": "3 Quill Street",
+     "phone": "01632 960 110",
+     "email": "aldermoor@thornshield.example"
+    },
+    {
+     "town": "Brackenford",
+     "address": "10 Tanner Row",
+     "phone": "01632 960 123",
+     "email": "brackenford@thornshield.example"
+    },
+    {
+     "town": "Corvale",
+     "address": "17 Market Walk",
+     "phone": "01632 960 136",
+     "email": "corvale@thornshield.example"
+    },
+    {
+     "town": "Dunmere",
+     "address": "24 Foundry Lane",
+     "phone": "01632 960 149",
+     "email": "dunmere@thornshield.example"
+    },
+    {
+     "town": "Elmsworth",
+     "address": "31 Orchard Parade",
+     "phone": "01632 960 162",
+     "email": "elmsworth@thornshield.example"
+    },
+    {
+     "town": "Farrowgate",
+     "address": "38 Bell Yard",
+     "phone": "01632 960 175",
+     "email": "farrowgate@thornshield.example"
+    },
+    {
+     "town": "Glenhallow",
+     "address": "45 Cobble Hill",
+     "phone": "01632 960 188",
+     "email": "glenhallow@thornshield.example"
+    },
+    {
+     "town": "Harrowick",
+     "address": "52 Station Approach",
+     "phone": "01632 960 201",
+     "email": "harrowick@thornshield.example"
+    },
+    {
+     "town": "Ivybridge Cross",
+     "address": "59 Weir Road",
+     "phone": "01632 960 214",
+     "email": "ivybridgecross@thornshield.example"
+    },
+    {
+     "town": "Kestrel Bay",
+     "address": "66 Harbour Steps",
+     "phone": "01632 960 227",
+     "email": "kestrelbay@thornshield.example"
+    },
+    {
+     "town": "Larkspur",
+     "address": "73 Meadow Rise",
+     "phone": "01632 960 240",
+     "email": "larkspur@thornshield.example"
+    },
+    {
+     "town": "Mossford",
+     "address": "80 Chapel Court",
+     "phone": "01632 960 253",
+     "email": "mossford@thornshield.example"
+    }
+   ]
+  },
+  "broken": "function run(input, data) {\n  var wanted = String(input.town || '').toLowerCase().replace(/ (branch|office)$/, '').trim();\n  for (var i = 0; i < data.branches.length; i++) {\n    var b = data.branches[i];\n    if (b.town.toLowerCase() === wanted) {\n      return b;\n    } else {\n      return { error: 'No branch found for that town' };\n    }\n  }\n  return { error: 'No branch found for that town' };\n}",
+  "reference": "function run(input, data) {\n  var wanted = String(input.town || '').toLowerCase().replace(/ (branch|office)$/, '').trim();\n  for (var i = 0; i < data.branches.length; i++) {\n    var b = data.branches[i];\n    if (b.town.toLowerCase() === wanted) {\n      return b;\n    }\n  }\n  return { error: 'No branch found for that town' };\n}",
+  "kind": "flat",
+  "cause": "The loop returns not-found from the else branch on the first non-matching entry.",
+  "questions": [
+   {
+    "ask": "What's the street address of your Aldermoor branch?",
+    "input": {
+     "town": "Aldermoor"
+    },
+    "expect": "3 Quill Street"
+   },
+   {
+    "ask": "What's the street address of your Brackenford branch?",
+    "input": {
+     "town": "Brackenford"
+    },
+    "expect": "10 Tanner Row"
+   },
+   {
+    "ask": "What's the street address of your Corvale branch?",
+    "input": {
+     "town": "Corvale"
+    },
+    "expect": "17 Market Walk"
+   },
+   {
+    "ask": "What's the street address of your Dunmere branch?",
+    "input": {
+     "town": "Dunmere"
+    },
+    "expect": "24 Foundry Lane"
+   },
+   {
+    "ask": "What's the street address of your Elmsworth branch?",
+    "input": {
+     "town": "Elmsworth"
+    },
+    "expect": "31 Orchard Parade"
+   },
+   {
+    "ask": "What's the street address of your Farrowgate branch?",
+    "input": {
+     "town": "Farrowgate"
+    },
+    "expect": "38 Bell Yard"
+   },
+   {
+    "ask": "What's the street address of your Glenhallow branch?",
+    "input": {
+     "town": "Glenhallow"
+    },
+    "expect": "45 Cobble Hill"
+   },
+   {
+    "ask": "What's the street address of your Harrowick branch?",
+    "input": {
+     "town": "Harrowick"
+    },
+    "expect": "52 Station Approach"
+   },
+   {
+    "ask": "What's the street address of your Ivybridge Cross branch?",
+    "input": {
+     "town": "Ivybridge Cross"
+    },
+    "expect": "59 Weir Road"
+   },
+   {
+    "ask": "What's the street address of your Kestrel Bay branch?",
+    "input": {
+     "town": "Kestrel Bay"
+    },
+    "expect": "66 Harbour Steps"
+   },
+   {
+    "ask": "What's the street address of your Larkspur branch?",
+    "input": {
+     "town": "Larkspur"
+    },
+    "expect": "73 Meadow Rise"
+   },
+   {
+    "ask": "What's the street address of your Mossford branch?",
+    "input": {
+     "town": "Mossford"
+    },
+    "expect": "80 Chapel Court"
+   },
+   {
+    "ask": "Which email reaches the ALDERMOOR branch?",
+    "input": {
+     "town": "ALDERMOOR branch"
+    },
+    "expect": "aldermoor@thornshield.example"
+   },
+   {
+    "ask": "can i get the phone number for the brackenford office",
+    "input": {
+     "town": "brackenford office"
+    },
+    "expect": "01632 960 123"
+   },
+   {
+    "ask": "Which email reaches the CORVALE branch?",
+    "input": {
+     "town": "CORVALE branch"
+    },
+    "expect": "corvale@thornshield.example"
+   },
+   {
+    "ask": "can i get the phone number for the dunmere office",
+    "input": {
+     "town": "dunmere office"
+    },
+    "expect": "01632 960 149"
+   },
+   {
+    "ask": "Which email reaches the ELMSWORTH branch?",
+    "input": {
+     "town": "ELMSWORTH branch"
+    },
+    "expect": "elmsworth@thornshield.example"
+   },
+   {
+    "ask": "can i get the phone number for the farrowgate office",
+    "input": {
+     "town": "farrowgate office"
+    },
+    "expect": "01632 960 175"
+   },
+   {
+    "ask": "Which email reaches the GLENHALLOW branch?",
+    "input": {
+     "town": "GLENHALLOW branch"
+    },
+    "expect": "glenhallow@thornshield.example"
+   },
+   {
+    "ask": "can i get the phone number for the harrowick office",
+    "input": {
+     "town": "harrowick office"
+    },
+    "expect": "01632 960 201"
+   },
+   {
+    "ask": "Which email reaches the IVYBRIDGE CROSS branch?",
+    "input": {
+     "town": "IVYBRIDGE CROSS branch"
+    },
+    "expect": "ivybridgecross@thornshield.example"
+   },
+   {
+    "ask": "can i get the phone number for the kestrel bay office",
+    "input": {
+     "town": "kestrel bay office"
+    },
+    "expect": "01632 960 227"
+   },
+   {
+    "ask": "Which email reaches the LARKSPUR branch?",
+    "input": {
+     "town": "LARKSPUR branch"
+    },
+    "expect": "larkspur@thornshield.example"
+   },
+   {
+    "ask": "can i get the phone number for the mossford office",
+    "input": {
+     "town": "mossford office"
+    },
+    "expect": "01632 960 253"
+   }
+  ]
+ },
+ {
+  "name": "get_product_terms",
+  "description": "States the key term of a Marlstone Bank product by name.",
+  "parameters": {
+   "product": "Product name"
+  },
+  "data": {
+   "products": {
+    "harbour_saver": {
+     "name": "Harbour Saver",
+     "terms": "Withdrawals need 30 days notice."
+    },
+    "nest_egg_bond": {
+     "name": "Nest Egg Bond",
+     "terms": "The term is 24 months with no early closure."
+    },
+    "daybreak_current": {
+     "name": "Daybreak Current",
+     "terms": "There is no monthly fee and the card is free."
+    },
+    "orchard_isa": {
+     "name": "Orchard ISA",
+     "terms": "You may make 5 withdrawals a year."
+    },
+    "compass_loan": {
+     "name": "Compass Loan",
+     "terms": "Repayment runs from 12 to 60 months."
+    },
+    "beacon_mortgage": {
+     "name": "Beacon Mortgage",
+     "terms": "The maximum term is 25 years."
+    },
+    "sprout_junior": {
+     "name": "Sprout Junior",
+     "terms": "The account holder must be under 16."
+    },
+    "ledger_business": {
+     "name": "Ledger Business",
+     "terms": "Open to firms with turnover below 2 million."
+    },
+    "ember_credit": {
+     "name": "Ember Credit",
+     "terms": "Purchases can be interest free for up to 56 days."
+    },
+    "tidal_fixed": {
+     "name": "Tidal Fixed",
+     "terms": "The rate is fixed for 18 months."
+    },
+    "foundry_overdraft": {
+     "name": "Foundry Overdraft",
+     "terms": "The limit is reviewed every 12 months."
+    },
+    "lantern_student": {
+     "name": "Lantern Student",
+     "terms": "Applicants must show proof of enrolment."
+    }
+   }
+  },
+  "broken": "function run(input, data) {\n  var key = String(input.product || '').toLowerCase().replace(/ (account|product)$/, '').trim().replace(/[\\s-]+/g, '_');\n  var entry = data.products.key;\n  if (!entry) return 'We have no terms on file for that product.';\n  return entry.name + ': ' + entry.terms;\n}",
+  "reference": "function run(input, data) {\n  var key = String(input.product || '').toLowerCase().replace(/ (account|product)$/, '').trim().replace(/[\\s-]+/g, '_');\n  var entry = data.products[key];\n  if (!entry) return 'We have no terms on file for that product.';\n  return entry.name + ': ' + entry.terms;\n}",
+  "kind": "flat",
+  "cause": "Dot access looks up a property literally called key instead of the computed one.",
+  "questions": [
+   {
+    "ask": "What is the main condition on the Harbour Saver?",
+    "input": {
+     "product": "Harbour Saver"
+    },
+    "expect": "30 days notice"
+   },
+   {
+    "ask": "What is the main condition on the Nest Egg Bond?",
+    "input": {
+     "product": "Nest Egg Bond"
+    },
+    "expect": "24 months"
+   },
+   {
+    "ask": "What is the main condition on the Daybreak Current?",
+    "input": {
+     "product": "Daybreak Current"
+    },
+    "expect": "no monthly fee"
+   },
+   {
+    "ask": "What is the main condition on the Orchard ISA?",
+    "input": {
+     "product": "Orchard ISA"
+    },
+    "expect": "5 withdrawals a year"
+   },
+   {
+    "ask": "What is the main condition on the Compass Loan?",
+    "input": {
+     "product": "Compass Loan"
+    },
+    "expect": "12 to 60 months"
+   },
+   {
+    "ask": "What is the main condition on the Beacon Mortgage?",
+    "input": {
+     "product": "Beacon Mortgage"
+    },
+    "expect": "25 years"
+   },
+   {
+    "ask": "What is the main condition on the Sprout Junior?",
+    "input": {
+     "product": "Sprout Junior"
+    },
+    "expect": "under 16"
+   },
+   {
+    "ask": "What is the main condition on the Ledger Business?",
+    "input": {
+     "product": "Ledger Business"
+    },
+    "expect": "turnover below 2 million"
+   },
+   {
+    "ask": "What is the main condition on the Ember Credit?",
+    "input": {
+     "product": "Ember Credit"
+    },
+    "expect": "56 days"
+   },
+   {
+    "ask": "What is the main condition on the Tidal Fixed?",
+    "input": {
+     "product": "Tidal Fixed"
+    },
+    "expect": "18 months"
+   },
+   {
+    "ask": "What is the main condition on the Foundry Overdraft?",
+    "input": {
+     "product": "Foundry Overdraft"
+    },
+    "expect": "reviewed every 12 months"
+   },
+   {
+    "ask": "What is the main condition on the Lantern Student?",
+    "input": {
+     "product": "Lantern Student"
+    },
+    "expect": "proof of enrolment"
+   },
+   {
+    "ask": "tell me the key term for HARBOUR SAVER account please",
+    "input": {
+     "product": "HARBOUR SAVER account"
+    },
+    "expect": "30 days notice"
+   },
+   {
+    "ask": "tell me the key term for nest egg bond product please",
+    "input": {
+     "product": "nest egg bond product"
+    },
+    "expect": "24 months"
+   },
+   {
+    "ask": "tell me the key term for DAYBREAK CURRENT account please",
+    "input": {
+     "product": "DAYBREAK CURRENT account"
+    },
+    "expect": "no monthly fee"
+   },
+   {
+    "ask": "tell me the key term for orchard isa product please",
+    "input": {
+     "product": "orchard isa product"
+    },
+    "expect": "5 withdrawals a year"
+   },
+   {
+    "ask": "tell me the key term for COMPASS LOAN account please",
+    "input": {
+     "product": "COMPASS LOAN account"
+    },
+    "expect": "12 to 60 months"
+   },
+   {
+    "ask": "tell me the key term for beacon mortgage product please",
+    "input": {
+     "product": "beacon mortgage product"
+    },
+    "expect": "25 years"
+   },
+   {
+    "ask": "tell me the key term for SPROUT JUNIOR account please",
+    "input": {
+     "product": "SPROUT JUNIOR account"
+    },
+    "expect": "under 16"
+   },
+   {
+    "ask": "tell me the key term for ledger business product please",
+    "input": {
+     "product": "ledger business product"
+    },
+    "expect": "turnover below 2 million"
+   },
+   {
+    "ask": "tell me the key term for EMBER CREDIT account please",
+    "input": {
+     "product": "EMBER CREDIT account"
+    },
+    "expect": "56 days"
+   },
+   {
+    "ask": "tell me the key term for tidal fixed product please",
+    "input": {
+     "product": "tidal fixed product"
+    },
+    "expect": "18 months"
+   },
+   {
+    "ask": "tell me the key term for FOUNDRY OVERDRAFT account please",
+    "input": {
+     "product": "FOUNDRY OVERDRAFT account"
+    },
+    "expect": "reviewed every 12 months"
+   },
+   {
+    "ask": "tell me the key term for lantern student product please",
+    "input": {
+     "product": "lantern student product"
+    },
+    "expect": "proof of enrolment"
+   }
+  ]
+ },
+ {
+  "name": "list_gallery_exhibitions",
+  "description": "Lists the titles of the exhibitions now showing in a named gallery of the Wrenfield Museum.",
+  "parameters": {
+   "gallery": "Gallery name"
+  },
+  "data": {
+   "exhibitions": [
+    {
+     "gallery": "Amber",
+     "title": "Salt and Sail"
+    },
+    {
+     "gallery": "Amber",
+     "title": "Knots and Nets"
+    },
+    {
+     "gallery": "Basalt",
+     "title": "Clockwork Gardens"
+    },
+    {
+     "gallery": "Basalt",
+     "title": "Brass Birds"
+    },
+    {
+     "gallery": "Cedar",
+     "title": "The Paper Orchard"
+    },
+    {
+     "gallery": "Cedar",
+     "title": "Pressed Ferns"
+    },
+    {
+     "gallery": "Damson",
+     "title": "Rivers of Glass"
+    },
+    {
+     "gallery": "Damson",
+     "title": "Kaleidoscope Rooms"
+    },
+    {
+     "gallery": "Ebony",
+     "title": "Lamps of the Night Shift"
+    },
+    {
+     "gallery": "Ebony",
+     "title": "Miners Songs"
+    },
+    {
+     "gallery": "Flint",
+     "title": "Maps That Lied"
+    },
+    {
+     "gallery": "Flint",
+     "title": "Atlas of Fog"
+    },
+    {
+     "gallery": "Garnet",
+     "title": "Woven Weather"
+    },
+    {
+     "gallery": "Garnet",
+     "title": "Looms at Work"
+    },
+    {
+     "gallery": "Hazel",
+     "title": "The Beekeeper Archive"
+    },
+    {
+     "gallery": "Hazel",
+     "title": "Honey and Smoke"
+    },
+    {
+     "gallery": "Indigo",
+     "title": "Signals Across Water"
+    },
+    {
+     "gallery": "Indigo",
+     "title": "Lighthouse Logbooks"
+    },
+    {
+     "gallery": "Juniper",
+     "title": "Small Giants"
+    },
+    {
+     "gallery": "Juniper",
+     "title": "Pocket Theatres"
+    },
+    {
+     "gallery": "Kiln",
+     "title": "Fired Earth"
+    },
+    {
+     "gallery": "Kiln",
+     "title": "Glaze Studies"
+    },
+    {
+     "gallery": "Linden",
+     "title": "Letters Never Posted"
+    },
+    {
+     "gallery": "Linden",
+     "title": "Ink and Wax"
+    }
+   ]
+  },
+  "broken": "function run(input, data) {\n  var wanted = String(input.gallery || '').toLowerCase().replace(/\\b(the|gallery|room)\\b/g, '').trim();\n  return data.exhibitions.filter(function (e) {\n    e.gallery.toLowerCase() === wanted;\n  }).map(function (e) { return e.title; });\n}",
+  "reference": "function run(input, data) {\n  var wanted = String(input.gallery || '').toLowerCase().replace(/\\b(the|gallery|room)\\b/g, '').trim();\n  return data.exhibitions.filter(function (e) {\n    return e.gallery.toLowerCase() === wanted;\n  }).map(function (e) { return e.title; });\n}",
+  "kind": "flat",
+  "cause": "The filter callback has braces but no return, so the list is always empty.",
+  "questions": [
+   {
+    "ask": "What's on in the Amber gallery right now?",
+    "input": {
+     "gallery": "Amber"
+    },
+    "expect": "Salt and Sail"
+   },
+   {
+    "ask": "What's on in the Basalt gallery right now?",
+    "input": {
+     "gallery": "Basalt"
+    },
+    "expect": "Clockwork Gardens"
+   },
+   {
+    "ask": "What's on in the Cedar gallery right now?",
+    "input": {
+     "gallery": "Cedar"
+    },
+    "expect": "The Paper Orchard"
+   },
+   {
+    "ask": "What's on in the Damson gallery right now?",
+    "input": {
+     "gallery": "Damson"
+    },
+    "expect": "Rivers of Glass"
+   },
+   {
+    "ask": "What's on in the Ebony gallery right now?",
+    "input": {
+     "gallery": "Ebony"
+    },
+    "expect": "Lamps of the Night Shift"
+   },
+   {
+    "ask": "What's on in the Flint gallery right now?",
+    "input": {
+     "gallery": "Flint"
+    },
+    "expect": "Maps That Lied"
+   },
+   {
+    "ask": "What's on in the Garnet gallery right now?",
+    "input": {
+     "gallery": "Garnet"
+    },
+    "expect": "Woven Weather"
+   },
+   {
+    "ask": "What's on in the Hazel gallery right now?",
+    "input": {
+     "gallery": "Hazel"
+    },
+    "expect": "The Beekeeper Archive"
+   },
+   {
+    "ask": "What's on in the Indigo gallery right now?",
+    "input": {
+     "gallery": "Indigo"
+    },
+    "expect": "Signals Across Water"
+   },
+   {
+    "ask": "What's on in the Juniper gallery right now?",
+    "input": {
+     "gallery": "Juniper"
+    },
+    "expect": "Small Giants"
+   },
+   {
+    "ask": "What's on in the Kiln gallery right now?",
+    "input": {
+     "gallery": "Kiln"
+    },
+    "expect": "Fired Earth"
+   },
+   {
+    "ask": "What's on in the Linden gallery right now?",
+    "input": {
+     "gallery": "Linden"
+    },
+    "expect": "Letters Never Posted"
+   },
+   {
+    "ask": "anything showing in the AMBER room today?",
+    "input": {
+     "gallery": "the AMBER room"
+    },
+    "expect": "Knots and Nets"
+   },
+   {
+    "ask": "anything showing in basalt gallery today?",
+    "input": {
+     "gallery": "basalt gallery"
+    },
+    "expect": "Brass Birds"
+   },
+   {
+    "ask": "anything showing in the CEDAR room today?",
+    "input": {
+     "gallery": "the CEDAR room"
+    },
+    "expect": "Pressed Ferns"
+   },
+   {
+    "ask": "anything showing in damson gallery today?",
+    "input": {
+     "gallery": "damson gallery"
+    },
+    "expect": "Kaleidoscope Rooms"
+   },
+   {
+    "ask": "anything showing in the EBONY room today?",
+    "input": {
+     "gallery": "the EBONY room"
+    },
+    "expect": "Miners Songs"
+   },
+   {
+    "ask": "anything showing in flint gallery today?",
+    "input": {
+     "gallery": "flint gallery"
+    },
+    "expect": "Atlas of Fog"
+   },
+   {
+    "ask": "anything showing in the GARNET room today?",
+    "input": {
+     "gallery": "the GARNET room"
+    },
+    "expect": "Looms at Work"
+   },
+   {
+    "ask": "anything showing in hazel gallery today?",
+    "input": {
+     "gallery": "hazel gallery"
+    },
+    "expect": "Honey and Smoke"
+   },
+   {
+    "ask": "anything showing in the INDIGO room today?",
+    "input": {
+     "gallery": "the INDIGO room"
+    },
+    "expect": "Lighthouse Logbooks"
+   },
+   {
+    "ask": "anything showing in juniper gallery today?",
+    "input": {
+     "gallery": "juniper gallery"
+    },
+    "expect": "Pocket Theatres"
+   },
+   {
+    "ask": "anything showing in the KILN room today?",
+    "input": {
+     "gallery": "the KILN room"
+    },
+    "expect": "Glaze Studies"
+   },
+   {
+    "ask": "anything showing in linden gallery today?",
+    "input": {
+     "gallery": "linden gallery"
+    },
+    "expect": "Ink and Wax"
+   }
+  ]
+ },
+ {
+  "name": "track_shipment",
+  "description": "Reports the current status of a Pinewheel Freight shipment by its reference.",
+  "parameters": {
+   "reference": "Shipment reference, such as PW-000"
+  },
+  "data": {
+   "shipments": [
+    {
+     "ref": "PW-101",
+     "status": "held at the Oxley depot"
+    },
+    {
+     "ref": "PW-214",
+     "status": "out for delivery with van 7"
+    },
+    {
+     "ref": "PW-327",
+     "status": "waiting for customs papers"
+    },
+    {
+     "ref": "PW-438",
+     "status": "delivered to the front desk"
+    },
+    {
+     "ref": "PW-542",
+     "status": "loaded on the night trunk"
+    },
+    {
+     "ref": "PW-656",
+     "status": "at the Rushmoor sorting hall"
+    },
+    {
+     "ref": "PW-763",
+     "status": "returning to the sender"
+    },
+    {
+     "ref": "PW-871",
+     "status": "delayed by a road closure"
+    },
+    {
+     "ref": "PW-985",
+     "status": "booked for collection"
+    },
+    {
+     "ref": "PW-1094",
+     "status": "stored in bay C"
+    },
+    {
+     "ref": "PW-1108",
+     "status": "on the ferry to Skerry Point"
+    },
+    {
+     "ref": "PW-1217",
+     "status": "delivered to a neighbour"
+    }
+   ]
+  },
+  "broken": "function run(input, data) {\n  var ref = 'PW-' + String(input.reference || '').replace(/\\D/g, '');\n  var match = data.shipments[0];\n  data.shipments.forEach(function (s) {\n    if (s.ref === ref) {\n      var match = s;\n    }\n  });\n  return 'Shipment ' + match.ref + ' is ' + match.status + '.';\n}",
+  "reference": "function run(input, data) {\n  var ref = 'PW-' + String(input.reference || '').replace(/\\D/g, '');\n  var match = data.shipments[0];\n  data.shipments.forEach(function (s) {\n    if (s.ref === ref) {\n      match = s;\n    }\n  });\n  return 'Shipment ' + match.ref + ' is ' + match.status + '.';\n}",
+  "kind": "flat",
+  "cause": "A var redeclared inside the callback shadows the outer match, so the first shipment is always reported.",
+  "questions": [
+   {
+    "ask": "Where is shipment PW-101?",
+    "input": {
+     "reference": "PW-101"
+    },
+    "expect": "held at the Oxley depot"
+   },
+   {
+    "ask": "Where is shipment PW-214?",
+    "input": {
+     "reference": "PW-214"
+    },
+    "expect": "out for delivery with van 7"
+   },
+   {
+    "ask": "Where is shipment PW-327?",
+    "input": {
+     "reference": "PW-327"
+    },
+    "expect": "waiting for customs papers"
+   },
+   {
+    "ask": "Where is shipment PW-438?",
+    "input": {
+     "reference": "PW-438"
+    },
+    "expect": "delivered to the front desk"
+   },
+   {
+    "ask": "Where is shipment PW-542?",
+    "input": {
+     "reference": "PW-542"
+    },
+    "expect": "loaded on the night trunk"
+   },
+   {
+    "ask": "Where is shipment PW-656?",
+    "input": {
+     "reference": "PW-656"
+    },
+    "expect": "at the Rushmoor sorting hall"
+   },
+   {
+    "ask": "Where is shipment PW-763?",
+    "input": {
+     "reference": "PW-763"
+    },
+    "expect": "returning to the sender"
+   },
+   {
+    "ask": "Where is shipment PW-871?",
+    "input": {
+     "reference": "PW-871"
+    },
+    "expect": "delayed by a road closure"
+   },
+   {
+    "ask": "Where is shipment PW-985?",
+    "input": {
+     "reference": "PW-985"
+    },
+    "expect": "booked for collection"
+   },
+   {
+    "ask": "Where is shipment PW-1094?",
+    "input": {
+     "reference": "PW-1094"
+    },
+    "expect": "stored in bay C"
+   },
+   {
+    "ask": "Where is shipment PW-1108?",
+    "input": {
+     "reference": "PW-1108"
+    },
+    "expect": "on the ferry to Skerry Point"
+   },
+   {
+    "ask": "Where is shipment PW-1217?",
+    "input": {
+     "reference": "PW-1217"
+    },
+    "expect": "delivered to a neighbour"
+   },
+   {
+    "ask": "any update on 101?",
+    "input": {
+     "reference": "101"
+    },
+    "expect": "held at the Oxley depot"
+   },
+   {
+    "ask": "any update on pw214?",
+    "input": {
+     "reference": "pw214"
+    },
+    "expect": "out for delivery with van 7"
+   },
+   {
+    "ask": "any update on 327?",
+    "input": {
+     "reference": "327"
+    },
+    "expect": "waiting for customs papers"
+   },
+   {
+    "ask": "any update on pw438?",
+    "input": {
+     "reference": "pw438"
+    },
+    "expect": "delivered to the front desk"
+   },
+   {
+    "ask": "any update on 542?",
+    "input": {
+     "reference": "542"
+    },
+    "expect": "loaded on the night trunk"
+   },
+   {
+    "ask": "any update on pw656?",
+    "input": {
+     "reference": "pw656"
+    },
+    "expect": "at the Rushmoor sorting hall"
+   },
+   {
+    "ask": "any update on 763?",
+    "input": {
+     "reference": "763"
+    },
+    "expect": "returning to the sender"
+   },
+   {
+    "ask": "any update on pw871?",
+    "input": {
+     "reference": "pw871"
+    },
+    "expect": "delayed by a road closure"
+   },
+   {
+    "ask": "any update on 985?",
+    "input": {
+     "reference": "985"
+    },
+    "expect": "booked for collection"
+   },
+   {
+    "ask": "any update on pw1094?",
+    "input": {
+     "reference": "pw1094"
+    },
+    "expect": "stored in bay C"
+   },
+   {
+    "ask": "any update on 1108?",
+    "input": {
+     "reference": "1108"
+    },
+    "expect": "on the ferry to Skerry Point"
+   },
+   {
+    "ask": "any update on pw1217?",
+    "input": {
+     "reference": "pw1217"
+    },
+    "expect": "delivered to a neighbour"
+   }
+  ]
+ },
+ {
+  "name": "get_festival_session",
+  "description": "Gives the title and room of a Lantern Hill Festival session by its session number.",
+  "parameters": {
+   "session": "Session number"
+  },
+  "data": {
+   "sessions": [
+    {
+     "number": 3,
+     "title": "Mending Old Clocks",
+     "room": "Oak Room"
+    },
+    {
+     "number": 4,
+     "title": "Drawing with Charcoal",
+     "room": "Lecture Hall"
+    },
+    {
+     "number": 5,
+     "title": "The Deep Sea Cabinet",
+     "room": "Studio Two"
+    },
+    {
+     "number": 6,
+     "title": "Printing on a Hand Press",
+     "room": "North Loft"
+    },
+    {
+     "number": 7,
+     "title": "Night Sky Stories",
+     "room": "Oak Room"
+    },
+    {
+     "number": 8,
+     "title": "Restoring a Fresco",
+     "room": "Lecture Hall"
+    },
+    {
+     "number": 9,
+     "title": "Coins of the River Towns",
+     "room": "Studio Two"
+    },
+    {
+     "number": 10,
+     "title": "Puppet Making",
+     "room": "North Loft"
+    },
+    {
+     "number": 11,
+     "title": "Reading Old Maps",
+     "room": "Oak Room"
+    },
+    {
+     "number": 12,
+     "title": "Bookbinding Basics",
+     "room": "Lecture Hall"
+    },
+    {
+     "number": 13,
+     "title": "Sound of the Organ",
+     "room": "Studio Two"
+    },
+    {
+     "number": 14,
+     "title": "Secrets of the Storeroom",
+     "room": "North Loft"
+    }
+   ]
+  },
+  "broken": "function run(input, data) {\n  var session = String(input.session || '').replace(/\\D/g, '');\n  var hit = data.sessions.find(function (s) { return s.number === session; });\n  return hit ? { title: hit.title, room: hit.room } : { message: 'That session is not on the programme' };\n}",
+  "reference": "function run(input, data) {\n  var session = String(input.session || '').replace(/\\D/g, '');\n  var hit = data.sessions.find(function (s) { return s.number === Number(session); });\n  return hit ? { title: hit.title, room: hit.room } : { message: 'That session is not on the programme' };\n}",
+  "kind": "flat",
+  "cause": "The session number is compared as a string against a stored number with strict equality.",
+  "questions": [
+   {
+    "ask": "What is session 3 at the festival?",
+    "input": {
+     "session": "3"
+    },
+    "expect": "Mending Old Clocks"
+   },
+   {
+    "ask": "What is session 4 at the festival?",
+    "input": {
+     "session": "4"
+    },
+    "expect": "Drawing with Charcoal"
+   },
+   {
+    "ask": "What is session 5 at the festival?",
+    "input": {
+     "session": "5"
+    },
+    "expect": "The Deep Sea Cabinet"
+   },
+   {
+    "ask": "What is session 6 at the festival?",
+    "input": {
+     "session": "6"
+    },
+    "expect": "Printing on a Hand Press"
+   },
+   {
+    "ask": "What is session 7 at the festival?",
+    "input": {
+     "session": "7"
+    },
+    "expect": "Night Sky Stories"
+   },
+   {
+    "ask": "What is session 8 at the festival?",
+    "input": {
+     "session": "8"
+    },
+    "expect": "Restoring a Fresco"
+   },
+   {
+    "ask": "What is session 9 at the festival?",
+    "input": {
+     "session": "9"
+    },
+    "expect": "Coins of the River Towns"
+   },
+   {
+    "ask": "What is session 10 at the festival?",
+    "input": {
+     "session": "10"
+    },
+    "expect": "Puppet Making"
+   },
+   {
+    "ask": "What is session 11 at the festival?",
+    "input": {
+     "session": "11"
+    },
+    "expect": "Reading Old Maps"
+   },
+   {
+    "ask": "What is session 12 at the festival?",
+    "input": {
+     "session": "12"
+    },
+    "expect": "Bookbinding Basics"
+   },
+   {
+    "ask": "What is session 13 at the festival?",
+    "input": {
+     "session": "13"
+    },
+    "expect": "Sound of the Organ"
+   },
+   {
+    "ask": "What is session 14 at the festival?",
+    "input": {
+     "session": "14"
+    },
+    "expect": "Secrets of the Storeroom"
+   },
+   {
+    "ask": "whats on in session no. 003",
+    "input": {
+     "session": "003"
+    },
+    "expect": "Mending Old Clocks"
+   },
+   {
+    "ask": "whats on in session no. #4",
+    "input": {
+     "session": "#4"
+    },
+    "expect": "Drawing with Charcoal"
+   },
+   {
+    "ask": "whats on in session no. 005",
+    "input": {
+     "session": "005"
+    },
+    "expect": "The Deep Sea Cabinet"
+   },
+   {
+    "ask": "whats on in session no. #6",
+    "input": {
+     "session": "#6"
+    },
+    "expect": "Printing on a Hand Press"
+   },
+   {
+    "ask": "whats on in session no. 007",
+    "input": {
+     "session": "007"
+    },
+    "expect": "Night Sky Stories"
+   },
+   {
+    "ask": "whats on in session no. #8",
+    "input": {
+     "session": "#8"
+    },
+    "expect": "Restoring a Fresco"
+   },
+   {
+    "ask": "whats on in session no. 009",
+    "input": {
+     "session": "009"
+    },
+    "expect": "Coins of the River Towns"
+   },
+   {
+    "ask": "whats on in session no. #10",
+    "input": {
+     "session": "#10"
+    },
+    "expect": "Puppet Making"
+   },
+   {
+    "ask": "whats on in session no. 011",
+    "input": {
+     "session": "011"
+    },
+    "expect": "Reading Old Maps"
+   },
+   {
+    "ask": "whats on in session no. #12",
+    "input": {
+     "session": "#12"
+    },
+    "expect": "Bookbinding Basics"
+   },
+   {
+    "ask": "whats on in session no. 013",
+    "input": {
+     "session": "013"
+    },
+    "expect": "Sound of the Organ"
+   },
+   {
+    "ask": "whats on in session no. #14",
+    "input": {
+     "session": "#14"
+    },
+    "expect": "Secrets of the Storeroom"
+   }
+  ]
+ },
+ {
+  "name": "find_collection_depot",
+  "description": "Gives the collecting depot and the same-day booking cut-off time for a postcode.",
+  "parameters": {
+   "postcode": "Postcode, district first, such as AB1 2CD"
+  },
+  "data": {
+   "zones": [
+    {
+     "district": "QV1",
+     "depot": "Ashby hub",
+     "cutoff": "16:00"
+    },
+    {
+     "district": "QV14",
+     "depot": "Birchin hub",
+     "cutoff": "11:30"
+    },
+    {
+     "district": "RM2",
+     "depot": "Copperas hub",
+     "cutoff": "17:15"
+    },
+    {
+     "district": "RM27",
+     "depot": "Drover hub",
+     "cutoff": "12:45"
+    },
+    {
+     "district": "TS3",
+     "depot": "Eastgate hub",
+     "cutoff": "15:30"
+    },
+    {
+     "district": "TS36",
+     "depot": "Fenwick hub",
+     "cutoff": "10:15"
+    },
+    {
+     "district": "LX4",
+     "depot": "Gullwing hub",
+     "cutoff": "18:00"
+    },
+    {
+     "district": "LX48",
+     "depot": "Hollin hub",
+     "cutoff": "13:20"
+    },
+    {
+     "district": "BN5",
+     "depot": "Ironside hub",
+     "cutoff": "14:40"
+    },
+    {
+     "district": "BN59",
+     "depot": "Jetty hub",
+     "cutoff": "09:50"
+    },
+    {
+     "district": "WD6",
+     "depot": "Kingsmead hub",
+     "cutoff": "16:45"
+    },
+    {
+     "district": "WD61",
+     "depot": "Lockyard hub",
+     "cutoff": "11:05"
+    }
+   ]
+  },
+  "broken": "function run(input, data) {\n  var code = String(input.postcode || '').toUpperCase().trim();\n  var district = code.split(/\\s+/)[0];\n  var zone = data.zones.find(function (z) { return district.indexOf(z.district) === 0; });\n  if (!zone) return { message: 'We do not collect from that postcode' };\n  return { depot: zone.depot, latestBooking: zone.cutoff };\n}",
+  "reference": "function run(input, data) {\n  var code = String(input.postcode || '').toUpperCase().trim();\n  var district = code.split(/\\s+/)[0];\n  var zone = data.zones.find(function (z) { return district === z.district; });\n  if (!zone) return { message: 'We do not collect from that postcode' };\n  return { depot: zone.depot, latestBooking: zone.cutoff };\n}",
+  "kind": "hidden_wrong",
+  "cause": "A prefix match lets a shorter district such as XX1 capture XX14.",
+  "questions": [
+   {
+    "ask": "Which depot collects from QV1 0AB?",
+    "input": {
+     "postcode": "QV1 0AB"
+    },
+    "expect": "Ashby hub"
+   },
+   {
+    "ask": "Which depot collects from QV14 1AB?",
+    "input": {
+     "postcode": "QV14 1AB"
+    },
+    "expect": "Birchin hub"
+   },
+   {
+    "ask": "Which depot collects from RM2 2AB?",
+    "input": {
+     "postcode": "RM2 2AB"
+    },
+    "expect": "Copperas hub"
+   },
+   {
+    "ask": "Which depot collects from RM27 3AB?",
+    "input": {
+     "postcode": "RM27 3AB"
+    },
+    "expect": "Drover hub"
+   },
+   {
+    "ask": "Which depot collects from TS3 4AB?",
+    "input": {
+     "postcode": "TS3 4AB"
+    },
+    "expect": "Eastgate hub"
+   },
+   {
+    "ask": "Which depot collects from TS36 5AB?",
+    "input": {
+     "postcode": "TS36 5AB"
+    },
+    "expect": "Fenwick hub"
+   },
+   {
+    "ask": "Which depot collects from LX4 6AB?",
+    "input": {
+     "postcode": "LX4 6AB"
+    },
+    "expect": "Gullwing hub"
+   },
+   {
+    "ask": "Which depot collects from LX48 7AB?",
+    "input": {
+     "postcode": "LX48 7AB"
+    },
+    "expect": "Hollin hub"
+   },
+   {
+    "ask": "Which depot collects from BN5 8AB?",
+    "input": {
+     "postcode": "BN5 8AB"
+    },
+    "expect": "Ironside hub"
+   },
+   {
+    "ask": "Which depot collects from BN59 0AB?",
+    "input": {
+     "postcode": "BN59 0AB"
+    },
+    "expect": "Jetty hub"
+   },
+   {
+    "ask": "Which depot collects from WD6 1AB?",
+    "input": {
+     "postcode": "WD6 1AB"
+    },
+    "expect": "Kingsmead hub"
+   },
+   {
+    "ask": "Which depot collects from WD61 2AB?",
+    "input": {
+     "postcode": "WD61 2AB"
+    },
+    "expect": "Lockyard hub"
+   },
+   {
+    "ask": "latest time to book a same day pickup at qv1 3qd?",
+    "input": {
+     "postcode": "qv1 3qd"
+    },
+    "expect": "16:00"
+   },
+   {
+    "ask": "latest time to book a same day pickup at qv14 4qd?",
+    "input": {
+     "postcode": "qv14 4qd"
+    },
+    "expect": "11:30"
+   },
+   {
+    "ask": "latest time to book a same day pickup at rm2 5qd?",
+    "input": {
+     "postcode": "rm2 5qd"
+    },
+    "expect": "17:15"
+   },
+   {
+    "ask": "latest time to book a same day pickup at rm27 6qd?",
+    "input": {
+     "postcode": "rm27 6qd"
+    },
+    "expect": "12:45"
+   },
+   {
+    "ask": "latest time to book a same day pickup at ts3 7qd?",
+    "input": {
+     "postcode": "ts3 7qd"
+    },
+    "expect": "15:30"
+   },
+   {
+    "ask": "latest time to book a same day pickup at ts36 8qd?",
+    "input": {
+     "postcode": "ts36 8qd"
+    },
+    "expect": "10:15"
+   },
+   {
+    "ask": "latest time to book a same day pickup at lx4 0qd?",
+    "input": {
+     "postcode": "lx4 0qd"
+    },
+    "expect": "18:00"
+   },
+   {
+    "ask": "latest time to book a same day pickup at lx48 1qd?",
+    "input": {
+     "postcode": "lx48 1qd"
+    },
+    "expect": "13:20"
+   },
+   {
+    "ask": "latest time to book a same day pickup at bn5 2qd?",
+    "input": {
+     "postcode": "bn5 2qd"
+    },
+    "expect": "14:40"
+   },
+   {
+    "ask": "latest time to book a same day pickup at bn59 3qd?",
+    "input": {
+     "postcode": "bn59 3qd"
+    },
+    "expect": "09:50"
+   },
+   {
+    "ask": "latest time to book a same day pickup at wd6 4qd?",
+    "input": {
+     "postcode": "wd6 4qd"
+    },
+    "expect": "16:45"
+   },
+   {
+    "ask": "latest time to book a same day pickup at wd61 5qd?",
+    "input": {
+     "postcode": "wd61 5qd"
+    },
+    "expect": "11:05"
+   }
+  ]
+ }
+]

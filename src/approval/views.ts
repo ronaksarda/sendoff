@@ -99,7 +99,6 @@ export function renderPipelineBar(opts: {
   hasContact: boolean;
   mxOk: boolean | null;
   domainMismatch: boolean;
-  generation: number;
 }): string {
   const steps = [
     { label: "1. Fetch", state: "done" },
@@ -109,8 +108,7 @@ export function renderPipelineBar(opts: {
       state: opts.domainMismatch ? "err" : opts.mxOk ? "done" : "idle",
     },
     { label: "4. Draft", state: "idle" },
-    { label: `5. Self-Improve (Gen ${opts.generation})`, state: "idle" },
-    { label: "6. Gate", state: "idle" },
+    { label: "5. Gate", state: "idle" },
   ];
   return `<div class="pipeline-bar" aria-label="Agent pipeline">${steps
     .map(
@@ -370,22 +368,20 @@ export function renderBenchmarkTab(
   report: BenchmarkReport | null,
   si: SelfImproveSummary | null,
   liveStats?: {
-    generation: number;
     learnedRulesCount: number;
     generationMetrics?: GenerationMetric[];
   },
 ): string {
-  const gen = liveStats?.generation ?? 1;
   const rulesCount = liveStats?.learnedRulesCount ?? 0;
   const genMetrics = liveStats?.generationMetrics ?? [];
   const selfImproveSentryCard = `<div class="card">
     <div class="card-head">
       <div>
         <div class="eyebrow">Sentry Span: sendoff.self_improve</div>
-        <h3 style="margin:4px 0 6px;">Self-Improvement Telemetry · Live Generation ${gen}</h3>
-        <p class="meta">Every <strong>Yes / No</strong> on Matches and every <strong>Edit / Reject / Reflection</strong> in Approval Queue saves a rule to SQLite (<code>${rulesCount}</code> active) and emits <code>sendoff.self_improve</code> with <code>improve.generation</code> and <code>improve.quality_score</code> to Sentry.</p>
+        <h3 style="margin:4px 0 6px;">Self-Improvement Telemetry</h3>
+        <p class="meta">Edits, notes on bad writing and quality checks save writing rules (<code>${rulesCount}</code> active). The rules go into the prompt that writes the email, and each run sends <code>sendoff.self_improve</code> with <code>improve.quality_score</code> to Sentry.</p>
       </div>
-      <span class="pill mint">Gen ${gen} · ${rulesCount} Rules</span>
+      <span class="pill mint">${rulesCount} rules</span>
     </div>
     <div style="margin-top:14px;padding:12px 14px;background:var(--chrome);border:1px solid var(--border);border-radius:12px;">
       <div class="eyebrow" style="margin-bottom:8px;">Gen 1 → Gen N Quality Progression (Live SQLite)</div>

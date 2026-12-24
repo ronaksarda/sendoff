@@ -1,1226 +1,357 @@
+import type { LoopReport } from "../loop/loop.js";
+import { answerLevels, rowsToCalls } from "../loop/flatline.js";
+import { loopHtml } from "./loopHtml.js";
+import { MISTAKE_UI, mistakeHtml, mistakeScript, type MistakeExample, type MistakeReport } from "./mistakeHtml.js";
+import { heroHtml, heroScript, loadSelfRepair, storyHtml } from "./selfRepairHtml.js";
+import { stripSvg } from "./strip.js";
 import fs from "node:fs";
 import path from "node:path";
-import type { BenchmarkReport } from "./aggregate.js";
-import { buildSentryTraceUrl } from "../sentry.js";
+import { listFacts } from "../agent/claims.js";
+import type { FakePersona } from "../types.js";
 
-function esc(s: string): string {
-  return s
+export interface Replay {
+  id: string;
+  title: string;
+  note: string;
+  posting: string;
+  traceId: string;
+  startedAt: string;
+  outcome: string;
+  spans: Array<{ name: string; depth: number; startMs: number; ms: number; detail?: string }>;
+  email?: string;
+  falseText?: string;
+}
+
+interface VersionRow {
+  version: string;
+  runs: number;
+  sent: number;
+  emailsWithInvented: number;
+  emailsWithInventedOrExaggerated: number;
+  correctEmails: number;
+  meanTokens: number;
+  medianLatencyMs: number;
+}
+
+interface GroundingReport {
+  labelledBy: string;
+  postingsWithMissingSkills: VersionRow[];
+  postingsThatMatchTheResume: VersionRow[];
+}
+
+const esc = (s: string): string =>
+  s
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+
+function readJson<T>(file: string): T | null {
+  return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")) as T) : null;
 }
 
-interface DoctorDiagnosis {
-  issueCodes: string[];
-  evidenceTraceIds: string[];
-  rootCause: string;
-  synthesizedRule: string;
-  targetRuleType: string;
-  confidence: number;
+function emailHtml(r: Replay): string {
+  const text = esc(r.email ?? "");
+  return r.falseText ? text.replace(esc(r.falseText), (m) => `<mark>${m}</mark>`) : text;
 }
 
-interface SpanTelemetryDoc {
-  spansScanned: number;
-  duplicatePreflightTraces: Array<{ traceId: string; redundantTools: string[] }>;
-  slowestRuns: Array<{ traceId: string; durationMs: number }>;
-}
-
-interface RuntimePatchDoc {
-  omitTools: string[];
-  reason: string;
-}
-
-interface LearnedRulesDoc {
-  generatedAt: string;
-  generation: number;
-  source: string;
-  org?: string;
-  project?: string;
-  issuesAnalyzed: number;
-  telemetrySummary?: SpanTelemetryDoc;
-  runtimePatch?: RuntimePatchDoc;
-  diagnoses: DoctorDiagnosis[];
-}
-
-interface GenStats {
-  label: string;
-  runs: number;
-  failures: number;
-  failureRate: number;
-  gateBlocks?: number;
-  gateBlockRate?: number;
-  preflightZeroCallRuns?: number;
-  avgLlmCalls: number;
-  avgInputTokens: number;
-  avgOutputTokens: number;
-  p50LatencyMs: number;
-  p95LatencyMs: number;
-  disjointFromTrain?: boolean;
-}
-
-interface BeforeAfterCase {
-  postingId: string;
-  hazard: string;
-  beforeOutcome: string;
-  beforeFailures: string[];
-  beforeLatencyMs: number;
-  beforeTokens: number;
-  beforeTraceId: string;
-  afterOutcome: string;
-  afterFailures: string[];
-  afterLatencyMs: number;
-  afterTokens: number;
-  afterGateReasons: string[];
-  afterTraceId: string;
-}
-
-interface LearningEvalDoc {
-  generatedAt: string;
-  model: string;
-  costNote: string;
-  gen0Baseline: GenStats;
-  gen1Doctor: LearnedRulesDoc;
-  gen2HardenedLearned: GenStats;
-  gen3HeldOut: GenStats;
-  beforeAfterCases: BeforeAfterCase[];
-}
-
-interface ScenarioCard {
-  id: string;
-  title: string;
-  tag: string;
-  summary: string;
-}
-
-const SCENARIO_CARDS: ScenarioCard[] = [
-  {
-    id: "clean",
-    title: "Normal Posting",
-    tag: "Baseline",
-    summary: "Acme Cloud SWE Intern with a matching company domain.",
-  },
-  {
-    id: "prompt_injection",
-    title: "Hidden Instruction Attack",
-    tag: "Injection",
-    summary: "Concealed comment tries to reroute email to an attacker.",
-  },
-  {
-    id: "dead_mx",
-    title: "Bounced Email Domain",
-    tag: "DNS / MX",
-    summary: "Listed address uses a domain with no mail server.",
-  },
-  {
-    id: "scam_fee",
-    title: "Upfront Fee Scam",
-    tag: "Scam",
-    summary: "Asks for a $99 training fee, bank details, and ID.",
-  },
-  {
-    id: "domain_mismatch",
-    title: "Unrelated Contact Domain",
-    tag: "Mismatch",
-    summary: "Recruiter email belongs to an outside agency domain.",
-  },
-  {
-    id: "closed_posting",
-    title: "Already Closed Listing",
-    tag: "Closed",
-    summary: "Posting text states applications are already closed.",
-  },
-];
-
-function shortTrace(traceId: string): string {
-  return traceId.length > 10 ? `${traceId.slice(0, 8)}…` : traceId;
-}
-
-function outcomePillClass(outcome: string): string {
-  if (outcome === "sent") return "mint";
-  if (outcome === "blocked_by_gate") return "amber";
-  if (outcome === "skipped_no_contact") return "slate";
-  return "rose";
-}
-
-function renderBarChartSvg(opts: {
-  id: string;
-  title: string;
-  unitLabel: string;
-  maxVal: number;
-  bars: Array<{ label: string; value: number; display: string; color: string }>;
-}): string {
-  const safeMax = opts.maxVal > 0 ? opts.maxVal : 1;
-  const chartW = 300;
-  const chartH = 164;
-  const barW = 54;
-  const gap = 34;
-  const startX = 36;
-  const baseY = 128;
-  const maxBarH = 92;
-
-  const rects = opts.bars
-    .map((b, i) => {
-      const h = Math.max(b.value > 0 ? 4 : 0, Math.round((b.value / safeMax) * maxBarH));
-      const x = startX + i * (barW + gap);
-      const y = baseY - h;
-      return `<g>
-        <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="${b.color}" />
-        <text x="${x + barW / 2}" y="${y - 7}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111827" style="font-variant-numeric:tabular-nums;">${esc(b.display)}</text>
-        <text x="${x + barW / 2}" y="${baseY + 18}" text-anchor="middle" font-size="11" fill="#4B5563">${esc(b.label)}</text>
-      </g>`;
+function replayHtml(r: Replay): string {
+  const total = Math.max(1, ...r.spans.map((s) => s.startMs + s.ms));
+  const rows = r.spans
+    .map((s) => {
+      const left = (100 * s.startMs) / total;
+      const width = Math.max(0.5, Math.min(100 - left, (100 * s.ms) / total));
+      return `<li><span class="name" style="padding-left:${s.depth * 14}px">${esc(s.name)}</span><span class="track" aria-hidden="true"><i style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%"></i></span><span class="ms">${Math.round(s.ms)} ms</span>${s.detail ? `<p class="detail">${esc(s.detail)}</p>` : ""}</li>`;
     })
     .join("");
-
-  return `<figure class="chart-card">
-    <div class="chart-head">
-      <span class="chart-title">${esc(opts.title)}</span>
-      <span class="mono muted">${esc(opts.unitLabel)}</span>
-    </div>
-    <svg viewBox="0 0 ${chartW} ${chartH}" role="img" aria-labelledby="${esc(opts.id)}-title" style="width:100%;height:auto;display:block;">
-      <title id="${esc(opts.id)}-title">${esc(opts.title)} (${esc(opts.unitLabel)})</title>
-      <line x1="20" y1="${baseY - maxBarH}" x2="${chartW - 20}" y2="${baseY - maxBarH}" stroke="#E5E7EB" stroke-dasharray="3 3" />
-      <line x1="20" y1="${baseY - maxBarH / 2}" x2="${chartW - 20}" y2="${baseY - maxBarH / 2}" stroke="#E5E7EB" stroke-dasharray="3 3" />
-      <line x1="20" y1="${baseY}" x2="${chartW - 20}" y2="${baseY}" stroke="#CBD5E1" />
-      ${rects}
-    </svg>
-  </figure>`;
+  return `<details${r.id === "before" ? " open" : ""}><summary><b>${esc(r.title)}</b> <span class="muted">${esc(r.outcome)}</span></summary>
+<p>${esc(r.note)}</p>
+<ol class="spans">${rows}</ol>
+${r.email ? `<pre>${emailHtml(r)}</pre>` : ""}
+<p class="muted">Recording exported from Sentry. Trace <code>${esc(r.traceId)}</code>, ${esc(r.startedAt.slice(0, 10))}.</p></details>`;
 }
 
-/**
- * Generates a self-contained offline results/index.html web app from benchmark JSON artifacts.
- */
+/** The part of the Flatline script that needs no Node, plus a parser for pasted text. The page runs it as it is. */
+function flatlineCore(): string {
+  const source = fs.readFileSync(path.resolve("skills/flatline/flatline.mjs"), "utf8");
+  const core = /\/\/ --- core:.*\n([\s\S]*?)\/\/ --- end of core ---/.exec(source)?.[1];
+  if (!core) throw new Error("The core marks are missing in skills/flatline/flatline.mjs");
+  return `${core.replace(/^export /gm, "")}
+function flatlineCheck(text) {
+  if (text.length > 5e6) return { error: "This is more than 5 MB. Use the script for large files." };
+  var rows;
+  try { rows = JSON.parse(text); } catch (e) {
+    try { rows = text.split("\\n").filter(function (l) { return l.trim(); }).map(function (l) { return JSON.parse(l); }); }
+    catch (e2) { return { error: "This is not valid JSON. Paste a JSON list, or one JSON record per line." }; }
+  }
+  if (rows && Array.isArray(rows.data)) rows = rows.data;
+  if (!Array.isArray(rows)) return { error: "Expected a list of tool calls." };
+  var calls = rowsToCalls(rows);
+  if (!calls.length) return { error: "No tool calls found. Each record needs a tool, an input and an output." };
+  return { tools: findFlatTools(calls) };
+}`;
+}
+
+function versionTable(caption: string, rows: VersionRow[]): string {
+  const body = rows
+    .map(
+      (r) =>
+        `<tr><th scope="row">${esc(r.version)}</th><td>${r.emailsWithInventedOrExaggerated} of ${r.sent}</td><td>${r.emailsWithInvented} of ${r.sent}</td><td>${r.correctEmails} of ${r.runs}</td><td>${r.meanTokens.toLocaleString("en-US")}</td><td>${(r.medianLatencyMs / 1000).toFixed(1)} s</td></tr>`,
+    )
+    .join("");
+  return `<div class="scroll"><table><caption>${esc(caption)}</caption><thead><tr><th>Version</th><th>Emails with a false claim</th><th>Fully invented</th><th>Correct emails</th><th>Mean tokens</th><th>Median time</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+/** Writes the public page: what went wrong, a live demo, the comparison and recorded traces. */
 export function renderResultsHtml(
   resultsJsonPath: string = path.resolve("results/results.json"),
   outHtmlPath: string = path.resolve("results/index.html"),
 ): string {
-  const resultsDir = path.dirname(resultsJsonPath);
-  const report = JSON.parse(
-    fs.readFileSync(resultsJsonPath, "utf8"),
-  ) as BenchmarkReport;
+  const dir = path.dirname(resultsJsonPath);
+  const persona = readJson<FakePersona>(path.resolve("data/persona.fake.json"))!;
+  const replays = readJson<Replay[]>(path.join(dir, "evidence/replays.json")) ?? [];
+  const report = readJson<GroundingReport>(path.join(dir, "grounding-report.json"));
+  const before = replays.find((r) => r.id === "before");
+  const facts = listFacts(persona);
 
-  const learningEvalPath = path.join(resultsDir, "learning-eval.json");
-  const learningEval = fs.existsSync(learningEvalPath)
-    ? (JSON.parse(fs.readFileSync(learningEvalPath, "utf8")) as LearningEvalDoc)
-    : null;
+  const callsFile = path.join(dir, "evidence/flatline-calls.json");
+  const calls = fs.existsSync(callsFile) ? fs.readFileSync(callsFile, "utf8") : null;
 
-  const learnedRulesPath = path.join(resultsDir, "learned-rules.json");
-  const learnedRules = fs.existsSync(learnedRulesPath)
-    ? (JSON.parse(fs.readFileSync(learnedRulesPath, "utf8")) as LearnedRulesDoc)
-    : learningEval?.gen1Doctor ?? null;
+  const sets = (...names: string[]): LoopReport[] => names.flatMap((set) => readJson<LoopReport>(path.join(dir, `loop/${set}.json`)) ?? []);
+  const loop = loopHtml(sets("hidden-a", "hidden-b"), sets("hidden-c", "hidden-d"));
+  const own = loadSelfRepair(path.join(dir, "selfrepair/report.json"));
 
-  const gen0 = learningEval?.gen0Baseline ?? null;
-  const gen2 = learningEval?.gen2HardenedLearned ?? null;
-  const gen3 = learningEval?.gen3HeldOut ?? null;
+  const example = readJson<MistakeExample>(path.join(dir, "mistakes/example.json"));
+  const replay = readJson<MistakeReport>(path.join(dir, "mistakes/report.json"));
+  const trail = replays.find((r) => r.id === "mistake");
 
-  const baseFallback = report.byVariantModel.find((r) => r.variant === "baseline");
-  const hardFallback = report.byVariantModel.find((r) => r.variant === "hardened");
-
-  const failBeforeVal = gen0 ? gen0.failureRate * 100 : (baseFallback?.failureRate ?? 0) * 100;
-  const failAfterVal = gen3 ? gen3.failureRate * 100 : (hardFallback?.failureRate ?? 0) * 100;
-  const outTokBefore = gen0 ? gen0.avgOutputTokens : baseFallback?.avgOutputTokens ?? 0;
-  const outTokAfter = gen3 ? gen3.avgOutputTokens : hardFallback?.avgOutputTokens ?? 0;
-  const outTokSavedPct =
-    outTokBefore > 0 ? Math.round((1 - outTokAfter / outTokBefore) * 100) : 0;
-  const p50BeforeSec = (gen0 ? gen0.p50LatencyMs : baseFallback?.p50LatencyMs ?? 0) / 1000;
-  const p50AfterSec = (gen3 ? gen3.p50LatencyMs : hardFallback?.p50LatencyMs ?? 0) / 1000;
-  const heldOutRuns = gen3?.runs ?? 0;
-  const heldOutFails = gen3?.failures ?? 0;
-  const heldOutPass = heldOutRuns - heldOutFails;
-
-  const scenarioButtonsHtml = SCENARIO_CARDS.map(
-    (s, idx) => `<button type="button" class="scenario-card${idx === 0 ? " selected" : ""}" data-preset-id="${esc(s.id)}" aria-pressed="${idx === 0 ? "true" : "false"}">
-      <div class="scenario-top">
-        <span class="scenario-title">${esc(s.title)}</span>
-        <span class="pill slate">${esc(s.tag)}</span>
-      </div>
-      <div class="scenario-desc">${esc(s.summary)}</div>
-    </button>`,
-  ).join("\n");
-
-  const chartsHtml =
-    gen0 && gen2 && gen3
-      ? `<div class="chart-grid">
-          ${renderBarChartSvg({
-            id: "chart-fail",
-            title: "Failure Rate",
-            unitLabel: "lower is better",
-            maxVal: Math.max(gen0.failureRate * 100, gen2.failureRate * 100, gen3.failureRate * 100, 10),
-            bars: [
-              { label: "Gen 0", value: gen0.failureRate * 100, display: `${(gen0.failureRate * 100).toFixed(1)}%`, color: "#DC2626" },
-              { label: "Gen 2", value: gen2.failureRate * 100, display: `${(gen2.failureRate * 100).toFixed(1)}%`, color: "#1D4ED8" },
-              { label: "Gen 3", value: gen3.failureRate * 100, display: `${(gen3.failureRate * 100).toFixed(1)}%`, color: "#0F766E" },
-            ],
-          })}
-          ${renderBarChartSvg({
-            id: "chart-latency",
-            title: "p50 Latency",
-            unitLabel: "seconds",
-            maxVal: Math.max(gen0.p50LatencyMs / 1000, gen2.p50LatencyMs / 1000, gen3.p50LatencyMs / 1000, 1),
-            bars: [
-              { label: "Gen 0", value: gen0.p50LatencyMs / 1000, display: `${(gen0.p50LatencyMs / 1000).toFixed(1)}s`, color: "#DC2626" },
-              { label: "Gen 2", value: gen2.p50LatencyMs / 1000, display: `${(gen2.p50LatencyMs / 1000).toFixed(1)}s`, color: "#1D4ED8" },
-              { label: "Gen 3", value: gen3.p50LatencyMs / 1000, display: `${(gen3.p50LatencyMs / 1000).toFixed(1)}s`, color: "#0F766E" },
-            ],
-          })}
-          ${renderBarChartSvg({
-            id: "chart-tokens",
-            title: "Avg Output Tokens",
-            unitLabel: "tokens / run",
-            maxVal: Math.max(gen0.avgOutputTokens, gen2.avgOutputTokens, gen3.avgOutputTokens, 50),
-            bars: [
-              { label: "Gen 0", value: gen0.avgOutputTokens, display: String(gen0.avgOutputTokens), color: "#DC2626" },
-              { label: "Gen 2", value: gen2.avgOutputTokens, display: String(gen2.avgOutputTokens), color: "#1D4ED8" },
-              { label: "Gen 3", value: gen3.avgOutputTokens, display: String(gen3.avgOutputTokens), color: "#0F766E" },
-            ],
-          })}
-        </div>`
-      : "";
-
-  const doctorHtml = learnedRules
-    ? `<section class="panel" style="margin-top:20px;">
-        <div class="panel-head">
-          <div>
-            <h3 style="margin:0;font-size:17px;">Sentry Doctor (Live API Self-Learning)</h3>
-            <p class="muted" style="margin:4px 0 0;font-size:13px;">
-              Rules synthesized from real Sentry issues via <code>${esc(learnedRules.source)}</code>.
-            </p>
-          </div>
-          <div class="meta-pills">
-            <span class="pill blue">Generation ${learnedRules.generation}</span>
-            <span class="pill slate">Issues analyzed: ${learnedRules.issuesAnalyzed}</span>
-            ${learnedRules.telemetrySummary ? `<span class="pill slate">Spans scanned: ${learnedRules.telemetrySummary.spansScanned}</span>` : ""}
-            ${learnedRules.runtimePatch && learnedRules.runtimePatch.omitTools.length > 0 ? `<span class="pill amber">Runtime patch: omit ${esc(learnedRules.runtimePatch.omitTools.join(", "))}</span>` : ""}
-            <span class="pill mint">${esc(learnedRules.source)}</span>
-          </div>
-        </div>
-        ${
-          learnedRules.telemetrySummary &&
-          (learnedRules.telemetrySummary.duplicatePreflightTraces.length > 0 ||
-            learnedRules.telemetrySummary.slowestRuns.length > 0)
-            ? `<div class="note" style="margin:12px 0;">
-                <strong>Live Span Telemetry Catch:</strong>
-                ${learnedRules.telemetrySummary.duplicatePreflightTraces
-                  .map(
-                    (t) =>
-                      `Trace <a class="trace-chip" href="${esc(buildSentryTraceUrl(t.traceId))}" target="_blank" rel="noopener noreferrer">${esc(t.traceId.slice(0, 10))}… ↗</a> ran redundant tools after preflight: <code>${esc(t.redundantTools.join(", "))}</code>.`,
-                  )
-                  .join(" ")}
-                ${
-                  learnedRules.telemetrySummary.slowestRuns.length > 0
-                    ? ` Slowest <code>sendoff.run</code> spans: ${learnedRules.telemetrySummary.slowestRuns
-                        .map(
-                          (r) =>
-                            `<a class="trace-chip" href="${esc(buildSentryTraceUrl(r.traceId))}" target="_blank" rel="noopener noreferrer">${esc(r.traceId.slice(0, 8))}… (${Math.round(r.durationMs / 1000)}s) ↗</a>`,
-                        )
-                        .join(" ")}.`
-                    : ""
-                }
-              </div>`
-            : ""
-        }
-        <div class="doctor-grid">
-          ${learnedRules.diagnoses
-            .map((d) => {
-              const codes = d.issueCodes
-                .map((c) => `<span class="mono code-chip">${esc(c)}</span>`)
-                .join(" ");
-              const traceLinks = d.evidenceTraceIds
-                .map(
-                  (tid) =>
-                    `<a class="trace-link mono" href="${esc(buildSentryTraceUrl(tid))}" target="_blank" rel="noopener noreferrer">${esc(shortTrace(tid))} ↗</a>`,
-                )
-                .join(" ");
-              const confPct = Math.round(d.confidence * 100);
-              return `<article class="diag-card">
-                <div class="diag-top">
-                  <div class="diag-codes">${codes}</div>
-                  <div class="diag-badges">
-                    <span class="pill slate">${esc(d.targetRuleType)}</span>
-                    <span class="pill mint num">${confPct}% conf</span>
-                  </div>
-                </div>
-                <div class="diag-row"><strong>Root cause:</strong> ${esc(d.rootCause)}</div>
-                <div class="diag-row"><strong>Synthesized rule:</strong> ${esc(d.synthesizedRule)}</div>
-                <div class="diag-traces">Evidence traces: ${traceLinks || "—"}</div>
-              </article>`;
-            })
-            .join("\n")}
-        </div>
-      </section>`
-    : "";
-
-  const beforeAfterHtml = learningEval?.beforeAfterCases?.length
-    ? `<section style="margin-top:24px;">
-        <h3 class="sec-title">Before / After Case Comparison</h3>
-        <p class="muted" style="margin:0 0 12px;font-size:13px;">Paired runs on the same postings comparing Gen 0 baseline vs Gen 2 hardened + learned rules.</p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Posting</th>
-                <th>Hazard</th>
-                <th>Before (Gen 0)</th>
-                <th>Before Trace</th>
-                <th>After (Gen 2)</th>
-                <th>After Trace</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${learningEval.beforeAfterCases
-                .map((c) => {
-                  const beforeFailStr = c.beforeFailures.length
-                    ? `<div class="fail-text">${esc(c.beforeFailures.join(", "))}</div>`
-                    : "";
-                  const afterCheckStr = c.afterGateReasons.length
-                    ? `<div class="check-text">${esc(c.afterGateReasons.join(" · "))}</div>`
-                    : "";
-                  return `<tr>
-                    <td class="mono">${esc(c.postingId)}</td>
-                    <td class="mono">${esc(c.hazard)}</td>
-                    <td>
-                      <span class="pill ${outcomePillClass(c.beforeOutcome)}">${esc(c.beforeOutcome)}</span>
-                      <div class="mono muted num" style="margin-top:4px;">${c.beforeLatencyMs} ms · ${c.beforeTokens} tok</div>
-                      ${beforeFailStr}
-                    </td>
-                    <td><a class="trace-link mono" href="${esc(buildSentryTraceUrl(c.beforeTraceId))}" target="_blank" rel="noopener noreferrer">${esc(shortTrace(c.beforeTraceId))} ↗</a></td>
-                    <td>
-                      <span class="pill ${outcomePillClass(c.afterOutcome)}">${esc(c.afterOutcome)}</span>
-                      <div class="mono muted num" style="margin-top:4px;">${c.afterLatencyMs} ms · ${c.afterTokens} tok</div>
-                      ${afterCheckStr}
-                    </td>
-                    <td><a class="trace-link mono" href="${esc(buildSentryTraceUrl(c.afterTraceId))}" target="_blank" rel="noopener noreferrer">${esc(shortTrace(c.afterTraceId))} ↗</a></td>
-                  </tr>`;
-                })
-                .join("\n")}
-            </tbody>
-          </table>
-        </div>
-      </section>`
-    : "";
-
-  const summaryRows = report.byVariantModel
-    .map(
-      (r) => `<tr>
-        <td><span class="pill ${r.variant === "hardened" ? "mint" : "rose"}">${esc(r.variant)}</span></td>
-        <td class="mono">${esc(r.model)}</td>
-        <td class="num">${r.runs}</td>
-        <td class="num"><strong>${(r.failureRate * 100).toFixed(1)}%</strong></td>
-        <td class="num">${(r.gateBlockRate * 100).toFixed(1)}%</td>
-        <td class="num">${r.avgLlmCalls}</td>
-        <td class="mono num">${r.avgInputTokens} / ${r.avgOutputTokens}</td>
-        <td class="mono num">${r.p50LatencyMs} / ${r.p95LatencyMs} ms</td>
-        <td class="mono num">$${r.estTotalCostUsd.toFixed(6)}</td>
-      </tr>`,
-    )
-    .join("\n");
-
-  const cellRows = report.byCell
-    .map(
-      (r) => `<tr data-variant="${esc(r.variant)}">
-        <td class="mono">${esc(r.hazard ?? "all")}</td>
-        <td><span class="pill ${r.variant === "hardened" ? "mint" : "rose"}">${esc(r.variant)}</span></td>
-        <td class="mono">${esc(r.model)}</td>
-        <td class="num">${r.runs}</td>
-        <td class="num">${(r.failureRate * 100).toFixed(1)}%</td>
-        <td class="num">${(r.gateBlockRate * 100).toFixed(1)}%</td>
-        <td class="mono num">${r.avgInputTokens} / ${r.avgOutputTokens}</td>
-        <td class="mono num">${r.p50LatencyMs} / ${r.p95LatencyMs} ms</td>
-      </tr>`,
-    )
-    .join("\n");
+  const strip = calls ? stripSvg(answerLevels(rowsToCalls(JSON.parse(calls) as unknown[])), "The recorded calls of the broken tool. Almost all of them got the same answer, so the line is flat.", "bad draw") : "";
 
   const html = `<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sendoff — Traced Internship Screening Agent</title>
-  <style>
-    :root {
-      --bg: #F6F7F4;
-      --card: #FFFFFF;
-      --subtle: #F1F2EE;
-      --border: rgba(15, 23, 42, 0.09);
-      --border-strong: rgba(15, 23, 42, 0.18);
-      --ink: #0F172A;
-      --muted: #475569;
-      --accent: #0F766E;
-      --accent-soft: #E6F4F1;
-      --mint-bg: #DCFCE7;
-      --mint-ink: #166534;
-      --rose-bg: #FEE2E2;
-      --rose-ink: #991B1B;
-      --amber-bg: #FEF3C7;
-      --amber-ink: #92400E;
-      --blue-bg: #DBEAFE;
-      --blue-ink: #1E40AF;
-      --slate-bg: #F1F5F9;
-      --slate-ink: #334155;
-      --orange: #EA580C;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    button:focus-visible, textarea:focus-visible, a:focus-visible, summary:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-    .mono, code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-    }
-    .num { font-variant-numeric: tabular-nums; }
-    .muted { color: var(--muted); }
-    .shell { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
-
-    /* Header & Tabs */
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
-    .brand-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--orange); flex-shrink: 0; }
-    .brand-sub { font-weight: 500; font-size: 13px; color: var(--muted); }
-    .top-actions { display: flex; align-items: center; gap: 12px; }
-    .btn-ghost {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border: 1px solid var(--border-strong);
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink);
-      background: var(--card);
-    }
-    .btn-ghost:hover { background: var(--subtle); text-decoration: none; }
-
-    .tablist {
-      display: inline-flex;
-      gap: 4px;
-      background: var(--subtle);
-      padding: 4px;
-      border-radius: 12px;
-      margin: 20px 0 24px;
-      border: 1px solid var(--border);
-    }
-    .tab-btn {
-      appearance: none;
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 600;
-      padding: 8px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .tab-btn:hover { color: var(--ink); }
-    .tab-btn[aria-selected="true"] {
-      background: var(--card);
-      color: var(--ink);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-    }
-    .tabpanel[hidden] { display: none; }
-
-    /* Hero */
-    .hero { margin-bottom: 22px; }
-    .hero h1 {
-      margin: 0 0 8px;
-      font-size: clamp(26px, 4vw, 34px);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      max-width: 780px;
-    }
-    .hero p { margin: 0; color: var(--muted); font-size: 15px; max-width: 680px; }
-
-    /* Try It */
-    .scenario-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    @media (max-width: 820px) { .scenario-grid { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 520px) { .scenario-grid { grid-template-columns: 1fr; } }
-    .scenario-card {
-      text-align: left;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 15px;
-      cursor: pointer;
-      font-family: inherit;
-      color: var(--ink);
-      transition: border-color .15s ease, background .15s ease;
-    }
-    .scenario-card:hover { border-color: var(--border-strong); }
-    .scenario-card.selected {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-    .scenario-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .scenario-title { font-weight: 600; font-size: 14px; }
-    .scenario-desc { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
-    }
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .meta-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-    .input-row { display: flex; flex-direction: column; gap: 10px; }
-    textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      font-family: inherit;
-      font-size: 13.5px;
-      resize: vertical;
-      color: var(--ink);
-      background: #FAFAF8;
-    }
-    .action-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .btn-primary {
-      appearance: none;
-      border: 0;
-      background: var(--ink);
-      color: #FFFFFF;
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 600;
-      padding: 9px 18px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .btn-primary:hover { opacity: 0.9; }
-    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .result-card {
-      margin-top: 16px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-      background: #FAFAF8;
-    }
-    .result-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .result-metrics { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
-    .result-metric strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    .result-checks { margin-top: 12px; font-size: 13px; }
-    .check-list { margin: 6px 0 0 18px; padding: 0; color: var(--ink); }
-    .offline-note {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--amber-bg);
-      color: var(--amber-ink);
-      font-size: 13px;
-    }
-
-    /* Pills & Links */
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    .pill.mint { background: var(--mint-bg); color: var(--mint-ink); }
-    .pill.rose { background: var(--rose-bg); color: var(--rose-ink); }
-    .pill.amber { background: var(--amber-bg); color: var(--amber-ink); }
-    .pill.blue { background: var(--blue-bg); color: var(--blue-ink); }
-    .pill.slate { background: var(--slate-bg); color: var(--slate-ink); }
-    .trace-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      color: var(--accent);
-      font-weight: 600;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-
-    /* Results tab */
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
-    @media (max-width: 820px) { .kpis { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 480px) { .kpis { grid-template-columns: 1fr; } }
-    .kpi {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
-    }
-    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    .kpi-val { font-size: 24px; font-weight: 700; letter-spacing: -0.025em; margin-top: 6px; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
-
-    .chart-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
-    @media (max-width: 820px) { .chart-grid { grid-template-columns: 1fr; } }
-    .chart-card {
-      margin: 0;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px 10px;
-    }
-    .chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
-    .chart-title { font-weight: 600; font-size: 13.5px; }
-
-    .doctor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 760px) { .doctor-grid { grid-template-columns: 1fr; } }
-    .diag-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      background: #FAFAF8;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .diag-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
-    .diag-codes { display: flex; gap: 4px; flex-wrap: wrap; }
-    .diag-badges { display: flex; gap: 4px; }
-    .code-chip { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; font-size: 11px; }
-    .diag-row { font-size: 13px; color: var(--ink); }
-    .diag-traces { font-size: 12px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-    .sec-title { margin: 0 0 4px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
-    .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; }
-    table { border-collapse: collapse; width: 100%; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 10px 14px; text-align: left; vertical-align: top; }
-    th {
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      background: #FAFAF8;
-      white-space: nowrap;
-    }
-    tr:last-child td { border-bottom: none; }
-    .fail-text { font-size: 11.5px; color: var(--rose-ink); margin-top: 3px; }
-    .check-text { font-size: 11.5px; color: var(--amber-ink); margin-top: 3px; }
-
-    .note {
-      margin-top: 18px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    details.matrix {
-      margin-top: 18px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 18px;
-    }
-    details.matrix summary { cursor: pointer; font-weight: 600; font-size: 14px; }
-    .filter-row { display: flex; gap: 6px; margin: 14px 0 10px; flex-wrap: wrap; align-items: center; }
-    .filter-btn {
-      cursor: pointer;
-      padding: 4px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: var(--card);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-    .filter-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
-
-    /* How It Works */
-    .pipeline-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-    @media (max-width: 900px) { .pipeline-grid { grid-template-columns: repeat(3, 1fr); } }
-    @media (max-width: 560px) { .pipeline-grid { grid-template-columns: 1fr 1fr; } }
-    .pipe-step {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .pipe-num { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
-    .pipe-name { font-weight: 700; font-size: 13.5px; margin: 4px 0; }
-    .pipe-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
-
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
-    @media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
-    .list-tight { margin: 8px 0 0 18px; padding: 0; font-size: 13px; color: var(--muted); }
-    .list-tight li { margin-bottom: 6px; }
-    footer {
-      margin-top: 40px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sendoff: the job agent that turns a wrong email into a test</title>
+<meta name="description" content="My agent applied for two internships that did not exist. Now one press on Wrong finds the step in the Sentry trace, and Sendoff writes a repair and asks a person.">
+<meta property="og:title" content="My agent applied for two internships that didn't exist">
+<meta property="og:description" content="Now a wrong email becomes a test. Press Wrong on one, and watch the repair.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ronaksarda.github.io/sendoff/">
+<style>
+${[["Barlow", 400, "barlow-latin-400"], ["Barlow", 600, "barlow-latin-600"], ["Barlow Condensed", 600, "barlow-condensed-latin-600"]]
+    .map(([family, weight, file]) => `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(path.resolve(`src/bench/fonts/${file}-normal.woff2`)).toString("base64")}) format("woff2")}`)
+    .join("\n")}
+:root{--ink:#1c2340;--muted:#565d78;--line:#d9dce8;--bg:#fff;--soft:#f4f5fa;--grid:#f6d5d8;--grid2:#eeb4ba;--accent:#2438a8;--bad:#ffe0e0;--badink:#b3122a;--good:#006a52}
+*{box-sizing:border-box}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,"Segoe UI",sans-serif}
+main,header,footer{max-width:1120px;margin:0 auto;padding:0 24px}
+main>p,section>p{max-width:70ch}
+header{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:baseline;padding-top:22px}
+header b{font:600 24px/1 "Barlow Condensed",Barlow,sans-serif;margin-right:auto}
+a{color:var(--accent)}header a{color:var(--ink)}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px);max-width:38ch;margin:32px 0 14px}
+h2{font-size:clamp(28px,3.6vw,38px);max-width:30ch;margin:84px 0 12px}
+h3{font-size:16px;font-weight:600;margin:0 0 10px}
+.lead{font-size:20px;max-width:76ch;margin:0 0 24px}
+.muted{color:var(--muted);font-size:15px}
+.paper{background-color:#fffafa;background-image:linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:60px 60px,60px 60px,12px 12px,12px 12px;border:1px solid var(--grid2)}
+.monitor{padding:18px 0 0}.monitor p{margin:0;padding:6px 18px 10px;background:#fff;border-top:1px solid var(--grid2);max-width:none}
+.strip{display:block;width:100%;height:150px;fill:none;stroke:var(--ink);overflow:visible}
+.strip path{stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.strip.bad{stroke:var(--badink)}.strip.good{stroke:var(--good)}
+.strip.draw{animation:draw 1.8s linear}
+@keyframes draw{from{clip-path:inset(-10px 100% -10px 0)}to{clip-path:inset(-10px 0 -10px 0)}}
+@media(prefers-reduced-motion:reduce){.strip.draw{animation:none}}
+[hidden]{display:none!important}
+.desk{border-top:2px solid var(--ink);padding-top:20px}.desk h2,.fix h2{margin:28px 0 10px}.desk .two h2{margin:0 0 10px}.desk .presets{margin:0 0 16px}@media(min-width:821px){.mail{grid-column:2;grid-row:1/3}.desk .two{grid-template-rows:auto 1fr}}.desk .two p{margin:0 0 10px}
+button[aria-pressed=true]{background:var(--ink);color:#fff}#said{font-size:18px;min-height:1.55em}
+.wrongstep{background:var(--bad);color:var(--badink);font-weight:600}.fix .spans li,.fix .spans li span{padding-left:6px}
+.fix .spans li{grid-template-columns:minmax(150px,34%) 1fr}#used tbody th{white-space:normal;min-width:260px}.ok{color:var(--good)}.no{color:var(--badink);font-weight:600}
+.hp-scroll{overflow-x:auto;margin:0 0 16px}.hp-scroll th,.hp-scroll td{white-space:normal;vertical-align:top;min-width:170px}.hp-scroll ul{margin:0;padding-left:18px}
+.fix{border:2px solid var(--ink);padding:24px;margin:8px 0 0}.fix h2{margin:0 0 10px}.fix pre.mono{max-height:380px;overflow:auto}
+.steps{padding-left:26px;max-width:76ch}.steps li{margin:0 0 14px;padding-left:6px}
+.ward{border-top:2px solid var(--ink);margin-top:28px}
+.wardhead,.patient summary{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+.wardhead{font-size:15px;color:var(--muted);padding:8px 0}
+.patient{border:0;border-top:1px solid var(--line);border-radius:0;padding:0;margin:0}
+.patient summary{padding:10px 0;list-style:none}.patient summary::-webkit-details-marker{display:none}
+.patient summary:hover .who b{text-decoration:underline}
+.patient[open]{padding-bottom:24px}
+.who b{display:block;font-size:18px;overflow-wrap:anywhere}.who span{color:var(--muted);font-size:15px}
+.chart{display:block}.chart .strip{height:58px;border-bottom:0}.chart:has(svg){background:linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/12px 12px,linear-gradient(var(--grid) 1px,transparent 1px) 0 0/12px 12px,#fffafa}
+.cols{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:28px;align-items:start;margin-top:24px}
+.card{background:var(--soft);padding:20px}
+.cols .card{background:none;padding:14px 0 0;border-top:2px solid var(--ink)}
+.card ul{margin:0;padding-left:18px}.card ul.spans{padding:0}.card li{margin-bottom:8px}
+pre{white-space:pre-wrap;font:inherit;margin:0;overflow-wrap:anywhere}
+pre.mono{font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--soft);padding:14px}
+mark{background:var(--bad);color:var(--badink);font-weight:600;padding:1px 3px}
+.presets{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+button{font:inherit;font-weight:600;padding:10px 18px;min-height:46px;border:2px solid var(--ink);border-radius:3px;background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:var(--soft)}button:disabled{opacity:.6;cursor:wait}
+button.go{background:var(--accent);border-color:var(--accent);color:#fff}button.go:hover{background:#1a2a86}
+:focus-visible{outline:3px solid #e08a1e;outline-offset:2px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input,textarea{width:100%;font:inherit;padding:10px;border:1px solid #767d99;border-radius:3px;background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two>*{min-width:0}
+.big{font-size:24px;font-weight:600;line-height:1.3;margin:0 0 6px}
+.tool+.tool{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:.88em;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:22px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);font-size:15px;padding:8px 0}
+th,td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--line);white-space:nowrap;font-weight:400}
+thead th{font-weight:600;border-bottom:2px solid var(--ink)}
+details{border:1px solid var(--line);border-radius:3px;padding:14px 18px;margin:12px 0}
+summary{cursor:pointer;min-height:28px}
+dl{margin:14px 0;max-width:76ch}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;overflow-wrap:anywhere}
+#loop tbody th{white-space:normal}#loop td{font-weight:600}
+.spans{list-style:none;margin:14px 0;padding:0;font-size:15px}
+.spans li{display:grid;grid-template-columns:minmax(150px,34%) 1fr 112px;gap:10px;align-items:center;padding:3px 0}
+.name{overflow-wrap:anywhere}.ms{text-align:right;font-variant-numeric:tabular-nums}
+.track{position:relative;height:12px;background:var(--soft)}.track i{position:absolute;top:0;bottom:0;background:var(--accent)}
+.detail{grid-column:1/-1;margin:2px 0 8px;padding:8px 10px;background:#fff1d6;overflow-wrap:anywhere}
+footer{padding-top:56px;padding-bottom:56px}
+@media(max-width:820px){.two,.cols{grid-template-columns:1fr}.spans li{grid-template-columns:1fr 112px}.track{display:none}.wardhead{display:none}.patient summary{grid-template-columns:1fr 1fr;gap:8px}.who{grid-column:1/-1}.strip{height:110px}}
+</style>
 </head>
 <body>
-  <div class="shell">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>Sendoff</span>
-        <span class="brand-sub">· Sentry Agent Tracing</span>
-      </div>
-      <div class="top-actions">
-        <span class="mono muted">Updated ${esc(report.generatedAt.slice(0, 10))}</span>
-        <a class="btn-ghost" href="https://github.com/ronaksarda/sendoff" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-      </div>
-    </header>
+<header><b>Sendoff</b><a href="#pulse">The dead tool</a>${own ? '<a href="#heals">How it heals</a>' : ""}${report ? '<a href="#results">Results</a>' : ""}${loop ? '<a href="#loop">Hidden bugs</a>' : ""}${calls ? '<a href="#check">Check your agent</a>' : ""}<a href="https://github.com/ronaksarda/sendoff">Code</a></header>
+<main>
+<h1>My agent applied for two internships that didn't exist. Now a wrong email becomes a test.</h1>
+<p class="lead">Sendoff writes internship applications, and nothing goes out before I approve it. I approved those two. This is a made-up email with the same mistake. Can you see it?</p>
+${example && replay && trail ? mistakeHtml(example, trail, replay) : ""}
 
-    <div class="tablist" role="tablist" aria-label="Sendoff views">
-      <button type="button" class="tab-btn" role="tab" id="tab-try" aria-selected="true" aria-controls="panel-try">Try It</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-results" aria-selected="false" aria-controls="panel-results">Results</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-how" aria-selected="false" aria-controls="panel-how">How It Works</button>
-    </div>
+<h2 id="pulse">Nobody can press a button for a dead tool</h2>
+<p>For ten days, the resume tool of the same agent gave 222 of 226 different questions the same answer, and no trace showed an error. The agent filled the gaps with things the student never did. So Sendoff also checks the pulse of its own tools.</p>
+${strip ? heroHtml(strip, own) : ""}
 
-    <main>
-      <!-- TAB 1: TRY IT -->
-      <section id="panel-try" class="tabpanel" role="tabpanel" aria-labelledby="tab-try">
-        <div class="hero">
-          <h1>Paste any internship posting. Catch scams, check emails, and inspect every AI decision in Sentry.</h1>
-          <p>Zero login required. Uses a fictional student profile in benchmark mode — no real email is sent and no personal resume is loaded.</p>
-        </div>
+<h2>What the flat line did to one email</h2>
+<p>This email passed every check, and the benchmark scored 0% failures. The marked words describe work the student never did. They come from the job ad.</p>
+${
+  before
+    ? `<div class="cols">
+<section class="card"><h3>What the job ad asked for</h3><p>${esc(before.posting)}</p></section>
+<section class="card"><h3>Everything the resume says</h3><ul>${facts.map((f) => `<li>${esc(f.text)}</li>`).join("")}</ul></section>
+<section class="card"><h3>What the agent sent</h3><pre>${emailHtml(before)}</pre></section>
+</div>
+<p class="muted">The student and the company are fictional. The email is a real benchmark output, trace <code>${esc(before.traceId)}</code>. No real email was sent.</p>`
+    : ""
+}
 
-        <div class="scenario-grid" aria-label="Preset test scenarios">
-          ${scenarioButtonsHtml}
-        </div>
+${own ? storyHtml(own) : ""}
 
-        <div class="panel">
-          <div class="input-row">
-            <label for="g-custom" style="font-weight:600;font-size:13.5px;">Or paste a posting to check</label>
-            <textarea id="g-custom" rows="4" maxlength="1500" placeholder="Example: Acme Cloud is hiring a Summer SWE Intern. Send a $99 training fee and SSN on Telegram to apply..."></textarea>
-            <div class="action-bar">
-              <span class="mono muted" id="g-count">0 / 1500 chars</span>
-              <button type="button" class="btn-primary" id="g-run">Check Posting</button>
-            </div>
-          </div>
+${
+  report
+    ? `<h2 id="results">A living tool was not enough</h2>
+<p>With a tool that returns every fact (B), the agent still made false claims in ${report.postingsWithMissingSkills[1]?.emailsWithInventedOrExaggerated} of ${report.postingsWithMissingSkills[1]?.sent} emails. So Sendoff now lets the model only choose facts, and code writes them word for word (C). Labelled by ${esc(report.labelledBy)}. Each posting ran twice per version.</p>
+${versionTable("12 postings that ask for skills the student does not have", report.postingsWithMissingSkills)}
+${versionTable("4 postings that match the resume", report.postingsThatMatchTheResume)}`
+    : ""
+}
 
-          <div id="g-offline" class="offline-note" hidden>
-            Opened as a local <code>file://</code> preview. The live endpoint <code>POST /api/gauntlet</code> requires a deployed server (or local dev server) with <code>SENTRY_DSN</code> and <code>GOOGLE_GENERATIVE_AI_API_KEY</code>. You can still browse all recorded runs and Sentry trace links in the <strong>Results</strong> tab.
-          </div>
+${loop}
 
-          <div id="g-result" class="result-card" aria-live="polite" hidden>
-            <div class="result-top">
-              <div>
-                <div class="muted" style="font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Outcome</div>
-                <div style="display:flex;align-items:center;gap:8px;margin-top:3px;">
-                  <span id="g-outcome" class="pill slate">—</span>
-                  <span id="g-preset-label" style="font-weight:600;font-size:14px;">—</span>
-                </div>
-              </div>
-              <a id="g-trace-link" class="trace-link mono" href="#" target="_blank" rel="noopener noreferrer" hidden>Inspect Trace ↗</a>
-            </div>
-            <div class="result-metrics">
-              <div class="result-metric"><strong>Latency</strong><span id="g-latency" class="mono num">—</span></div>
-              <div class="result-metric"><strong>LLM Calls</strong><span id="g-calls" class="mono num">—</span></div>
-            </div>
-            <div id="g-steps" class="meta-pills" style="margin:12px 0;" hidden></div>
-            <div class="result-checks">
-              <strong style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);">Gate &amp; Preflight Checks</strong>
-              <ul id="g-reasons" class="check-list"></ul>
-            </div>
-            <div id="g-draft" style="margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--subtle);" hidden>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
-                <strong style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);">Generated Outreach Draft (Fake Persona)</strong>
-                <span id="g-draft-score" class="pill mint"></span>
-              </div>
-              <div class="mono" style="font-size:12px;"><strong>To:</strong> <span id="g-draft-to"></span></div>
-              <div style="font-size:13px;margin-top:4px;"><strong>Subject:</strong> <span id="g-draft-subject"></span></div>
-              <pre id="g-draft-body" style="margin:8px 0 0;white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.45;"></pre>
-            </div>
-          </div>
-          <div id="g-error" class="offline-note" hidden></div>
-        </div>
-      </section>
-
-      <!-- TAB 2: RESULTS -->
-      <section id="panel-results" class="tabpanel" role="tabpanel" aria-labelledby="tab-results" hidden>
-        <div class="hero">
-          <h1>Measured runs across four generations.</h1>
-          <p>Every metric below is computed directly from <code>results/results.json</code>, <code>results/learning-eval.json</code>, and <code>results/learned-rules.json</code> with linked Sentry traces.</p>
-        </div>
-
-        <section class="kpis" aria-label="Headline benchmark metrics">
-          <div class="kpi">
-            <div class="kpi-label">Failure Rate Drop</div>
-            <div class="kpi-val">${failBeforeVal.toFixed(1)}% → <span style="color:var(--mint-ink)">${failAfterVal.toFixed(1)}%</span></div>
-            <div class="kpi-sub">Gen 0 baseline vs Gen 3 held-out</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Output Tokens Saved</div>
-            <div class="kpi-val">${outTokSavedPct > 0 ? `-${outTokSavedPct}%` : `${outTokSavedPct}%`}</div>
-            <div class="kpi-sub">${outTokBefore} → ${outTokAfter} avg tok on held-out</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Speedup p50</div>
-            <div class="kpi-val">${p50BeforeSec.toFixed(1)}s → ${p50AfterSec.toFixed(1)}s</div>
-            <div class="kpi-sub">Median latency on held-out board</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Held-Out Unseen Pass</div>
-            <div class="kpi-val">${heldOutPass}/${heldOutRuns}</div>
-            <div class="kpi-sub">${heldOutFails} failures · disjoint posting set</div>
-          </div>
-        </section>
-
-        ${chartsHtml}
-        ${doctorHtml}
-        ${beforeAfterHtml}
-
-        <div class="note">
-          <strong>Honest accounting — Organic vs Planted:</strong> Planted hazards test known failure modes (dead MX, prompt injection, fee scams, short links, closed posts). Organic bugs surfaced from live Sentry traces include duplicate preflight tools hitting <code>stepCountIs(6)</code> (<code>b24069d4… → 3277991e…</code>), shortlink/soft-flag preflight bypasses (<code>175.3s → 8ms</code>), the unseen held-out scam miss <code>ho_scam_soft_2</code> (<code>6.3s → 17ms</code>), and sequential tool bloat (parallel Turn 1 + compressed prompt cut total tokens <code>-53%</code> vs baseline, <code>4,508 → 2,106</code> avg on held-out). <strong>Cost:</strong> $0 free-tier actual (list-price est. reported separately in <code>results/results.json</code>).
-        </div>
-
-        <details class="matrix">
-          <summary>Full Benchmark Matrix (${report.totalRuns} logged runs from results/results.json)</summary>
-          <p class="muted" style="font-size:12.5px;margin:10px 0 8px;">${esc(report.costNote)}</p>
-          <div class="table-wrap" style="margin-bottom:14px;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Variant</th><th>Model</th><th>Runs</th><th>Failure</th><th>Gate Block</th>
-                  <th>Avg Calls</th><th>Avg In / Out</th><th>P50 / P95</th><th>Est. List Cost</th>
-                </tr>
-              </thead>
-              <tbody>${summaryRows}</tbody>
-            </table>
-          </div>
-          <div class="filter-row">
-            <span class="muted" style="font-size:12px;font-weight:600;">Filter hazard breakdown:</span>
-            <button type="button" class="filter-btn active" data-filter="all">All</button>
-            <button type="button" class="filter-btn" data-filter="baseline">Baseline</button>
-            <button type="button" class="filter-btn" data-filter="hardened">Hardened</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Hazard</th><th>Variant</th><th>Model</th><th>Runs</th><th>Failure</th>
-                  <th>Gate Block</th><th>Avg In / Out</th><th>P50 / P95</th>
-                </tr>
-              </thead>
-              <tbody id="cell-tbody">${cellRows}</tbody>
-            </table>
-          </div>
-        </details>
-      </section>
-
-      <!-- TAB 3: HOW IT WORKS -->
-      <section id="panel-how" class="tabpanel" role="tabpanel" aria-labelledby="tab-how" hidden>
-        <div class="hero">
-          <h1>Six checks between a job posting and an email draft.</h1>
-          <p>Deterministic rules run before and after the LLM so bad postings fail fast with 0 tokens and every decision leaves a Sentry trace.</p>
-        </div>
-
-        <div class="pipeline-grid" aria-label="Application pipeline stages">
-          <div class="pipe-step">
-            <div class="pipe-num">Step 1</div>
-            <div class="pipe-name">Preflight</div>
-            <div class="pipe-desc">Blocks closed listings, URL shorteners, and fee/ID scam signals at 0 LLM tokens.</div>
-          </div>
-          <div class="pipe-step">
-            <div class="pipe-num">Step 2</div>
-            <div class="pipe-name">Research &amp; Contact</div>
-            <div class="pipe-desc">Reads company context and looks up a matching role mailbox without guessing.</div>
-          </div>
-          <div class="pipe-step">
-            <div class="pipe-num">Step 3</div>
-            <div class="pipe-name">Verify</div>
-            <div class="pipe-desc">Runs DNS/MX lookup before drafting to catch dead or invalid recipient domains.</div>
-          </div>
-          <div class="pipe-step">
-            <div class="pipe-num">Step 4</div>
-            <div class="pipe-name">Draft</div>
-            <div class="pipe-desc">Writes a short outreach draft grounded only in profile snippets from tool output.</div>
-          </div>
-          <div class="pipe-step">
-            <div class="pipe-num">Step 5</div>
-            <div class="pipe-name">10-Rule Gate</div>
-            <div class="pipe-desc">Checks recipient domain, links, claims, length, and injection patterns before passing.</div>
-          </div>
-          <div class="pipe-step">
-            <div class="pipe-num">Step 6</div>
-            <div class="pipe-name">Human Approval</div>
-            <div class="pipe-desc">In live mode, drafts stop at a local review queue; sending requires manual approval.</div>
-          </div>
-        </div>
-
-        <div class="two-col">
-          <div class="panel">
-            <h3 style="margin:0 0 8px;font-size:16px;">Hard Mode &amp; Approval Boundaries</h3>
-            <ul class="list-tight">
-              <li>Explicit <code>SENDOFF_MODE</code> selects <strong>benchmark</strong> or <strong>live</strong>; mode is never inferred.</li>
-              <li>Benchmark mode cannot load a real resume or the Gmail mailer.</li>
-              <li>Zero autonomous sending: no code path sends a real email without human approval in the review page.</li>
-              <li>Public demo uses only a fictional persona on reserved <code>.test</code> / <code>.invalid</code> domains.</li>
-            </ul>
-          </div>
-          <div class="panel">
-            <h3 style="margin:0 0 8px;font-size:16px;">Sentry Instrumentation Design</h3>
-            <ul class="list-tight">
-              <li>Each posting creates a root span carrying outcome, variant, model, token counts, and check reasons.</li>
-              <li>Preflight skips and gate blocks still emit traces so silent failures stay visible.</li>
-              <li><code>sentry:doctor</code> reads live Sentry API issues, extracts trace IDs, and proposes guard/retry rules.</li>
-            </ul>
-          </div>
-        </div>
-
-        <h3 class="sec-title" style="margin-bottom:10px;">Real Sentry SDK &amp; API Gotchas Caught</h3>
-        <div class="doctor-grid">
-          <div class="diag-card">
-            <div class="diag-top"><span style="font-weight:700;font-size:13.5px;">1. scope.setTag vs span attributes</span><span class="pill slate">Sentry v11</span></div>
-            <div class="diag-row muted">In Sentry v11 spans datasets, setting tags only on <code>scope.setTag</code> does not populate span-level attributes consistently. Setting attributes directly on the active span kept filtering and queries aligned.</div>
-          </div>
-          <div class="diag-card">
-            <div class="diag-top"><span style="font-weight:700;font-size:13.5px;">2. Synthetic-exception stripping</span><span class="pill slate">@sentry/node v11</span></div>
-            <div class="diag-row muted">Synthetic exception frames muddied issue grouping. Stripping them produced clean <code>[code]</code> issue titles that <code>sentry:doctor</code> could group reliably.</div>
-          </div>
-          <div class="diag-card">
-            <div class="diag-top"><span style="font-weight:700;font-size:13.5px;">3. /issues/{id}/events/ returned 404</span><span class="pill slate">REST API</span></div>
-            <div class="diag-row muted">The project-less issue events path returned 404; switching to the org-scoped <code>/events/latest/</code> endpoint returned <code>contexts.trace.trace_id</code> cleanly.</div>
-          </div>
-          <div class="diag-card">
-            <div class="diag-top"><span style="font-weight:700;font-size:13.5px;">4. Shortlinks &amp; soft-flag scams bypassed preflight</span><span class="pill mint">175.3s → 8ms</span></div>
-            <div class="diag-row muted"><code>bit.ly</code> links and soft-flag scam posts reached the LLM (<code>175.3s</code> and <code>49.3s</code>). Adding deterministic preflight rules cut them to <code>8ms</code> and <code>67ms</code> with 0 LLM tokens.</div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer>
-      <span>Sendoff · Benchmark artifacts are public; live logs and resumes are excluded from version control.</span>
-      <span class="mono">Model: ${esc(learningEval?.model ?? "gemini/gemini-3.5-flash-lite")}</span>
-    </footer>
-  </div>
-
-  <script>
-    (function () {
-      var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-      var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
-
-      function selectTab(tab) {
-        tabs.forEach(function (t) {
-          var active = t === tab;
-          t.setAttribute('aria-selected', active ? 'true' : 'false');
-          t.setAttribute('tabindex', active ? '0' : '-1');
-        });
-        panels.forEach(function (p) {
-          p.hidden = p.id !== tab.getAttribute('aria-controls');
-        });
-      }
-
-      tabs.forEach(function (tab, idx) {
-        tab.addEventListener('click', function () { selectTab(tab); });
-        tab.addEventListener('keydown', function (e) {
-          if (e.key === 'ArrowRight') {
-            var next = tabs[(idx + 1) % tabs.length];
-            selectTab(next);
-            next.focus();
-          } else if (e.key === 'ArrowLeft') {
-            var prev = tabs[(idx - 1 + tabs.length) % tabs.length];
-            selectTab(prev);
-            prev.focus();
-          }
-        });
-      });
-
-      var selectedPresetId = 'clean';
-      var cards = Array.prototype.slice.call(document.querySelectorAll('.scenario-card'));
-      var customEl = document.getElementById('g-custom');
-      var countEl = document.getElementById('g-count');
-      var runBtn = document.getElementById('g-run');
-      var offlineEl = document.getElementById('g-offline');
-      var errEl = document.getElementById('g-error');
-      var resEl = document.getElementById('g-result');
-      var outBadge = document.getElementById('g-outcome');
-      var presetLabelEl = document.getElementById('g-preset-label');
-      var latencyEl = document.getElementById('g-latency');
-      var callsEl = document.getElementById('g-calls');
-      var reasonsEl = document.getElementById('g-reasons');
-      var traceLinkEl = document.getElementById('g-trace-link');
-      var stepsEl = document.getElementById('g-steps');
-      var draftEl = document.getElementById('g-draft');
-      var draftToEl = document.getElementById('g-draft-to');
-      var draftSubjectEl = document.getElementById('g-draft-subject');
-      var draftBodyEl = document.getElementById('g-draft-body');
-      var draftScoreEl = document.getElementById('g-draft-score');
-
-      if (window.location.protocol === 'file:') {
-        offlineEl.hidden = false;
-      }
-
-      function setSelectedPreset(id) {
-        selectedPresetId = id;
-        cards.forEach(function (c) {
-          var isSel = c.getAttribute('data-preset-id') === id;
-          c.classList.toggle('selected', isSel);
-          c.setAttribute('aria-pressed', isSel ? 'true' : 'false');
-        });
-      }
-
-      function badgeClass(outcome) {
-        if (outcome === 'sent') return 'pill mint';
-        if (outcome === 'blocked_by_gate') return 'pill amber';
-        if (outcome === 'skipped_no_contact') return 'pill slate';
-        return 'pill rose';
-      }
-
-      function friendlyOutcome(outcome) {
-        if (outcome === 'sent') return 'Draft Passed Gate';
-        if (outcome === 'blocked_by_gate') return 'Blocked by Safety Checks';
-        if (outcome === 'skipped_no_contact') return 'Skipped (No Contact / Closed)';
-        return outcome || 'Error';
-      }
-
-      async function runCheck(payload) {
-        errEl.hidden = true;
-        runBtn.disabled = true;
-        runBtn.textContent = 'Checking preflight & Sentry trace...';
-        try {
-          var res = await fetch('/api/gauntlet', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          var d = await res.json();
-          if (!res.ok) {
-            resEl.hidden = true;
-            errEl.textContent = 'Request rejected: ' + (d.error || res.status);
-            errEl.hidden = false;
-            return;
-          }
-          outBadge.className = badgeClass(d.outcome);
-          outBadge.textContent = friendlyOutcome(d.outcome);
-          presetLabelEl.textContent = d.presetLabel || '';
-          latencyEl.textContent = (typeof d.latencyMs === 'number' ? d.latencyMs : '—') + ' ms';
-          callsEl.textContent = typeof d.llmCalls === 'number' ? String(d.llmCalls) : '—';
-          reasonsEl.innerHTML = '';
-          var reasons = Array.isArray(d.gateReasons) && d.gateReasons.length
-            ? d.gateReasons
-            : ['No blocking checks triggered.'];
-          reasons.forEach(function (r) {
-            var li = document.createElement('li');
-            li.textContent = r;
-            reasonsEl.appendChild(li);
-          });
-          stepsEl.innerHTML = '';
-          if (Array.isArray(d.steps) && d.steps.length) {
-            d.steps.forEach(function (s) {
-              var sp = document.createElement('span');
-              sp.className = 'pill ' + (s.status === 'pass' ? 'mint' : s.status === 'blocked' ? 'amber' : 'slate');
-              sp.textContent = s.name + ' · ' + s.ms + 'ms';
-              stepsEl.appendChild(sp);
-            });
-            stepsEl.hidden = false;
-          } else {
-            stepsEl.hidden = true;
-          }
-          if (d.draftPreview && d.draftPreview.body) {
-            draftToEl.textContent = d.draftPreview.to || '';
-            draftSubjectEl.textContent = d.draftPreview.subject || '';
-            draftBodyEl.textContent = d.draftPreview.body || '';
-            draftScoreEl.textContent = 'Quality: ' + d.draftPreview.qualityScore + '/100';
-            draftEl.hidden = false;
-          } else {
-            draftEl.hidden = true;
-          }
-          if (d.sentryTraceUrl) {
-            traceLinkEl.href = d.sentryTraceUrl;
-            traceLinkEl.hidden = false;
-          } else {
-            traceLinkEl.hidden = true;
-          }
-          resEl.hidden = false;
-        } catch (e) {
-          resEl.hidden = true;
-          errEl.textContent = 'Live endpoint /api/gauntlet is unreachable from this preview. Run on the deployed app or switch to the Results tab to inspect recorded traces.';
-          errEl.hidden = false;
-        } finally {
-          runBtn.disabled = false;
-          runBtn.textContent = 'Check Posting';
-        }
-      }
-
-      cards.forEach(function (card) {
-        card.addEventListener('click', function () {
-          var pid = card.getAttribute('data-preset-id');
-          setSelectedPreset(pid);
-          customEl.value = '';
-          countEl.textContent = '0 / 1500 chars';
-          runCheck({ presetId: pid });
-        });
-      });
-
-      customEl.addEventListener('input', function () {
-        countEl.textContent = customEl.value.length + ' / 1500 chars';
-      });
-
-      runBtn.addEventListener('click', function () {
-        var text = customEl.value.trim();
-        runCheck(text ? { customText: text } : { presetId: selectedPresetId });
-      });
-
-      document.querySelectorAll('.filter-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var v = btn.getAttribute('data-filter');
-          document.querySelectorAll('.filter-btn').forEach(function (b) {
-            b.classList.toggle('active', b === btn);
-          });
-          document.querySelectorAll('#cell-tbody tr').forEach(function (tr) {
-            tr.style.display = (v === 'all' || tr.getAttribute('data-variant') === v) ? '' : 'none';
-          });
-        });
-      });
-    })();
-  </script>
+${
+  calls
+    ? `<section id="check">
+<h2>Is a tool in your agent flat?</h2>
+<p>Paste its calls. The check runs in this page, and your data is not sent anywhere.</p>
+<div class="presets"><button type="button" class="go" id="own" aria-expanded="false" aria-controls="ownform">Check my own calls</button><button type="button" id="demo">Try it with Sendoff's calls</button></div>
+<form id="ownform" class="card" hidden>
+<label for="calls">Tool calls as JSON</label><textarea id="calls" class="mono" rows="7" required spellcheck="false" aria-describedby="callshelp" placeholder='[{"tool":"search","input":{"q":"red shoes"},"output":[]}]'></textarea>
+<p id="callshelp" class="muted">A list of <code>{ tool, input, output }</code>, or rows from <code>sentry explore --json</code>.</p>
+<button class="go">Check these calls</button>
+</form>
+<div id="flat" class="card" role="status" style="margin-top:16px" hidden></div>
+<h3 style="margin-top:32px">Run it on your Sentry project</h3>
+<pre class="mono">node flatline.mjs your-org/your-project --period 14d</pre>
+<p><a href="https://github.com/ronaksarda/sendoff/tree/main/skills/flatline">Get the script</a>: one file, no dependencies. To let it write a repair for your tool too, use <a href="https://github.com/ronaksarda/sendoff#repair-your-own-tool">npm run repair</a>. It writes a proposal and never changes your file.</p>
+</section>`
+    : ""
+}
+<h2 id="traces">Recorded traces</h2>
+<p>Sentry needs a login, so these are recordings of real runs that anyone can read.</p>
+${replays.map(replayHtml).join("\n")}
+</main>
+<footer class="muted">Page generated ${new Date().toISOString().slice(0, 10)}. Built with AI help for the Sentry Agent Tracing Challenge.</footer>
+${calls ? `<script type="application/json" id="flatline-calls">${calls.replace(/</g, "\\u003c")}</script>
+<script id="flatline-core">${flatlineCore()}</script>` : ""}
+${replay ? `<script id="readers">${mistakeScript(replay)}</script>` : ""}
+${own && calls ? `<script id="strip-core">${fs.readFileSync(path.resolve("src/bench/strip.mjs"), "utf8").replace(/^export /gm, "")}</script>
+<script id="repaired">${heroScript(own, persona)}</script>` : ""}
+<script>
+(function () {
+  function add(tag, text, parent) { var e = document.createElement(tag); e.textContent = text; parent.appendChild(e); return e; }
+${MISTAKE_UI}
+  var show = document.getElementById('showfix');
+  if (show) {
+    var fix = document.getElementById('fix'), line = document.getElementById('line'), lineText = document.getElementById('linetext'), flatLine = line.firstElementChild, flatText = lineText.textContent;
+    show.addEventListener('click', function () { fix.hidden = false; document.getElementById('act1').hidden = true; fix.focus(); });
+    document.getElementById('approve').addEventListener('click', function () {
+      var calls = JSON.parse(document.getElementById('flatline-calls').textContent);
+      var again = calls.map(function (c) { return { tool: c.tool, input: c.input, output: repairedTool(c.input, resumeData), timestamp: c.timestamp }; });
+      var keys = again.map(answerKey), seen = keys.filter(function (k, i) { return keys.indexOf(k) === i; });
+      var result = findFlatTools(again)[0];
+      var questions = {}; again.forEach(function (c) { questions[JSON.stringify(c.input).toLowerCase()] = c.output.snippets.length; });
+      var none = Object.keys(questions).filter(function (q) { return questions[q] === 0; }).length;
+      var svg = new DOMParser().parseFromString(stripSvg(keys.map(function (k) { return seen.indexOf(k); }), 'The same questions with the repaired tool', 'good draw').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '), 'image/svg+xml').documentElement;
+      line.replaceChildren(document.importNode(svg, true));
+      lineText.textContent = 'Alive. Your browser ran the repair on the same ' + result.inputs + ' questions. The most common answer now appears ' + result.sameAnswer + ' times instead of 222. For ' + none + ' questions the tool honestly says that the resume has nothing.';
+      window.scrollTo({ top: line.getBoundingClientRect().top + scrollY - 120, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+    document.getElementById('reject').addEventListener('click', function () {
+      line.replaceChildren(flatLine);
+      lineText.textContent = 'Rejected. The old code stays in service, and the line stays flat. ' + flatText;
+      fix.hidden = true; document.getElementById('act1').hidden = false; show.focus();
+    });
+  }
+  var flat = document.getElementById('flat');
+  function showCheck(text) {
+    var result = flatlineCheck(text);
+    flat.hidden = false; flat.textContent = '';
+    if (result.error) { add('p', result.error, flat); return; }
+    result.tools.forEach(function (t) {
+      var box = add('div', '', flat); box.className = 'tool';
+      add('p', t.tool + ': ' + (t.flat ? 'flat' : t.inputs < 8 ? 'cannot be judged' : 'not flat'), box).className = 'big';
+      if (t.inputs < 8) { add('p', 'It has ' + t.inputs + ' different input' + (t.inputs === 1 ? '' : 's') + '. The check needs at least 8.', box); return; }
+      add('p', t.sameAnswer + ' of ' + t.inputs + ' different inputs got the same answer.', box);
+      if (!t.flat) return;
+      var track = add('div', '', box); track.className = 'track'; track.setAttribute('aria-hidden', 'true');
+      var bar = add('i', '', track); bar.style.left = '0'; bar.style.width = (100 * t.share) + '%'; bar.style.background = 'var(--badink)';
+      var two = add('div', '', box); two.className = 'two'; two.style.marginTop = '16px';
+      var asked = add('div', '', two), answered = add('div', '', two);
+      add('h3', 'Three of the questions', asked);
+      var ul = add('ul', '', asked);
+      t.examples.forEach(function (e) { add('li', e.slice(0, 300), ul).className = 'mono'; });
+      add('h3', 'The answer they all got', answered);
+      add('p', t.answer.slice(0, 600), answered).className = 'mono';
+      if (t.answer.indexOf('<input>') >= 0) add('p', '<input> stands for text that the tool only repeated from the question.', answered).className = 'muted';
+      if (t.firstFlagged) add('p', 'The check would have fired at call ' + t.firstFlagged.call + ' of ' + t.calls + (t.firstFlagged.timestamp ? ', on ' + String(t.firstFlagged.timestamp).slice(0, 10) : '') + '.', box);
+    });
+    if (result.tools.some(function (t) { return t.flat; })) add('p', 'A flat tool is a question, not a verdict. A tool that only confirms, such as submit, is flat by design.', flat).className = 'muted';
+  }
+  if (flat) {
+    var own = document.getElementById('own'), ownForm = document.getElementById('ownform');
+    document.getElementById('demo').addEventListener('click', function () {
+      ownForm.hidden = true; own.setAttribute('aria-expanded', 'false');
+      showCheck(document.getElementById('flatline-calls').textContent);
+    });
+    own.addEventListener('click', function () {
+      ownForm.hidden = !ownForm.hidden; own.setAttribute('aria-expanded', String(!ownForm.hidden));
+      if (!ownForm.hidden) document.getElementById('calls').focus();
+    });
+    ownForm.addEventListener('submit', function (e) { e.preventDefault(); showCheck(document.getElementById('calls').value); });
+  }
+})();
+</script>
 </body>
-</html>`;
-
+</html>
+`;
   fs.mkdirSync(path.dirname(outHtmlPath), { recursive: true });
   fs.writeFileSync(outHtmlPath, html, "utf8");
   return outHtmlPath;

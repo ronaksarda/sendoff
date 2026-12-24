@@ -1,0 +1,15 @@
+{
+ "note": "Made-up posts for the public page, written on 24 December 2026 before the repair run. The companies do not exist.",
+ "posts": [
+  { "post": "Juniper Stacks | Backend Engineer | Remote | Full-time ¶ We build internal tools for public libraries in TypeScript and SQLite.", "internship": false },
+  { "post": "Foxglove Robotics | Robotics Intern, Summer 2027 | Oslo | Onsite ¶ You will test grippers and write Python.", "internship": true },
+  { "post": "Tidewater Maps | Senior Engineer | Remote ¶ Our customers are international shipping companies.", "internship": false },
+  { "post": "Kestrel Audio | Full-time and internships | Berlin ¶ We make open-source audio tools.", "internship": true },
+  { "post": "Marble Ledger | Data Engineer | Toronto ¶ You have two years of experience. Internships count.", "internship": false },
+  { "post": "Quillpad Notes | Multiple roles | Remote ¶ We are hiring a designer, a data engineer and two interns for the spring.", "internship": true },
+  { "post": "Saltmarsh Weather | Backend Developer | Lisbon ¶ You will own the internals of our forecast engine.", "internship": false },
+  { "post": "Orchard Signal | Engineers at every level | Pune ¶ Summer internships are open too. Send a link to your code.", "internship": true },
+  { "post": "Copperline Support | Support Engineer | Cork ¶ You mentor our interns and review their work.", "internship": false },
+  { "post": "Hollis Reed Labs | PhD research interns, applied scientists | Zurich ¶ We study how materials fail.", "internship": true }
+ ]
+}

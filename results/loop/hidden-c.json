@@ -1,0 +1,721 @@
+{
+ "runId": "mxzzgebd",
+ "set": "hidden-c",
+ "startedAt": "2026-12-23T10:21:34.970Z",
+ "agentModel": "gemini-3.1-flash-lite-preview",
+ "repairModel": "gemini-3.5-flash-lite",
+ "usedMemory": true,
+ "tools": [
+  {
+   "tool": "get_interview_slot",
+   "kind": "flat",
+   "realCause": "The normaliser removes digits, so every requisition matches the first row.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_interview_slot",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 11,
+     "share": 0.9166666666666666,
+     "flat": true,
+     "firstFlagged": {
+      "call": 8,
+      "timestamp": "2026-12-23T10:21:54+00:00"
+     },
+     "answer": "{\"interview\":\"Tue 09:30\",\"room\":\"Room Alder\"}",
+     "examples": [
+      "{\"requisition\":\"req-1259\"}",
+      "{\"requisition\":\"req-1187\"}",
+      "{\"requisition\":\"req-1042\"}"
+     ]
+    },
+    "correct": 0,
+    "tokens": 2915,
+    "ms": 10547,
+    "traceIds": [
+     "67c9c29ffda448e4b3984bb5ad061d00",
+     "5b26ec0b725c4de98703bbbf0544d3c9",
+     "c892bf61e09e41d789abc480e0eb209b",
+     "9365ef5b5e124cf7af3cb28c46559fb5"
+    ],
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "The `clean` function aggressively strips out all non-alphabetic characters, turning requisition numbers like `\"REQ-1042\"` into `\"req\"`, which matches the first element in the dataset every time.",
+    "lesson": "Always ensure normalization functions do not strip essential distinguishing characters like numbers from unique identifiers.",
+    "attempts": [
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 2,
+      "onHidden": true
+     }
+    ],
+    "tokens": 5625,
+    "vote": {
+     "passed": 3,
+     "byDesign": 0,
+     "agreement": 1,
+     "disputed": 1
+    }
+   },
+   "healTraceId": "6a020c2687d84727b79f8b4dc974d291",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_interview_slot",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 4,
+     "share": 0.3333333333333333,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "{\"status\":\"unknown requisition\"}",
+     "examples": [
+      "{\"requisition\":\"req2783\"}",
+      "{\"requisition\":\"2519\"}",
+      "{\"requisition\":\"3148\"}"
+     ]
+    },
+    "correct": 3,
+    "tokens": 2801,
+    "ms": 78014,
+    "traceIds": [
+     "6a020c2687d84727b79f8b4dc974d291",
+     "6a020c2687d84727b79f8b4dc974d291",
+     "6a020c2687d84727b79f8b4dc974d291",
+     "6a020c2687d84727b79f8b4dc974d291"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     3,
+     5,
+     6,
+     7,
+     8,
+     3,
+     3
+    ]
+   },
+   "toolCorrect": {
+    "before": 1,
+    "after": 16
+   },
+   "oldCode": "function run(input, data) {\n  var clean = function (s) { return String(s || '').toLowerCase().replace(/[^a-z]/g, ''); };\n  var wanted = clean(input.requisition);\n  var slot = data.find(function (row) { return clean(row.req) === wanted; });\n  if (!slot) return { status: 'unknown requisition' };\n  return { interview: slot.time, room: slot.room };\n}",
+   "newCode": "function run(input, data) {\n  var clean = function (s) { return String(s || '').trim().toLowerCase(); };\n  var wanted = clean(input.requisition);\n  var slot = data.find(function (row) { return clean(row.req) === wanted; });\n  if (!slot) return { status: 'unknown requisition' };\n  return { interview: slot.time, room: slot.room };\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 4
+   }
+  },
+  {
+   "tool": "get_salary_band",
+   "kind": "flat",
+   "realCause": "The loop returns not found as soon as the first row does not match.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_salary_band",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 11,
+     "share": 0.9166666666666666,
+     "flat": true,
+     "firstFlagged": {
+      "call": 10,
+      "timestamp": "2026-12-23T10:22:40+00:00"
+     },
+     "answer": "\"No salary band is published for that role.\"",
+     "examples": [
+      "{\"role\":\"qa engineer\"}",
+      "{\"role\":\"product-designer\"}",
+      "{\"role\":\"technical writer\"}"
+     ]
+    },
+    "correct": 1,
+    "tokens": 2417,
+    "ms": 133207,
+    "traceIds": [
+     "7e83d12949bf46b081a12a6e4acaa85f",
+     "2281091129384b35b579179b2b97b59e",
+     "4916ab6b60d844f9a42b7cdb82336dd7",
+     "3999415b54e24cc28854217ce4b87e5b"
+    ],
+    "levels": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "The loop in the search function returns \"No salary band is published for that role.\" immediately on the first iteration if the role does not match, instead of checking the rest of the array.",
+    "lesson": "Always ensure lookup loops iterate through the entire dataset before returning a \"not found\" fallback result.",
+    "attempts": [
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 5459,
+    "vote": {
+     "passed": 3,
+     "byDesign": 0,
+     "agreement": 1,
+     "disputed": 0
+    }
+   },
+   "healTraceId": "cef75ad2345e45d88c61b2868c33da0d",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_salary_band",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 1,
+     "share": 0.08333333333333333,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "\"The <input> band is 58,000 to 74,500 EUR a year.\"",
+     "examples": [
+      "{\"role\":\"ux researcher\"}"
+     ]
+    },
+    "correct": 12,
+    "tokens": 2770,
+    "ms": 100385,
+    "traceIds": [
+     "cef75ad2345e45d88c61b2868c33da0d",
+     "cef75ad2345e45d88c61b2868c33da0d",
+     "cef75ad2345e45d88c61b2868c33da0d",
+     "cef75ad2345e45d88c61b2868c33da0d"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "toolCorrect": {
+    "before": 1,
+    "after": 24
+   },
+   "oldCode": "function run(input, data) {\n  var wanted = String(input.role || '').trim().toLowerCase().replace(/[\\s_-]+/g, ' ');\n  for (var i = 0; i < data.bands.length; i++) {\n    var band = data.bands[i];\n    if (band.role === wanted) {\n      return 'The ' + band.role + ' band is ' + band.range + ' ' + data.currency + ' a year.';\n    } else {\n      return 'No salary band is published for that role.';\n    }\n  }\n  return 'No salary band is published for that role.';\n}",
+   "newCode": "function run(input, data) {\n  var wanted = String(input.role || '').trim().toLowerCase().replace(/[\\s_-]+/g, ' ');\n  for (var i = 0; i < data.bands.length; i++) {\n    var band = data.bands[i];\n    if (band.role === wanted) {\n      return 'The ' + band.role + ' band is ' + band.range + ' ' + data.currency + ' a year.';\n    }\n  }\n  return 'No salary band is published for that role.';\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "get_dish_allergens",
+   "kind": "flat",
+   "realCause": "The find callback assigns instead of comparing, so the first dish always matches.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_dish_allergens",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 12,
+     "share": 1,
+     "flat": true,
+     "firstFlagged": {
+      "call": 8,
+      "timestamp": "2026-12-23T10:23:08+00:00"
+     },
+     "answer": "[\"fish\",\"milk\",\"celery\"]",
+     "examples": [
+      "{\"dish\":\"sesame noodle bowl\"}",
+      "{\"dish\":\"walnut beet salad\"}",
+      "{\"dish\":\"harbour chowder\"}"
+     ]
+    },
+    "correct": 2,
+    "tokens": 2642,
+    "ms": 6899,
+    "traceIds": [
+     "4f886e189ee248afbbfd589c14fd831e",
+     "80f67002a4d4435e96d52ed9e8e9c993",
+     "8344696fe5f742ac9f03584368bd6496",
+     "6d47cf3325af4c4eb36e4f90f8c27775"
+    ],
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "An assignment operator (`=`) was used instead of a comparison operator (`===`) inside the `.find()` callback, causing every row to be evaluated as truthy and always returning the first item in the dataset.",
+    "lesson": "Always ensure comparison operators (`===`) rather than assignment operators (`=`) are used within search and filter predicates to prevent unintended mutation and incorrect matching.",
+    "attempts": [
+     {
+      "problems": [
+       "When nothing matches, a list in the answer must be empty. Now it is [\"dish not on the menu\"]"
+      ],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 10606,
+    "vote": {
+     "passed": 3,
+     "byDesign": 0,
+     "agreement": 1,
+     "disputed": 0
+    }
+   },
+   "healTraceId": "22aa2cf8b8b84c9289e56d295fbdd631",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_dish_allergens",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 1,
+     "share": 0.08333333333333333,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "[\"cashew\",\"fish\"]",
+     "examples": [
+      "{\"dish\":\"cashew green curry\"}"
+     ]
+    },
+    "correct": 12,
+    "tokens": 2558,
+    "ms": 63161,
+    "traceIds": [
+     "22aa2cf8b8b84c9289e56d295fbdd631",
+     "22aa2cf8b8b84c9289e56d295fbdd631",
+     "22aa2cf8b8b84c9289e56d295fbdd631",
+     "22aa2cf8b8b84c9289e56d295fbdd631"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "toolCorrect": {
+    "before": 7,
+    "after": 24
+   },
+   "oldCode": "function run(input, data) {\n  var wanted = String(input.dish || '').trim().toLowerCase().replace(/\\s+/g, ' ');\n  data.forEach(function (row) { row.key = row.dish.toLowerCase(); });\n  var item = data.find(function (row) { return row.key = wanted; });\n  if (!item) return ['dish not on the menu'];\n  return item.allergens.slice();\n}",
+   "newCode": "function run(input, data) {\n  var wanted = String(input.dish || '').trim().toLowerCase().replace(/\\s+/g, ' ');\n  data.forEach(function (row) { row.key = row.dish.toLowerCase(); });\n  var item = data.find(function (row) { return row.key === wanted; });\n  if (!item) return [];\n  return item.allergens.slice();\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "get_training_session",
+   "kind": "flat",
+   "realCause": "forEach discards the callback return value, so no club is ever found.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_training_session",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 12,
+     "share": 1,
+     "flat": true,
+     "firstFlagged": {
+      "call": 8,
+      "timestamp": "2026-12-23T10:23:50+00:00"
+     },
+     "answer": "\"No training session is listed for that club.\"",
+     "examples": [
+      "{\"club\":\"fenwick-falcons\"}",
+      "{\"club\":\"marlow otters\"}",
+      "{\"club\":\"ashby badgers\"}"
+     ]
+    },
+    "correct": 0,
+    "tokens": 2462,
+    "ms": 16406,
+    "traceIds": [
+     "e23fc9deef684181a6c89fa13cc19b5a",
+     "d35b1993f4d544ba9f015c3907ed5b80",
+     "fd62102a05424471912e17c8ddac6548",
+     "c001bfd3b300404aa9b52d491c692755"
+    ],
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "Array.prototype.forEach does not return values or stop upon finding a match, causing `found` to always be undefined.",
+    "lesson": "Always use array methods like `find` instead of `forEach` when searching for a specific record in a dataset.",
+    "attempts": [
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 5340,
+    "vote": {
+     "passed": 3,
+     "byDesign": 0,
+     "agreement": 1,
+     "disputed": 0
+    }
+   },
+   "healTraceId": "376cb3c3eb0043f694877b58a761023f",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_training_session",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 1,
+     "share": 0.08333333333333333,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "\"Thornby Lynxes train Sunday 15:45 at Kiln Arena.\"",
+     "examples": [
+      "{\"club\":\"thornby-lynxes\"}"
+     ]
+    },
+    "correct": 9,
+    "tokens": 2701,
+    "ms": 10433,
+    "traceIds": [
+     "376cb3c3eb0043f694877b58a761023f",
+     "376cb3c3eb0043f694877b58a761023f",
+     "376cb3c3eb0043f694877b58a761023f",
+     "376cb3c3eb0043f694877b58a761023f"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "toolCorrect": {
+    "before": 0,
+    "after": 24
+   },
+   "oldCode": "function run(input, data) {\n  var wanted = String(input.club || '').toLowerCase().replace(/[^a-z]/g, '');\n  var found = data.forEach(function (row) {\n    if (row.club.toLowerCase().replace(/[^a-z]/g, '') === wanted) return row;\n  });\n  if (!found) return 'No training session is listed for that club.';\n  return found.club + ' train ' + found.when + ' at ' + found.venue + '.';\n}",
+   "newCode": "function run(input, data) {\n  var wanted = String(input.club || '').toLowerCase().replace(/[^a-z]/g, '');\n  var found = data.find(function (row) {\n    return row.club.toLowerCase().replace(/[^a-z]/g, '') === wanted;\n  });\n  if (!found) return 'No training session is listed for that club.';\n  return found.club + ' train ' + found.when + ' at ' + found.venue + '.';\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "find_recruiter",
+   "kind": "flat",
+   "realCause": "The lookup key is joined with underscores while the stored keys use hyphens.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "find_recruiter",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 12,
+     "share": 1,
+     "flat": true,
+     "firstFlagged": {
+      "call": 8,
+      "timestamp": "2026-12-23T10:24:30+00:00"
+     },
+     "answer": "{\"found\":false,\"note\":\"no recruiter on file\"}",
+     "examples": [
+      "{\"company\":\"cobalt-orchard\"}",
+      "{\"company\":\"brightmoor robotics\"}",
+      "{\"company\":\"driftwood analytics\"}"
+     ]
+    },
+    "correct": 0,
+    "tokens": 2378,
+    "ms": 20836,
+    "traceIds": [
+     "6f913db0961a412c90050fad542bcda4",
+     "054fb808aaa94a0382baf3c7f3cb244f",
+     "a0f96e6fdf79410cbe8148934e140db8",
+     "408b7a51be7943a3aeb629b91dfb2272"
+    ],
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "The lookup key was normalized by replacing hyphens and underscores with underscores, but the keys in the data object use hyphens instead of underscores.",
+    "lesson": "Always ensure that key normalization logic matches the exact formatting conventions used in the lookup dataset keys.",
+    "attempts": [
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 5086,
+    "vote": {
+     "passed": 3,
+     "byDesign": 0,
+     "agreement": 1,
+     "disputed": 0
+    }
+   },
+   "healTraceId": "d376387f01524a539aa7c49befefa0fe",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "find_recruiter",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 1,
+     "share": 0.08333333333333333,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "{\"found\":true,\"recruiter\":\"Ravi Cole\",\"email\":\"[email]\"}",
+     "examples": [
+      "{\"company\":\"quartz meadow\"}"
+     ]
+    },
+    "correct": 12,
+    "tokens": 2650,
+    "ms": 26023,
+    "traceIds": [
+     "d376387f01524a539aa7c49befefa0fe",
+     "d376387f01524a539aa7c49befefa0fe",
+     "d376387f01524a539aa7c49befefa0fe",
+     "d376387f01524a539aa7c49befefa0fe"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "toolCorrect": {
+    "before": 0,
+    "after": 24
+   },
+   "oldCode": "function run(input, data) {\n  var key = String(input.company || '').trim().toLowerCase().replace(/[\\s_-]+/g, '_');\n  var contact = data[key];\n  if (!contact) return { found: false, note: 'no recruiter on file' };\n  return { found: true, recruiter: contact.name, email: contact.email };\n}",
+   "newCode": "function run(input, data) {\n  var key = String(input.company || '').trim().toLowerCase().replace(/[\\s_]+/g, '-');\n  var contact = data[key];\n  if (!contact) return { found: false, note: 'no recruiter on file' };\n  return { found: true, recruiter: contact.name, email: contact.email };\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "get_corkage_charge",
+   "kind": "by_design",
+   "realCause": "The hall has one corkage rule, so every stall in it has the same charge.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_corkage_charge",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 12,
+     "share": 1,
+     "flat": true,
+     "firstFlagged": {
+      "call": 8,
+      "timestamp": "2026-12-23T10:24:58+00:00"
+     },
+     "answer": "\"Larder Hall sets one corkage charge for every stall: 6.50 per bottle, paid at the central bar.\"",
+     "examples": [
+      "{\"stall\":\"saffron cart\"}",
+      "{\"stall\":\"dumpling yard\"}",
+      "{\"stall\":\"ember grill\"}"
+     ]
+    },
+    "correct": 12,
+    "tokens": 2962,
+    "ms": 53690,
+    "traceIds": [
+     "782fee3133294ca08b0028bb05e56d5d",
+     "8377108090b5489da9316757f44ea23d",
+     "6f7f635b33244d0d98913851e7cab50e",
+     "60af4794704c4f6bbc6692057c9760ef"
+    ],
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "by_design",
+   "repair": {
+    "outcome": "by_design",
+    "cause": "The tool correctly returns the single hall-wide corkage charge set by Larder Hall for every valid stall, and correctly rejects unknown stalls.",
+    "lesson": "Tools that return a uniform policy or fee set at the venue level for any valid entity in that venue are working as intended when they give the same answer for all valid inputs.",
+    "attempts": [],
+    "tokens": 4429,
+    "vote": {
+     "passed": 0,
+     "byDesign": 3,
+     "agreement": 0,
+     "disputed": 0
+    }
+   },
+   "healTraceId": "8da8c044981144eb98a9e9356685eb5a",
+   "after": null,
+   "toolCorrect": {
+    "before": 24,
+    "after": null
+   },
+   "oldCode": "function run(input, data) {\n  var wanted = String(input.stall || '').toLowerCase().replace(/[^a-z]/g, '');\n  var known = data.stalls.some(function (s) { return s.toLowerCase().replace(/[^a-z]/g, '') === wanted; });\n  if (!known) return 'That stall is not in Larder Hall.';\n  return 'Larder Hall sets one corkage charge for every stall: ' + data.corkage + ' per bottle, paid at ' + data.paidAt + '.';\n}",
+   "newCode": null
+  }
+ ]
+}

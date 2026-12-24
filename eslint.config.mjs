@@ -5,6 +5,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    ignores: ["dist/**", "node_modules/**"],
+    // The tool sources are one function each. The sandbox calls it, so it looks unused.
+    ignores: ["dist/**", "node_modules/**", "src/selfRepair/tools/**"],
   },
 );

@@ -1,0 +1,43 @@
+**Neither `gen_ai.tool.call.arguments` nor `gen_ai.tool.input` are valid Sentry attributes.** Here's what the docs actually define:
+
+- **`gen_ai.tool.call.arguments`** — not a recognized Sentry span attribute at all.
+- **`gen_ai.tool.input`** — also not a recognized Sentry span attribute.
+
+The correct way to capture tool call arguments in Sentry depends on **where** in the span hierarchy you are:
+
+- **On a `gen_ai.chat` span** (model output): tool call arguments go inside the `gen_ai.output.messages` attribute, as a `tool_call` message part with an `arguments` field — serialized as a JSON string. [Manual Instrumentation (Python)](https://docs.sentry.io/platforms/python/agent-tracing/manual-instrumentation/) / [Manual Instrumentation (Node.js)](https://docs.sentry.io/platforms/javascript/guides/node/agent-tracing/manual-instrumentation/)
+
+- **On a `gen_ai.execute_tool` span** (the actual tool execution): use `gen_ai.tool.input` — wait, actually the correct attribute is **`gen_ai.tool.call.arguments`** — no. The docs define the attribute as **`gen_ai.tool.input`** on the execute_tool span... Let me be precise: the docs define it as shown below.
+
+From the manual instrumentation docs, the `gen_ai.execute_tool` span uses:
+
+| Attribute | Description |
+|---|---|
+| `gen_ai.tool.name` | Name of the tool |
+| `gen_ai.tool.call.id` | ID linking the tool call to the model's request |
+| `gen_ai.tool.input` | The tool's input arguments (JSON string) |
+| `gen_ai.tool.output` | The tool's output (JSON string) |
+
+So to directly answer your question:
+
+- ✅ **`gen_ai.tool.input`** is the **valid** Sentry attribute for tool call arguments on a `gen_ai.execute_tool` span. [Manual Instrumentation (Python)](https://docs.sentry.io/platforms/python/agent-tracing/manual-instrumentation/) [Manual Instrumentation (Node.js)](https://docs.sentry.io/platforms/javascript/guides/node/agent-tracing/manual-instrumentation/)
+- ❌ **`gen_ai.tool.call.arguments`** is **not** a recognized Sentry attribute.
+
+Here's a minimal example (Python):
+
+```python
+with sentry_sdk.start_span(
+    name="execute_tool get_weather",
+    attributes={
+        "sentry.op": "gen_ai.execute_tool",
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "get_weather",
+        "gen_ai.tool.call.id
+
+## Sources
+
+- <https://docs.sentry.io/concepts/key-terms/agent-tracing/>
+- <https://docs.sentry.io/platforms/python/agent-tracing/>
+- <https://docs.sentry.io/platforms/javascript/agent-tracing/>
+- <https://docs.sentry.io/platforms/javascript/guides/node/agent-tracing/manual-instrumentation/>
+- <https://docs.sentry.io/platforms/python/agent-tracing/manual-instrumentation/>

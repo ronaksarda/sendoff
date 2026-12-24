@@ -8,8 +8,10 @@ import { findBestContact } from "./contacts/finder.js";
 import { extractPostingFields } from "./matching/extractor.js";
 import { evaluatePostingMatch } from "./matching/matcher.js";
 import { loadPreferences } from "./matching/preferences.js";
-import type { ModelSpec } from "./models.js";
+import { getModel, type ModelSpec } from "./models.js";
+import { RepairStore } from "./selfRepair/store.js";
 import { Sentry } from "./sentry.js";
+import { generateText } from "ai";
 import { collectAtsPostings, type AtsBoardConfig } from "./sources/ats.js";
 import { researchCompany } from "./sources/companyResearch.js";
 import { collectGithubInternships } from "./sources/githubInternships.js";
@@ -28,11 +30,17 @@ export async function runLiveCollect(limit = 45): Promise<number> {
     ? (JSON.parse(fs.readFileSync(atsCfgPath, "utf8")) as AtsBoardConfig)
     : { greenhouse: [], lever: [] };
 
+  const orEmpty = <T>(source: string, work: Promise<T[]>): Promise<T[]> =>
+    work.catch((err: unknown) => {
+      Sentry.captureException(err, { tags: { "issue.code": "source.failed", source } });
+      console.warn(`Source "${source}" failed and was skipped: ${err instanceof Error ? err.message : String(err)}`);
+      return [];
+    });
   const [manual, ats, ghList, hn] = await Promise.all([
-    collectManualPostings(),
-    collectAtsPostings(atsCfg, limit),
-    collectGithubInternships(limit),
-    collectHnPostings(limit),
+    orEmpty("manual", collectManualPostings()),
+    orEmpty("ats", collectAtsPostings(atsCfg, limit)),
+    orEmpty("github", collectGithubInternships(limit)),
+    orEmpty("hn", collectHnPostings(limit, new RepairStore().active("read_internship"))),
   ]);
 
   const seenUrls = new Set<string>();
@@ -44,6 +52,7 @@ export async function runLiveCollect(limit = 45): Promise<number> {
     combined.push(p);
   }
 
+  if (combined.length === 0) throw new Error("No source returned a posting. The last list was kept.");
   fs.mkdirSync(path.dirname(COLLECTED_PATH), { recursive: true });
   fs.writeFileSync(COLLECTED_PATH, JSON.stringify(combined, null, 2), "utf8");
   console.log(
@@ -99,9 +108,19 @@ export async function runLiveDraft(
 
   let queued = 0;
   let skipped = 0;
+  let failedInARow = 0;
 
   for (const posting of matchedPostings) {
     if (queued >= limit) break;
+    if (failedInARow >= 3) {
+      console.warn("Stopped after 3 failed drafts in a row. The model limit may be used up. Run the command again later.");
+      break;
+    }
+
+    // The student may act on the page while this loop runs, and one company can have several postings.
+    const alreadyHandled = () =>
+      store.shouldSkipCompany(posting.company, 90) || store.hasHandledPosting(posting.company, posting.url);
+    if (alreadyHandled()) continue;
 
     const researched = await researchCompany({
       company: posting.company,
@@ -118,7 +137,8 @@ export async function runLiveDraft(
       postingText: posting.text,
       companyPageText: researched.summaryText || posting.companySiteText,
       companyPagePeople: researched.people,
-      allowGuessedMailbox: Boolean(researched.companyDomain),
+      // A guessed address such as careers@ can be a dead mailbox. These companies have an apply form.
+      allowGuessedMailbox: false,
       isDoNotContact: (email) => store.isDoNotContact(email),
       isOnCooldown: (c) => store.shouldSkipCompany(c, 90),
     });
@@ -150,20 +170,26 @@ export async function runLiveDraft(
     const rules = store.listLearnedRules(5);
     const resumeBullets = Object.values(persona.snippets).flat();
 
+    const repairedLookup = new RepairStore().active("get_resume_snippets");
     const run = await runApplicationPipeline({
+      ...(repairedLookup ? { repairedLookup } : {}),
       posting,
       persona,
       contactsByCompany: { [posting.company]: candidates },
       validEmails,
       knownCompanies: [posting.company],
       modelSpec,
+      // Each Gemini model has its own limit, so a busy or used-up model does not stop the day's drafts.
+      fallbackModelSpec: getModel("gemini", "gemini-3.1-flash-lite-preview"),
       mode: "live",
       variant: "hardened",
+      grounding: "c",
       repeat: 1,
       outboxPath: "",
       runLogPath: LIVE_LOG_PATH,
       learnedRules: rules,
-      onDraftReady: async ({ draft, contacts, gatePass, gateReasons }) => {
+      onDraftReady: async ({ draft, contacts, gatePass, gateReasons, traceId }) => {
+        if (alreadyHandled()) return;
         const matched = contacts.find((c) => c.email === draft.to);
         const cand = contactRes.candidates.find((c) => c.email === draft.to);
         const q = scoreDraftQuality(draft, posting, resumeBullets, {
@@ -185,7 +211,7 @@ export async function runLiveDraft(
           metricsCount: q.metricsCount,
           contactVerified: q.contactVerified,
           wordCount: q.wordCount,
-          traceId: "",
+          traceId,
         });
         store.enqueueDraft({
           company: posting.company,
@@ -198,10 +224,13 @@ export async function runLiveDraft(
           gateReasons,
           subject: draft.subject,
           body: draft.body,
+          traceId,
+          ...(posting.reader ? { readerPost: posting.reader.post } : {}),
         });
         queued++;
       },
     });
+    failedInARow = run.outcome === "error" ? failedInARow + 1 : 0;
     if (run.outcome === "skipped_no_contact") {
       skipped++;
     }
@@ -217,10 +246,18 @@ export async function runLiveDraft(
 export async function runLiveReview(dryRun = true): Promise<void> {
   const dailyCap = Number(process.env.SENDOFF_DAILY_SEND_CAP ?? "10");
   const store = new LiveQueueStore(DB_PATH);
+  const spec = getModel("gemini", undefined, 100_000);
   await startApprovalServer({
     store,
     port: 4321,
     dryRun,
     dailyCap,
+    healer: {
+      modelId: spec.modelId,
+      propose: async (prompt) => {
+        const res = await generateText({ model: spec.model, prompt, maxRetries: 4, experimental_telemetry: { isEnabled: true, functionId: "sendoff-mistake-repair" } });
+        return { text: res.text, tokens: res.totalUsage.totalTokens ?? 0 };
+      },
+    },
   });
 }

@@ -1,0 +1,170 @@
+{
+ "what": "A replay of a bug that was already fixed by hand. The job reader looked for the letters \"intern\".",
+ "ranAt": "2026-12-24T08:02:17.119Z",
+ "model": "gemini-3.5-flash-lite",
+ "posts": 227,
+ "labels": "results/mistakes/labels.json, made by an AI model before this run",
+ "internships": 10,
+ "marked": {
+  "total": 24,
+  "shown": [
+   "50716639",
+   "50717623",
+   "50718897",
+   "50724170",
+   "50728576",
+   "50733954",
+   "50734886",
+   "50737649",
+   "50743521",
+   "50797945",
+   "50813488",
+   "50838670"
+  ],
+  "hidden": [
+   "50717132",
+   "50718784",
+   "50723810",
+   "50726196",
+   "50729251",
+   "50734402",
+   "50737644",
+   "50741134",
+   "50756603",
+   "50799046",
+   "50836431",
+   "50922007"
+  ]
+ },
+ "outcome": "a repair waits for a person",
+ "cause": "The tool mistakenly matched substrings like \"intern\" inside words (such as \"internal\") or secondary contexts without confirming an internship is actually being offered.",
+ "lesson": "Ensure that keyword checks for internships verify whole words or explicit internship offerings rather than substring matches that might capture words like \"internal\".",
+ "code": "function run(input) {\n  const lower = input.post.toLowerCase();\n  \n  // Use regex to match whole words like \"intern\", \"interns\", \"internship\", \"co-op\", \"coop\"\n  const internshipRegex = /\\b(intern|interns|internship|co-op|coop)\\b/;\n  const hasInternKeyword = internshipRegex.test(lower);\n  \n  if (!hasInternKeyword) {\n    return { internship: false };\n  }\n\n  const header = lower.split(\"¶\")[0] || \"\";\n  \n  // Explicitly check if the post says it's hiring interns/co-ops or offers an internship role\n  const isHiringInterns = \n    header.includes(\"intern\") || \n    lower.includes(\"internship position\") || \n    lower.includes(\"internships available\") || \n    lower.includes(\"looking for interns\") ||\n    lower.includes(\"summer intern\") ||\n    lower.includes(\"intern program\") ||\n    lower.includes(\"intern/co-op\") ||\n    lower.includes(\"intern or\") ||\n    lower.includes(\"as an intern\") ||\n    lower.includes(\"interns,\") ||\n    lower.includes(\" intern \") ||\n    lower.includes(\"internship application\");\n\n  // Exclude mentions that are merely listing qualification requirements (e.g., \"except for interns\")\n  if (lower.includes(\"except for interns\") || lower.includes(\"including co-ops and internships\") && !header.includes(\"intern\")) {\n    // Wait, let's verify if [company] has it in the header/title area: \"Full time, interns/co-ops\" -> header/type field.\n  }\n\n  // If \"except for interns\" is present, but the post explicitly includes interns/co-ops as an available type in the header (like [company]), it IS an internship.\n  if (lower.includes(\"except for interns\") && !header.includes(\"intern\")) {\n    return { internship: false };\n  }\n\n  // If the post mentions applying through an internship application or similar phrasing\n  if (lower.includes(\"internship application\")) {\n    return { internship: true };\n  }\n\n  return { internship: isHiringInterns };\n}",
+ "checks": [
+  "It is right for all 24 posts that you marked. The model never saw 12 of them.",
+  "2 of 3 independent repairs passed. They disagreed about 3 of 227 posts, and about 5 after correcting each other."
+ ],
+ "vote": {
+  "passed": 2,
+  "byDesign": 0,
+  "agreement": 0.9779735682819384,
+  "disputed": 3,
+  "modelCalls": 7,
+  "tokens": 37355,
+  "seconds": 13,
+  "attempts": [
+   {
+    "onHidden": false,
+    "passed": false
+   },
+   {
+    "onHidden": false,
+    "passed": true
+   },
+   {
+    "onHidden": true,
+    "passed": true
+   }
+  ]
+ },
+ "changedForThePerson": [
+  {
+   "id": "50720042",
+   "was": true,
+   "now": false
+  }
+ ],
+ "openForThePerson": {
+  "total": 5,
+  "examples": [
+   "50716855",
+   "50720042",
+   "50729361",
+   "50736914",
+   "50746669"
+  ]
+ },
+ "againstTheLabels": {
+  "oldRule": {
+   "saidInternship": 34,
+   "found": 10,
+   "wrong": 24,
+   "missed": [],
+   "postIds": [
+    "50716639",
+    "50716810",
+    "50716855",
+    "50717132",
+    "50717623",
+    "50718784",
+    "50718897",
+    "50719309",
+    "50720042",
+    "50723810",
+    "50723980",
+    "50724170",
+    "50725947",
+    "50726196",
+    "50728576",
+    "50729251",
+    "50729361",
+    "50733954",
+    "50734402",
+    "50734886",
+    "50736914",
+    "50737644",
+    "50737649",
+    "50741134",
+    "50743521",
+    "50746669",
+    "50756603",
+    "50797945",
+    "50799046",
+    "50813488",
+    "50836431",
+    "50838670",
+    "50895401",
+    "50922007"
+   ]
+  },
+  "ruleFixedByHand": {
+   "saidInternship": 8,
+   "found": 8,
+   "wrong": 0,
+   "missed": [
+    "50716855",
+    "50729361"
+   ],
+   "postIds": [
+    "50716810",
+    "50719309",
+    "50720042",
+    "50723980",
+    "50725947",
+    "50736914",
+    "50746669",
+    "50895401"
+   ]
+  },
+  "repair": {
+   "saidInternship": 9,
+   "found": 9,
+   "wrong": 0,
+   "missed": [
+    "50720042"
+   ],
+   "postIds": [
+    "50716810",
+    "50716855",
+    "50719309",
+    "50723980",
+    "50725947",
+    "50729361",
+    "50736914",
+    "50746669",
+    "50895401"
+   ]
+  }
+ },
+ "traceId": "68fca5291ed1410794dbb0828aca4ac6"
+}

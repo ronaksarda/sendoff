@@ -1,0 +1,2199 @@
+[
+ {
+  "id": "bf58824cb8",
+  "sentence": "As a Computer Science student with hands-on experience completing 200+ hours of open-source bug fixes and automated test suites, I'm eager to help write Semgrep rules and triage fuzzing crashes as your Application Security Intern.",
+  "runIds": [
+   "3752375b"
+  ]
+ },
+ {
+  "id": "e3ef477efb",
+  "sentence": "I would love to bring this systematic approach to tuning Prometheus alerts and managing your Kubernetes clusters using Terraform.",
+  "runIds": [
+   "f1de4349"
+  ]
+ },
+ {
+  "id": "29946f96ac",
+  "sentence": "Let's talk soon!",
+  "runIds": [
+   "b7abc10b"
+  ]
+ },
+ {
+  "id": "cb743706c3",
+  "sentence": "In my recent systems work, I instrumented multi-step CLI tools with structured logging and reduced P95 API latency by 38% through connection pooling.",
+  "runIds": [
+   "399e5f81"
+  ]
+ },
+ {
+  "id": "fe31496cf3",
+  "sentence": "I previously reduced P95 API latency by 38% on a high-throughput Node.js Express service using connection pooling and database indexing, and I'd love to bring that focus on performance and transactional integrity to your Spring Boot and Kafka settlement services.",
+  "runIds": [
+   "a7950486"
+  ]
+ },
+ {
+  "id": "30af6f8adc",
+  "sentence": "I love that Tidewater Maps tracks live tide and flood levels for 400 coastal towns.",
+  "runIds": [
+   "d1316bee"
+  ]
+ },
+ {
+  "id": "1f91f9b011",
+  "sentence": "As an Observability Intern candidate, I previously instrumented a multi-step CLI tool with OpenTelemetry spans and structured JSONL logs, and reduced P95 API latency by 38% using connection pooling.",
+  "runIds": [
+   "38c6a84a"
+  ]
+ },
+ {
+  "id": "c0fb03ceb2",
+  "sentence": "Turning long council meeting recordings into searchable minutes requires robust retrieval and fine-tuning pipelines.",
+  "runIds": [
+   "5084b2a2"
+  ]
+ },
+ {
+  "id": "6fa45d092c",
+  "sentence": "I can help resolve your open TypeScript bugs and expand Vitest coverage right away.",
+  "runIds": [
+   "5a0491cc"
+  ]
+ },
+ {
+  "id": "f50c6fc683",
+  "sentence": "In my systems work, I reduced P95 API latency by 38% through connection pooling and instrumented complex multi-step pipelines with structured metrics.",
+  "runIds": [
+   "b6bd2b9d"
+  ]
+ },
+ {
+  "id": "16cf2f2684",
+  "sentence": "I’d love to help harden your retry logic and queue throughput this internship.",
+  "runIds": [
+   "27ab60bf"
+  ]
+ },
+ {
+  "id": "a0535b03a9",
+  "sentence": "I would love to help extend your Django and PostgreSQL backend and build responsive front-end components.",
+  "runIds": [
+   "41a19eb1"
+  ]
+ },
+ {
+  "id": "3e30eea07f",
+  "sentence": "I love that your platform tracks live tide and flood levels across 400 coastal towns, providing vital real-time spatial data when communities need it most.",
+  "runIds": [
+   "8bb5031f"
+  ]
+ },
+ {
+  "id": "ced7c6cd13",
+  "sentence": "I saw that Granite Orchard powers booking systems for 1,200 independent farms, making rock-solid reliability essential.",
+  "runIds": [
+   "f1de4349"
+  ]
+ },
+ {
+  "id": "0f3912d5d4",
+  "sentence": "I would love to help optimize your character movement and synchronization pipelines for smooth multiplayer sessions.",
+  "runIds": [
+   "7a3126db"
+  ]
+ },
+ {
+  "id": "47953d19b4",
+  "sentence": "For your Observability Intern role, I can immediately help instrument your command-line tools with OpenTelemetry spans to pinpoint bottlenecks with high precision.",
+  "runIds": [
+   "c925d865"
+  ]
+ },
+ {
+  "id": "a41f88b7e0",
+  "sentence": "I would love to bring this focus on monitoring and performance tuning to help manage your Kubernetes clusters and refine Prometheus alerts.",
+  "runIds": [
+   "f4daf0a5"
+  ]
+ },
+ {
+  "id": "ed6dbe4ef8",
+  "sentence": "I'd love to build a high-performance optimization pass for your WebAssembly pipeline.",
+  "runIds": [
+   "b6bd2b9d"
+  ]
+ },
+ {
+  "id": "5468ef6c68",
+  "sentence": "I would love to help optimize your I2C drivers and low-power Rust firmware.",
+  "runIds": [
+   "3b57b1e3"
+  ]
+ },
+ {
+  "id": "9a8e8c5458",
+  "sentence": "I saw your work turning long council meeting recordings into searchable minutes, and I'd love to help build your retrieval pipelines.",
+  "runIds": [
+   "399e5f81"
+  ]
+ },
+ {
+  "id": "222e5bf5fe",
+  "sentence": "I recently completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites, and built a TypeScript webhook queue with SQLite persistence and exponential backoff retries.",
+  "runIds": [
+   "31dc3bb5"
+  ]
+ },
+ {
+  "id": "793792e330",
+  "sentence": "I would love to contribute by optimizing your database connection pools and routing efficiency.",
+  "runIds": [
+   "d5b9d096"
+  ]
+ },
+ {
+  "id": "c5a46843fd",
+  "sentence": "In my open-source work, I completed over 200 hours of TypeScript bug fixes and automated robust Vitest test suites, giving me a strong foundation in structured telemetry and precision diagnostics.",
+  "runIds": [
+   "8c65a3d3"
+  ]
+ },
+ {
+  "id": "17edbb22a9",
+  "sentence": "I can build and benchmark an automated pass testing pipeline to catch regression edge cases early.",
+  "runIds": [
+   "1379f3c2"
+  ]
+ },
+ {
+  "id": "93ca5316b2",
+  "sentence": "Openfield Labs maintains twelve open-source date and time libraries.",
+  "runIds": [
+   "72479217",
+   "a8cb9523"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "48c32a18f4",
+  "sentence": "During my academic projects and 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites, I've built strong backend foundations that I'd love to bring to your Java, Kotlin, Spring Boot, and Kafka stack.",
+  "runIds": [
+   "c151d2e6"
+  ]
+ },
+ {
+  "id": "6cbe67ed3b",
+  "sentence": "Northbank Transit plans bus trips for riders who need step-free routes.",
+  "runIds": [
+   "6886dbf4",
+   "5c03cc34"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "7223a99755",
+  "sentence": "With my background completing 200+ hours of software engineering work including rigorous testing and debugging, I am excited to help train PyTorch segmentation models and tune ONNX exports for your edge GPUs.",
+  "runIds": [
+   "4bd69cb4"
+  ]
+ },
+ {
+  "id": "140efae1ae",
+  "sentence": "I saw that Openfield Labs maintains twelve open-source date and time libraries.",
+  "runIds": [
+   "d776d191"
+  ]
+ },
+ {
+  "id": "fadf84c7e8",
+  "sentence": "For your Django and PostgreSQL trip planner, I'd love to help extend GraphQL endpoints and build robust PostGIS query handling.",
+  "runIds": [
+   "33cf9769"
+  ]
+ },
+ {
+  "id": "335f6f0e5b",
+  "sentence": "I love that your birdsong journal functions seamlessly without a cell signal.",
+  "runIds": [
+   "c47d4c40"
+  ]
+ },
+ {
+  "id": "6d9dc46d03",
+  "sentence": "Larkspur API serves public library catalogues to 90 reading apps.",
+  "runIds": [
+   "b997415f",
+   "98c54fdf"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "723098768a",
+  "sentence": "I have a strong background in systems engineering, having completed 200+ hours of open-source TypeScript bug fixes and automated test suites, and I am eager to apply those rigorous performance practices to your gameplay systems in C++ and Unreal Engine.",
+  "runIds": [
+   "7a3126db"
+  ]
+ },
+ {
+  "id": "40f7a8e832",
+  "sentence": "As a Computer Science student, I recently built a TypeScript webhook queue with SQLite persistence and exponential backoff retries, and reduced P95 API latency by 38% on an Express service using connection pooling.",
+  "runIds": [
+   "f8cbcdb8"
+  ]
+ },
+ {
+  "id": "628a87d9a4",
+  "sentence": "I was drawn to Harrow Kernel because of your focus on building ultra-low-power soil sensors that run for three years on two AA batteries.",
+  "runIds": [
+   "65aeb7ca"
+  ]
+ },
+ {
+  "id": "c76cd91204",
+  "sentence": "For my Data Engineering internship, I bring solid experience building automated testing pipelines, having completed over 200 hours of open-source TypeScript bug fixes and automated Vitest test suites.",
+  "runIds": [
+   "9e0fa0ba"
+  ]
+ },
+ {
+  "id": "60954ea165",
+  "sentence": "It’s exciting to see Larkspur API serving public library catalogues across 90 reading apps.",
+  "runIds": [
+   "d5b9d096"
+  ]
+ },
+ {
+  "id": "0a7b4e5ae7",
+  "sentence": "In my recent work, I built a TypeScript webhook queue featuring SQLite persistence and exponential backoff retries, and I also reduced P95 API latency by 38% on a Node.js Express service using connection pooling.",
+  "runIds": [
+   "27ab60bf"
+  ]
+ },
+ {
+  "id": "deb54ee5ed",
+  "sentence": "During my studies in Computer Science at State University, I completed 200+ hours of open-source bug fixes and rigorous automated testing, developing a strong foundation in reliable systems, debugging, and robust software engineering practices.",
+  "runIds": [
+   "65aeb7ca"
+  ]
+ },
+ {
+  "id": "3f6b4bdb89",
+  "sentence": "I'd like to help build SwiftUI screens for the offline birdsong journal.",
+  "runIds": [
+   "8a592e6b",
+   "776722b7"
+  ]
+ },
+ {
+  "id": "c65a90107b",
+  "sentence": "During my recent work completing over 200 hours of open-source TypeScript bug fixes and automated test suites, I built robust CI/CD pipelines and automated regression testing.",
+  "runIds": [
+   "f1de4349"
+  ]
+ },
+ {
+  "id": "d6278ffd92",
+  "sentence": "Could we chat next week?",
+  "runIds": [
+   "ca6aa92e"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "9fe7182057",
+  "sentence": "I love how Fernway cut missed clinic appointments by 18% with better reminder timing.",
+  "runIds": [
+   "9e0fa0ba"
+  ]
+ },
+ {
+  "id": "160e8f6ef8",
+  "sentence": "Copperline Games is making a co-op railway builder for up to eight players.",
+  "runIds": [
+   "a7fe4763",
+   "59db7f0a"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "5ae83bdc7f",
+  "sentence": "I saw that Openfield Labs maintains twelve open-source date and time libraries and is looking for help fixing TypeScript bugs and extending Vitest test suites.",
+  "runIds": [
+   "31dc3bb5"
+  ]
+ },
+ {
+  "id": "42da687120",
+  "sentence": "I'd like to help fix TypeScript bugs across public date and time repositories.",
+  "runIds": [
+   "a8cb9523"
+  ]
+ },
+ {
+  "id": "2d7346a99d",
+  "sentence": "I would love to help optimize your next sensor iteration.",
+  "runIds": [
+   "b7abc10b"
+  ]
+ },
+ {
+  "id": "de626575c4",
+  "sentence": "I'd love to chat about how I can contribute to your computer vision team this summer.",
+  "runIds": [
+   "8c82b4cd"
+  ]
+ },
+ {
+  "id": "a847e80251",
+  "sentence": "I'm excited to help build reliable Airflow pipelines, write dbt models in Snowflake, and maintain high data quality for clinic scheduling using SQL window functions.",
+  "runIds": [
+   "9e0fa0ba"
+  ]
+ },
+ {
+  "id": "cd5f4d91fd",
+  "sentence": "I read that Granite Orchard powers booking systems for 1,200 independent farms.",
+  "runIds": [
+   "a9f606b3"
+  ]
+ },
+ {
+  "id": "844a2d43cc",
+  "sentence": "I love that Openfield Labs maintains twelve open-source date and time libraries.",
+  "runIds": [
+   "355857ee"
+  ]
+ },
+ {
+  "id": "d452d55d6b",
+  "sentence": "As an open-source contributor with over 200 hours of TypeScript bug fixes and automated Vitest test suite extensions, I am excited to help maintain and scale your public repositories.",
+  "runIds": [
+   "355857ee"
+  ]
+ },
+ {
+  "id": "9e5971fc88",
+  "sentence": "In my systems work, I built and optimized high-performance components, reducing P95 latency by 38% through connection pooling and profiling.",
+  "runIds": [
+   "ca6aa92e"
+  ]
+ },
+ {
+  "id": "b761300e3a",
+  "sentence": "I saw you're building reliable webhook forwarding infrastructure for small online shops using TypeScript, queues, and SQLite storage.",
+  "runIds": [
+   "1ea00bef"
+  ]
+ },
+ {
+  "id": "7fe9416de7",
+  "sentence": "Are you free for a quick chat next week?",
+  "runIds": [
+   "8bb5031f",
+   "e4230c75"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "333965a9ba",
+  "sentence": "Could we schedule a brief chat this week?",
+  "runIds": [
+   "41a19eb1",
+   "27ab60bf"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "a74649ad59",
+  "sentence": "I can build an automated PR scanner prototype to catch common OAuth and token validation misconfigurations early in the pipeline.",
+  "runIds": [
+   "3752375b"
+  ]
+ },
+ {
+  "id": "e8a42ea81d",
+  "sentence": "I'd like to help lower response times in Node.js and Express services at Larkspur API.",
+  "runIds": [
+   "b997415f",
+   "98c54fdf"
+  ]
+ },
+ {
+  "id": "cb6d6b2265",
+  "sentence": "During my studies, I completed 200+ hours of open-source bug fixes and automated test suites, sharpening my debugging skills on edge logic.",
+  "runIds": [
+   "3b57b1e3"
+  ]
+ },
+ {
+  "id": "0e8183f8b7",
+  "sentence": "I can help build and test your clinic scheduling pipelines to keep appointment data reliable.",
+  "runIds": [
+   "ebcf1ab3"
+  ]
+ },
+ {
+  "id": "23e72fb98a",
+  "sentence": "Computer Science, 2027).",
+  "runIds": [
+   "0dcba3ed",
+   "1c93f3c2",
+   "6147c16b",
+   "17f21759",
+   "a7fe4763",
+   "93782fc9",
+   "379e028c",
+   "8a592e6b",
+   "90f1dc48",
+   "35cc0fdf",
+   "1d284339",
+   "6886dbf4",
+   "81cd4df6",
+   "b997415f",
+   "cc495de1",
+   "72479217",
+   "906f150d",
+   "5c5fdf34",
+   "211418be",
+   "c80a476f",
+   "59db7f0a",
+   "59eac810",
+   "a02fd783",
+   "776722b7",
+   "d5ea15b0",
+   "fded4b87",
+   "5a94d2b9",
+   "5c03cc34",
+   "7c127a42",
+   "98c54fdf",
+   "a68b4bd6",
+   "a8cb9523"
+  ]
+ },
+ {
+  "id": "2c30715cef",
+  "sentence": "I'd love to help optimize your retry engine and error handling queues this summer.",
+  "runIds": [
+   "1ea00bef"
+  ]
+ },
+ {
+  "id": "c17093ba28",
+  "sentence": "Since Tracewell Tools helps teams understand why build scripts run slowly, I'd love to contribute as an Observability Intern.",
+  "runIds": [
+   "8c65a3d3"
+  ]
+ },
+ {
+  "id": "e46aedb2be",
+  "sentence": "Would you be open to a short call?",
+  "runIds": [
+   "0dcba3ed",
+   "1c93f3c2",
+   "6147c16b",
+   "17f21759",
+   "a7fe4763",
+   "93782fc9",
+   "379e028c",
+   "8a592e6b",
+   "90f1dc48",
+   "35cc0fdf",
+   "1d284339",
+   "6886dbf4",
+   "81cd4df6",
+   "b997415f",
+   "cc495de1",
+   "72479217",
+   "906f150d",
+   "5c5fdf34",
+   "211418be",
+   "c80a476f",
+   "59db7f0a",
+   "59eac810",
+   "a02fd783",
+   "776722b7",
+   "d5ea15b0",
+   "fded4b87",
+   "5a94d2b9",
+   "5c03cc34",
+   "7c127a42",
+   "98c54fdf",
+   "a68b4bd6",
+   "a8cb9523"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "0c84c90e83",
+  "sentence": "Would you be open to a brief chat next week about how I can contribute to the iOS team?",
+  "runIds": [
+   "ec7adb70"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "5ee83ed2bb",
+  "sentence": "As a Computer Science student with strong hands-on experience in software engineering—including completing over 200 hours of rigorous open-source bug fixes and automated test suites—I am eager to contribute to your SwiftUI screens, offline sync, and accessibility features.",
+  "runIds": [
+   "92cbf476"
+  ]
+ },
+ {
+  "id": "317d791419",
+  "sentence": "Pebble Relay forwards webhooks for small online shops.",
+  "runIds": [
+   "81cd4df6",
+   "7c127a42"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "08a14ce83a",
+  "sentence": "I saw that Tracewell Tools helps teams understand why build scripts run slowly.",
+  "runIds": [
+   "580d87db"
+  ]
+ },
+ {
+  "id": "c41f6f38b0",
+  "sentence": "I love that your platform tracks live tide and flood levels across 400 coastal towns to keep communities informed.",
+  "runIds": [
+   "5e7c2fce"
+  ]
+ },
+ {
+  "id": "2d68bd97e0",
+  "sentence": "Basalt Security reviews pull requests for authentication mistakes before they merge.",
+  "runIds": [
+   "379e028c",
+   "a02fd783"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "1e1600ef18",
+  "sentence": "I'd love to help scale your settlement services and Kafka consumers.",
+  "runIds": [
+   "2fc51524"
+  ]
+ },
+ {
+  "id": "b6a864c760",
+  "sentence": "During my recent open-source work completing 200+ hours of bug fixes and automated test suites, I focused on robust validation and secure coding patterns.",
+  "runIds": [
+   "99280450"
+  ]
+ },
+ {
+  "id": "c09d9c5c06",
+  "sentence": "As a Computer Science student with backend experience, I build reliable asynchronous services and optimize data pipelines.",
+  "runIds": [
+   "a7950486"
+  ]
+ },
+ {
+  "id": "1148066705",
+  "sentence": "As a Computer Science student at State University, I have spent 200+ hours building robust TypeScript applications, writing automated Vitest test suites, and optimizing component performance.",
+  "runIds": [
+   "8bb5031f"
+  ]
+ },
+ {
+  "id": "763040f131",
+  "sentence": "I'd like to help write a register allocator test suite and study generated assembly.",
+  "runIds": [
+   "1d284339"
+  ]
+ },
+ {
+  "id": "ae77d7bdd5",
+  "sentence": "I saw that Lumen Ledger settles invoices between small wholesalers within one business day, which requires reliable backend settlement pipelines.",
+  "runIds": [
+   "e7b14b75"
+  ]
+ },
+ {
+  "id": "ad930b65a7",
+  "sentence": "I completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites.",
+  "runIds": [
+   "0dcba3ed",
+   "6147c16b",
+   "17f21759",
+   "379e028c",
+   "8a592e6b",
+   "1d284339",
+   "72479217",
+   "c80a476f",
+   "59db7f0a",
+   "a02fd783",
+   "a8cb9523"
+  ],
+  "preset": "supported"
+ },
+ {
+  "id": "0c9eb2f227",
+  "sentence": "Are you free for a quick call next week?",
+  "runIds": [
+   "c151d2e6",
+   "399e5f81"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "696ccf5408",
+  "sentence": "I love how you cut missed clinic appointments by 18% with smarter reminder timing.",
+  "runIds": [
+   "5c809132"
+  ]
+ },
+ {
+  "id": "14795119a4",
+  "sentence": "I saw that Basalt Security reviews pull requests for authentication mistakes before they merge.",
+  "runIds": [
+   "99280450",
+   "3752375b",
+   "f213c764"
+  ]
+ },
+ {
+  "id": "b65e068c9d",
+  "sentence": "I'd like to help build the settlement services and transaction processing pipelines.",
+  "runIds": [
+   "5c5fdf34"
+  ]
+ },
+ {
+  "id": "59df009b2c",
+  "sentence": "As a Computer Science student at State University graduating in 2027, I previously built a TypeScript webhook queue featuring SQLite persistence and exponential backoff retries, while reducing P95 API latency by 38% on a Node.js Express service.",
+  "runIds": [
+   "1ea00bef"
+  ]
+ },
+ {
+  "id": "cedc20e9c8",
+  "sentence": "I'd love to help improve your evaluation sets and retrieval workflows as your next Machine Learning Intern.",
+  "runIds": [
+   "5d75b027"
+  ]
+ },
+ {
+  "id": "7b375348e8",
+  "sentence": "For your platform intern role, I can help tune Node.js and Express services to lower response times and optimize database connection pools.",
+  "runIds": [
+   "ddac49cb"
+  ]
+ },
+ {
+  "id": "38643c6954",
+  "sentence": "Are you available for a brief chat next week?",
+  "runIds": [
+   "65aeb7ca",
+   "4072e53a",
+   "5aec19af",
+   "3752375b",
+   "92cbf476",
+   "d5b9d096",
+   "3b57b1e3",
+   "7a3126db",
+   "4b1e5066",
+   "38c6a84a"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "bfbf9656f4",
+  "sentence": "I saw your mission to help engineering teams understand why build scripts are slow.",
+  "runIds": [
+   "38c6a84a"
+  ]
+ },
+ {
+  "id": "a15878d4d9",
+  "sentence": "I love that Meadowlark Mobile builds a birdsong journal that works seamlessly without a phone signal.",
+  "runIds": [
+   "92cbf476"
+  ]
+ },
+ {
+  "id": "b00c29ff25",
+  "sentence": "In my recent infrastructure work, I built a TypeScript webhook queue with SQLite persistence and exponential backoff retries, and instrumented multi-step CLI tools with structured JSONL logs and OpenTelemetry spans to ensure high reliability.",
+  "runIds": [
+   "e4230c75"
+  ]
+ },
+ {
+  "id": "a0bc11ec17",
+  "sentence": "I'd love to chat about how I can contribute as your Machine Learning Intern.",
+  "runIds": [
+   "399e5f81"
+  ]
+ },
+ {
+  "id": "32a3091af9",
+  "sentence": "I'd like to help test PyTorch segmentation models for drone photos.",
+  "runIds": [
+   "6147c16b"
+  ]
+ },
+ {
+  "id": "5e2fcaa75e",
+  "sentence": "I'd like to build gameplay features for the co-op railway builder.",
+  "runIds": [
+   "a7fe4763"
+  ]
+ },
+ {
+  "id": "ce6f7a1f16",
+  "sentence": "While my background is in backend systems and performance optimization—such as reducing P95 API latency by 38% via connection pooling and instrumenting systems with structured metrics—I am eager to apply my profiling and systems optimization skills to C++ gameplay code and character movement.",
+  "runIds": [
+   "1b8b2328"
+  ]
+ },
+ {
+  "id": "3f4283e486",
+  "sentence": "I'd like to help build accessible map layers with Mapbox GL for coastal flood levels.",
+  "runIds": [
+   "17f21759"
+  ]
+ },
+ {
+  "id": "654b8d3d68",
+  "sentence": "Slipstream Compilers makes a compiler that shrinks WebAssembly binaries by a third.",
+  "runIds": [
+   "1d284339",
+   "5a94d2b9"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "f79ff5ad42",
+  "sentence": "For your SLM LoRA workflows, I can help build reproducible evaluation harnesses to test retrieval accuracy.",
+  "runIds": [
+   "5084b2a2"
+  ]
+ },
+ {
+  "id": "b18b6366ca",
+  "sentence": "I saw you map storm damage on roofs from drone photos in under ten minutes.",
+  "runIds": [
+   "8c82b4cd"
+  ]
+ },
+ {
+  "id": "0675178721",
+  "sentence": "I'd like to help build accessible map layers with Mapbox GL at Tidewater Maps.",
+  "runIds": [
+   "c80a476f"
+  ]
+ },
+ {
+  "id": "5a604af642",
+  "sentence": "I'd love to help automate your Terraform workflows and reduce alert noise.",
+  "runIds": [
+   "e4230c75"
+  ]
+ },
+ {
+  "id": "7fd186dda3",
+  "sentence": "I would love to bring that same reliability focus to your SwiftUI screens and Core Data sync.",
+  "runIds": [
+   "c47d4c40"
+  ]
+ },
+ {
+  "id": "d8984d23b4",
+  "sentence": "I would love to help optimize your Mapbox GL layers and Chrome DevTools rendering performance for your coastal mapping platform.",
+  "runIds": [
+   "d1316bee"
+  ]
+ },
+ {
+  "id": "01e9a5e8e9",
+  "sentence": "I love that Northbank Transit plans bus trips for riders who need step-free routes.",
+  "runIds": [
+   "33cf9769",
+   "f8cbcdb8"
+  ]
+ },
+ {
+  "id": "0ce1e99df1",
+  "sentence": "I'd like to improve webhook delivery performance for small online shops using TypeScript.",
+  "runIds": [
+   "7c127a42"
+  ]
+ },
+ {
+  "id": "20e59e2c25",
+  "sentence": "I saw that Slipstream Compilers shrinks WebAssembly binaries by a third.",
+  "runIds": [
+   "b6bd2b9d"
+  ]
+ },
+ {
+  "id": "2065bf64ba",
+  "sentence": "I’d love to chat about how I can contribute to your settlement pipeline.",
+  "runIds": [
+   "c151d2e6"
+  ]
+ },
+ {
+  "id": "de0100929a",
+  "sentence": "Are you free for a brief chat next Tuesday?",
+  "runIds": [
+   "5e3504bb"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "9bcbd9f59d",
+  "sentence": "I'd like to help improve webhook delivery reliability for your users.",
+  "runIds": [
+   "81cd4df6"
+  ]
+ },
+ {
+  "id": "ed805fd7d8",
+  "sentence": "Could we schedule a brief call next week?",
+  "runIds": [
+   "5e7c2fce"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "72bd68376b",
+  "sentence": "I would love to contribute as your Frontend Intern this season.",
+  "runIds": [
+   "8bb5031f"
+  ]
+ },
+ {
+  "id": "7ea513d6ee",
+  "sentence": "I saw that you host booking systems for 1,200 independent farms and need a Site Reliability Intern to manage Kubernetes clusters and tune Prometheus alerts.",
+  "runIds": [
+   "e4230c75"
+  ]
+ },
+ {
+  "id": "8284b2c3b1",
+  "sentence": "As a Computer Science student with experience completing 200+ hours of open-source TypeScript bug fixes and automated test suites, I am eager to help tune Prometheus alerts, manage Terraform-driven Kubernetes clusters, and support high-uptime infrastructure.",
+  "runIds": [
+   "a9f606b3"
+  ]
+ },
+ {
+  "id": "ede23d8565",
+  "sentence": "I can bring this rigor to fine-tuning small language models with LoRA and setting up pgvector.",
+  "runIds": [
+   "399e5f81"
+  ]
+ },
+ {
+  "id": "21ce030703",
+  "sentence": "I am eager to bring this engineering discipline to building SwiftUI interfaces and robust offline data sync for your iOS app.",
+  "runIds": [
+   "ec7adb70"
+  ]
+ },
+ {
+  "id": "7983d3c0e1",
+  "sentence": "In my recent open-source work, I completed 200+ hours of TypeScript bug fixes and automated test suites, building high-performance UIs with clean state management.",
+  "runIds": [
+   "5e7c2fce"
+  ]
+ },
+ {
+  "id": "525c88c6c1",
+  "sentence": "I'm excited by your work fine-tuning small language models and building retrieval pipelines.",
+  "runIds": [
+   "5d75b027"
+  ]
+ },
+ {
+  "id": "efed5abd61",
+  "sentence": "As a Computer Science student who has completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites, I am excited about your Open Source Intern role.",
+  "runIds": [
+   "d776d191"
+  ]
+ },
+ {
+  "id": "20b161e556",
+  "sentence": "As a Computer Science student who completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites, I am eager to help lower response times in your Node.js and Express services.",
+  "runIds": [
+   "d5b9d096"
+  ]
+ },
+ {
+  "id": "e1ccf73500",
+  "sentence": "Let’s chat next week about how I can contribute as your Frontend Intern.",
+  "runIds": [
+   "d1316bee"
+  ]
+ },
+ {
+  "id": "19704120e0",
+  "sentence": "I'd like to write Semgrep rules to catch authentication flaws during pull request reviews.",
+  "runIds": [
+   "a02fd783"
+  ]
+ },
+ {
+  "id": "947ca49802",
+  "sentence": "During my academic projects, I built robust offline data persistence layers and automated test suites, completing over 200 hours of development and rigorous bug fixing.",
+  "runIds": [
+   "c47d4c40"
+  ]
+ },
+ {
+  "id": "c4154d2827",
+  "sentence": "I know Lumen Ledger settles invoices between small wholesalers within one business day, requiring robust settlement services and reliable messaging.",
+  "runIds": [
+   "c151d2e6"
+  ]
+ },
+ {
+  "id": "b4be2aaaeb",
+  "sentence": "When are you free for a brief chat?",
+  "runIds": [
+   "c47d4c40"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "6b363c1f3d",
+  "sentence": "I would love to help add robust OpenTelemetry spans and structured logs to your command-line tools.",
+  "runIds": [
+   "38c6a84a"
+  ]
+ },
+ {
+  "id": "a755ea0125",
+  "sentence": "During my recent academic and open-source work, I completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites.",
+  "runIds": [
+   "ddac49cb"
+  ]
+ },
+ {
+  "id": "7450a5a5de",
+  "sentence": "I would love to build a lightweight incident-response runbook automation script to help your team streamline blameless reviews.",
+  "runIds": [
+   "a9f606b3"
+  ]
+ },
+ {
+  "id": "304b729860",
+  "sentence": "I saw that Openfield Labs maintains twelve open-source date and time libraries, and I would love to contribute as your Open Source Intern.",
+  "runIds": [
+   "5a0491cc"
+  ]
+ },
+ {
+  "id": "2ac8c97385",
+  "sentence": "I would love to build out rich OpenTelemetry tracing and structured logs for your command-line tooling.",
+  "runIds": [
+   "8c65a3d3"
+  ]
+ },
+ {
+  "id": "ce1f56583d",
+  "sentence": "Are you free for a brief chat this week?",
+  "runIds": [
+   "5a0491cc",
+   "5d75b027"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "9cb571ab4c",
+  "sentence": "In my recent work, I built a TypeScript webhook queue with SQLite persistence and automated test suites, and reduced P95 API latency by 38% on an Express service using connection pooling.",
+  "runIds": [
+   "725c1d0c"
+  ]
+ },
+ {
+  "id": "00ce4065b0",
+  "sentence": "I'd like to build Airflow pipelines for clinic scheduling data.",
+  "runIds": [
+   "93782fc9"
+  ]
+ },
+ {
+  "id": "99281d0353",
+  "sentence": "I'm excited about the Compiler Engineering Intern role to help write register allocator test suites and study generated assembly in C++ and Haskell.",
+  "runIds": [
+   "b6bd2b9d"
+  ]
+ },
+ {
+  "id": "d307bf7ee5",
+  "sentence": "I saw you are looking for a Full Stack Intern to extend your Django and PostgreSQL trip planner for step-free routes.",
+  "runIds": [
+   "725c1d0c"
+  ]
+ },
+ {
+  "id": "c31cb41224",
+  "sentence": "With experience building automated testing suites across 200+ hours of software engineering projects, I can help train robust PyTorch segmentation models and optimize ONNX exports for edge GPUs to keep processing fast and reliable.",
+  "runIds": [
+   "4072e53a"
+  ]
+ },
+ {
+  "id": "b46f3e8941",
+  "sentence": "Would you be open to a quick chat next week?",
+  "runIds": [
+   "75bc7ffa",
+   "4eb7ca8c",
+   "1ea00bef",
+   "7a7e9c97"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "97071ac9a4",
+  "sentence": "Meadowlark Mobile makes a birdsong journal that works without a phone signal.",
+  "runIds": [
+   "8a592e6b",
+   "776722b7"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "866c07a3b3",
+  "sentence": "I'd like to help extend Vitest test suites at Openfield Labs.",
+  "runIds": [
+   "72479217"
+  ]
+ },
+ {
+  "id": "fd2ade08b8",
+  "sentence": "I was drawn to Harrow Kernel's work building soil sensors that run for three years on two AA batteries.",
+  "runIds": [
+   "df8c8a10"
+  ]
+ },
+ {
+  "id": "9216daac29",
+  "sentence": "Quillfeather AI turns long council meeting recordings into searchable minutes.",
+  "runIds": [
+   "35cc0fdf",
+   "fded4b87"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "7a98bc0998",
+  "sentence": "I would love to bring these backend skills to help extend your Django and PostgreSQL trip planner and add GraphQL endpoints.",
+  "runIds": [
+   "f8cbcdb8"
+  ]
+ },
+ {
+  "id": "2db075ab46",
+  "sentence": "Though my background includes building a TypeScript webhook queue and reducing P95 API latency by 38%, I am eager to apply rigorous systems thinking to your low-power sensor firmware and I2C driver debugging in Rust.",
+  "runIds": [
+   "b7abc10b"
+  ]
+ },
+ {
+  "id": "a7123dd260",
+  "sentence": "In my recent work, I reduced P95 API latency by 38% on a Node.js Express service using connection pooling and instrumented multi-step CLI tools with structured JSONL logs.",
+  "runIds": [
+   "f4daf0a5"
+  ]
+ },
+ {
+  "id": "f4beb21467",
+  "sentence": "Fernway Health cut missed clinic appointments by 18% with better reminder timing.",
+  "runIds": [
+   "93782fc9",
+   "59eac810"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "b701c9f6dc",
+  "sentence": "Are you available for a brief chat next Tuesday?",
+  "runIds": [
+   "2fc51524"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "9a0938abd0",
+  "sentence": "Tidewater Maps shows live tide and flood levels for 400 coastal towns.",
+  "runIds": [
+   "17f21759",
+   "c80a476f"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "938c7524ce",
+  "sentence": "My technical background includes building robust performance-tuned pipelines and automated test suites, and I am excited to apply my skills to training PyTorch segmentation models and tuning ONNX exports for your edge GPUs.",
+  "runIds": [
+   "8c82b4cd"
+  ]
+ },
+ {
+  "id": "2ba273b6d3",
+  "sentence": "As a Computer Science student at State University who has completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites, I am eager to contribute to your data engineering stack.",
+  "runIds": [
+   "ebcf1ab3"
+  ]
+ },
+ {
+  "id": "39a8ef37e3",
+  "sentence": "I’d love to help tune Larkspur’s database pools and lower response times for your library catalogue endpoints.",
+  "runIds": [
+   "5e3504bb"
+  ]
+ },
+ {
+  "id": "036b696db2",
+  "sentence": "At State University, I built resilient backend systems and structured data logging—such as implementing a TypeScript webhook queue with SQLite persistence and exponential backoff retries.",
+  "runIds": [
+   "0508bb91"
+  ]
+ },
+ {
+  "id": "f6b1cfdda0",
+  "sentence": "Are you available for a brief chat next week to discuss how I can contribute as your Computer Vision Intern?",
+  "runIds": [
+   "4bd69cb4"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "a9c8c38af4",
+  "sentence": "Building an eight-player co-op railway builder like the one you are crafting sounds like a fantastic engineering challenge, especially with your focus on netcode prediction and C++ Unreal Engine performance.",
+  "runIds": [
+   "75bc7ffa"
+  ]
+ },
+ {
+  "id": "ed7063db25",
+  "sentence": "I'd like to build GraphQL endpoints for the Django and PostgreSQL trip planner.",
+  "runIds": [
+   "6886dbf4"
+  ]
+ },
+ {
+  "id": "5e03c34c4a",
+  "sentence": "I built a TypeScript webhook queue with SQLite persistence and exponential backoff retries.",
+  "runIds": [
+   "1c93f3c2",
+   "a7fe4763",
+   "93782fc9",
+   "35cc0fdf",
+   "6886dbf4",
+   "81cd4df6",
+   "906f150d",
+   "5c5fdf34",
+   "211418be",
+   "59eac810",
+   "776722b7",
+   "d5ea15b0",
+   "fded4b87",
+   "5a94d2b9",
+   "5c03cc34",
+   "7c127a42"
+  ],
+  "preset": "supported"
+ },
+ {
+  "id": "ec31cd6583",
+  "sentence": "I would love to help write Semgrep rules and triage fuzzing crashes as your Application Security Intern, bringing my background in rigorous testing and automation.",
+  "runIds": [
+   "4b1e5066"
+  ]
+ },
+ {
+  "id": "c96e7d737c",
+  "sentence": "I'd like to help add OpenTelemetry spans and structured logs to command-line tools.",
+  "runIds": [
+   "cc495de1"
+  ]
+ },
+ {
+  "id": "b270e0af5d",
+  "sentence": "Let's schedule a brief chat to discuss how I can support your computer vision team this term.",
+  "runIds": [
+   "ddc8ac1a"
+  ]
+ },
+ {
+  "id": "39916ba6e7",
+  "sentence": "Building an 8-player co-op railway builder sounds like a fantastic technical challenge, especially when tuning netcode prediction and frame times.",
+  "runIds": [
+   "7a3126db"
+  ]
+ },
+ {
+  "id": "7ef4b19237",
+  "sentence": "Could we schedule a brief chat next week?",
+  "runIds": [
+   "33cf9769",
+   "a9f606b3"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "99e802e05b",
+  "sentence": "As a CS student interested in API performance, I recently reduced P95 API latency by 38% on a Node.js Express service using connection pooling.",
+  "runIds": [
+   "1ce885b8"
+  ]
+ },
+ {
+  "id": "1892fb9044",
+  "sentence": "During my academic projects, I built robust test suites and optimized backend code, completing 200+ hours of automated testing and bug fixes.",
+  "runIds": [
+   "75bc7ffa"
+  ]
+ },
+ {
+  "id": "d14cd4a01d",
+  "sentence": "I would love to help you build reliable, offline-first iOS experiences.",
+  "runIds": [
+   "92cbf476"
+  ]
+ },
+ {
+  "id": "f9e4e3c755",
+  "sentence": "I saw that Larkspur serves public library catalogues to 90 reading apps.",
+  "runIds": [
+   "1ce885b8"
+  ]
+ },
+ {
+  "id": "c5f2c9119b",
+  "sentence": "I'd like to add OpenTelemetry spans to command-line tools.",
+  "runIds": [
+   "a68b4bd6"
+  ]
+ },
+ {
+  "id": "d8195a477d",
+  "sentence": "In my recent backend work, I reduced P95 API latency by 38% on a Node.js Express service using optimized database connection pooling, and built a TypeScript webhook queue with exponential backoff retries.",
+  "runIds": [
+   "5e3504bb"
+  ]
+ },
+ {
+  "id": "044518a348",
+  "sentence": "I'd love to help improve your retry backoff and queue reliability.",
+  "runIds": [
+   "45b6939c"
+  ]
+ },
+ {
+  "id": "8a4212688c",
+  "sentence": "I'd like to build firmware for the battery-powered soil sensors.",
+  "runIds": [
+   "906f150d"
+  ]
+ },
+ {
+  "id": "80979b8b39",
+  "sentence": "I would love to help optimize your Rust firmware and I2C drivers on real hardware.",
+  "runIds": [
+   "65aeb7ca"
+  ]
+ },
+ {
+  "id": "1a33b43669",
+  "sentence": "I can help build and test your transaction settlement services.",
+  "runIds": [
+   "e7b14b75"
+  ]
+ },
+ {
+  "id": "8cba900659",
+  "sentence": "I saw you turn long council meeting recordings into searchable minutes.",
+  "runIds": [
+   "7a7e9c97",
+   "5d75b027"
+  ]
+ },
+ {
+  "id": "20e5d46e6c",
+  "sentence": "I'm Alex Rivera, a student at State University (B.S.",
+  "runIds": [
+   "0dcba3ed",
+   "1c93f3c2",
+   "6147c16b",
+   "17f21759",
+   "a7fe4763",
+   "93782fc9",
+   "379e028c",
+   "8a592e6b",
+   "90f1dc48",
+   "35cc0fdf",
+   "1d284339",
+   "6886dbf4",
+   "81cd4df6",
+   "b997415f",
+   "cc495de1",
+   "72479217",
+   "906f150d",
+   "5c5fdf34",
+   "211418be",
+   "c80a476f",
+   "59db7f0a",
+   "59eac810",
+   "a02fd783",
+   "776722b7",
+   "d5ea15b0",
+   "fded4b87",
+   "5a94d2b9",
+   "5c03cc34",
+   "7c127a42",
+   "98c54fdf",
+   "a68b4bd6",
+   "a8cb9523"
+  ]
+ },
+ {
+  "id": "9ff0a1ab1a",
+  "sentence": "I'd love to bring this focus on reliability to your clinic scheduling analytics.",
+  "runIds": [
+   "0508bb91"
+  ]
+ },
+ {
+  "id": "ba2d43d470",
+  "sentence": "As a computer science student experienced in C++ and automated testing—having completed over 200 hours of open-source bug fixes and test suite developments—I would love to help implement LLVM optimization passes and write robust test suites for your register allocator.",
+  "runIds": [
+   "1379f3c2"
+  ]
+ },
+ {
+  "id": "ddb0e0be3d",
+  "sentence": "Are you available for a quick chat next week?",
+  "runIds": [
+   "b6bd2b9d",
+   "45b6939c",
+   "1b8b2328",
+   "0508bb91",
+   "6417746c"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "ea209bccce",
+  "sentence": "Previously, I completed 200+ hours of open-source TypeScript bug fixes and automated test suites, and I can hit the ground running on your GraphQL endpoints and usability testing.",
+  "runIds": [
+   "41a19eb1"
+  ]
+ },
+ {
+  "id": "c67182cf85",
+  "sentence": "Building soil sensors that last three years on two AA batteries demands meticulous power optimization, which aligns with my systems work.",
+  "runIds": [
+   "3b57b1e3"
+  ]
+ },
+ {
+  "id": "ef4c082644",
+  "sentence": "I'd like to help build Airflow pipelines and dbt models in Snowflake for clinic scheduling.",
+  "runIds": [
+   "59eac810"
+  ]
+ },
+ {
+  "id": "26caf833c9",
+  "sentence": "I can immediately jump in to triage TypeScript issues and expand your Vitest coverage across your repositories.",
+  "runIds": [
+   "d776d191"
+  ]
+ },
+ {
+  "id": "5911098996",
+  "sentence": "I would love to help keep your railway simulation smooth at scale.",
+  "runIds": [
+   "1b8b2328"
+  ]
+ },
+ {
+  "id": "65fb6148b9",
+  "sentence": "Would you be open to a brief chat next week?",
+  "runIds": [
+   "d776d191",
+   "df8c8a10",
+   "e7b14b75",
+   "725c1d0c",
+   "ddac49cb",
+   "1ce885b8"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "314997bcda",
+  "sentence": "Do you have 10 minutes next week to chat?",
+  "runIds": [
+   "31dc3bb5"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "4f75835aa4",
+  "sentence": "I can help build out efficient inference preprocessing pipelines for your drone imagery workflows.",
+  "runIds": [
+   "ddc8ac1a"
+  ]
+ },
+ {
+  "id": "3880d28667",
+  "sentence": "I saw that Osprey Imaging maps storm damage on roofs from drone photos in under ten minutes.",
+  "runIds": [
+   "ddc8ac1a",
+   "4bd69cb4"
+  ]
+ },
+ {
+  "id": "9cadf74943",
+  "sentence": "I’d love to bring this experience to Larkspur to tune your database connection pools and lower response times.",
+  "runIds": [
+   "1ce885b8"
+  ]
+ },
+ {
+  "id": "d990a721dc",
+  "sentence": "I can immediately start squashing open issues and expanding test coverage across your libraries.",
+  "runIds": [
+   "355857ee"
+  ]
+ },
+ {
+  "id": "0d74b3b8a7",
+  "sentence": "I would love to bring this rigorous debugging and systems mindset to your gameplay programming internship team to help maintain snappy frame times under heavy multiplayer load.",
+  "runIds": [
+   "75bc7ffa"
+  ]
+ },
+ {
+  "id": "16f9d89941",
+  "sentence": "I'd like to build resilient payment settlement services and invoice queues for Lumen Ledger.",
+  "runIds": [
+   "1c93f3c2"
+  ]
+ },
+ {
+  "id": "59ade42c1c",
+  "sentence": "I saw that Granite Orchard hosts booking systems for 1,200 independent farms, where keeping infrastructure robust and reliable is critical.",
+  "runIds": [
+   "f4daf0a5"
+  ]
+ },
+ {
+  "id": "b47f8e73b0",
+  "sentence": "I was drawn to how Osprey Imaging maps storm damage on roofs from drone photos in under ten minutes.",
+  "runIds": [
+   "4072e53a"
+  ]
+ },
+ {
+  "id": "81693ac33c",
+  "sentence": "I am comfortable with C++, performance analysis, and automated test suites, making me ready to contribute to your LLVM optimization passes and register allocator tests.",
+  "runIds": [
+   "ca6aa92e"
+  ]
+ },
+ {
+  "id": "49e55c7877",
+  "sentence": "I am eager to help protect OAuth flows and secure the developer workflow.",
+  "runIds": [
+   "f213c764"
+  ]
+ },
+ {
+  "id": "1a749c76ba",
+  "sentence": "I reduced P95 API latency by 38% on a Node.js Express service using connection pooling.",
+  "runIds": [
+   "b997415f",
+   "98c54fdf"
+  ],
+  "preset": "supported"
+ },
+ {
+  "id": "dfcfdee4ff",
+  "sentence": "I’d love to contribute as a Backend Intern this season.",
+  "runIds": [
+   "6417746c"
+  ]
+ },
+ {
+  "id": "b02aaf4b54",
+  "sentence": "I'd like to build PyTorch segmentation models for storm damage mapping on roof drone photos.",
+  "runIds": [
+   "211418be"
+  ]
+ },
+ {
+  "id": "831ab2a85a",
+  "sentence": "As a Computer Science student at State University, I focus on building reliable software systems, including instrumenting multi-step CLI tools with structured JSONL logs and automated test suites.",
+  "runIds": [
+   "df8c8a10"
+  ]
+ },
+ {
+  "id": "571f383229",
+  "sentence": "Would you be open to a quick chat this week?",
+  "runIds": [
+   "5084b2a2",
+   "f8cbcdb8",
+   "8c65a3d3",
+   "a7950486",
+   "c925d865"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "73a939c1a1",
+  "sentence": "While my background centers on robust backend services—such as building a TypeScript webhook queue with SQLite persistence and reducing P95 API latency by 38% via connection pooling—I am eager to bring that same reliability focus to your iOS internship to help implement Core Data sync and SwiftUI views.",
+  "runIds": [
+   "2b904291"
+  ]
+ },
+ {
+  "id": "93ac9aaaf7",
+  "sentence": "I'm eager to help write robust firmware and debug I2C drivers for your low-power hardware.",
+  "runIds": [
+   "df8c8a10"
+  ]
+ },
+ {
+  "id": "43ca5f7aec",
+  "sentence": "I saw you're building reliable webhook forwarding infrastructure for small online shops using TypeScript, with a focus on queues, retries, and SQLite storage.",
+  "runIds": [
+   "27ab60bf"
+  ]
+ },
+ {
+  "id": "efa76daae5",
+  "sentence": "I saw that Pebble Relay builds reliable webhook forwarding infrastructure with TypeScript and SQLite for small online shops.",
+  "runIds": [
+   "6417746c"
+  ]
+ },
+ {
+  "id": "937fdccdb3",
+  "sentence": "Could we schedule a quick call next week to discuss how I can support your reliability goals this summer?",
+  "runIds": [
+   "f1de4349"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "859b6409ce",
+  "sentence": "Would you be open to a quick chat next week about the Site Reliability Intern role?",
+  "runIds": [
+   "f4daf0a5"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "7f390e44ac",
+  "sentence": "Let’s connect on a brief call this week.",
+  "runIds": [
+   "1379f3c2"
+  ]
+ },
+ {
+  "id": "9d72bda601",
+  "sentence": "I would love to help you push WebAssembly performance even further this internship.",
+  "runIds": [
+   "ca6aa92e"
+  ]
+ },
+ {
+  "id": "aa87bcb415",
+  "sentence": "I bring strong experience completing 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites.",
+  "runIds": [
+   "e7b14b75"
+  ]
+ },
+ {
+  "id": "b959586a7b",
+  "sentence": "As a Computer Science student with experience completing 200+ hours of open-source bug fixes and automated test suites, I would love to contribute by writing robust Semgrep rules and triaging fuzzing crashes.",
+  "runIds": [
+   "f213c764"
+  ]
+ },
+ {
+  "id": "0305a06b25",
+  "sentence": "I bring strong experience in TypeScript development, completing 200+ hours of open-source bug fixes and automated Vitest test suites, plus experience reducing P95 API latency by 38% on backend services.",
+  "runIds": [
+   "d1316bee"
+  ]
+ },
+ {
+  "id": "9e2b82979d",
+  "sentence": "In my open-source work, I completed 200+ hours of bug fixes and automated test suites, bringing rigorous engineering discipline to complex codebases.",
+  "runIds": [
+   "7a7e9c97"
+  ]
+ },
+ {
+  "id": "0e7a878948",
+  "sentence": "I'd love to help build and optimize your Snowflake dbt models and Airflow DAGs for clinic scheduling data.",
+  "runIds": [
+   "5c809132"
+  ]
+ },
+ {
+  "id": "adcb3b8474",
+  "sentence": "I was drawn to Slipstream because of your work shrinking WebAssembly binaries by a third.",
+  "runIds": [
+   "d82bab89",
+   "ca6aa92e"
+  ]
+ },
+ {
+  "id": "a31e937778",
+  "sentence": "Building a co-op railway builder for up to eight players sounds like a fantastic engineering challenge, especially handling netcode prediction and frame-time profiling in Unreal Engine.",
+  "runIds": [
+   "1b8b2328"
+  ]
+ },
+ {
+  "id": "9f8b488bda",
+  "sentence": "I saw that Larkspur API serves public library catalogues to 90 reading apps.",
+  "runIds": [
+   "ddac49cb"
+  ]
+ },
+ {
+  "id": "3564f37a4c",
+  "sentence": "Could we schedule a quick call next week?",
+  "runIds": [
+   "d82bab89"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "d2fd51c176",
+  "sentence": "Could we schedule a brief chat next week to discuss how I can help?",
+  "runIds": [
+   "f213c764"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "99f0864c54",
+  "sentence": "During my open-source work completing 200+ hours of TypeScript bug fixes and automated test suites, I focused heavily on catching edge-case bugs early in the pipeline.",
+  "runIds": [
+   "4b1e5066"
+  ]
+ },
+ {
+  "id": "264e510781",
+  "sentence": "I love that Lumen Ledger settles invoices between small wholesalers within one business day.",
+  "runIds": [
+   "2fc51524"
+  ]
+ },
+ {
+  "id": "a4a909c427",
+  "sentence": "I’ve built robust TypeScript services with SQLite persistence and exponential backoff retries.",
+  "runIds": [
+   "1ce885b8"
+  ]
+ },
+ {
+  "id": "1431335eda",
+  "sentence": "I was drawn to Slipstream Compilers because shrinking WebAssembly binaries by a third directly tackles real-world payload bottlenecks.",
+  "runIds": [
+   "1379f3c2"
+  ]
+ },
+ {
+  "id": "a98334e57c",
+  "sentence": "I am excited to bring this experience to your public repositories.",
+  "runIds": [
+   "5a0491cc"
+  ]
+ },
+ {
+  "id": "9f621eae9b",
+  "sentence": "During my computer science studies, I built robust client-side software and maintained automated testing suites across 200+ hours of development work.",
+  "runIds": [
+   "ec7adb70"
+  ]
+ },
+ {
+  "id": "f1ffb5f5cb",
+  "sentence": "As a Computer Science student experienced in building robust Python and SQL data pipelines with automated testing, I'm excited about your Data Engineering Intern opening.",
+  "runIds": [
+   "5c809132"
+  ]
+ },
+ {
+  "id": "dc72743859",
+  "sentence": "I'd love to build high-performance vision pipelines for your drone workflow.",
+  "runIds": [
+   "4072e53a"
+  ]
+ },
+ {
+  "id": "e92b3ff6e3",
+  "sentence": "I instrumented a multi-step CLI tool with OpenTelemetry spans and structured JSONL logs.",
+  "runIds": [
+   "93782fc9",
+   "90f1dc48",
+   "cc495de1",
+   "d5ea15b0",
+   "a68b4bd6"
+  ],
+  "preset": "supported"
+ },
+ {
+  "id": "fad3b8eb83",
+  "sentence": "I love how Tidewater Maps provides live tide and flood levels for 400 coastal towns.",
+  "runIds": [
+   "5aec19af"
+  ]
+ },
+ {
+  "id": "f67560f2c4",
+  "sentence": "I saw you're building reliable webhook forwarding with TypeScript queues, retries, and SQLite storage for online shops.",
+  "runIds": [
+   "45b6939c"
+  ]
+ },
+ {
+  "id": "b701b03d99",
+  "sentence": "I love that your birdsong journal functions seamlessly without a cell signal—offline accessibility is such a critical problem in mobile UX.",
+  "runIds": [
+   "ec7adb70"
+  ]
+ },
+ {
+  "id": "5d9cb09cb8",
+  "sentence": "I'd like to help build the register allocator test suite for WebAssembly binaries.",
+  "runIds": [
+   "5a94d2b9"
+  ]
+ },
+ {
+  "id": "924fa5b334",
+  "sentence": "Osprey Imaging maps storm damage on roofs from drone photos in under ten minutes.",
+  "runIds": [
+   "6147c16b",
+   "211418be"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "fa9e8ac455",
+  "sentence": "I saw you're building a co-op railway builder for up to eight players and looking for a Gameplay Programming Intern.",
+  "runIds": [
+   "4eb7ca8c"
+  ]
+ },
+ {
+  "id": "e9116ebfa1",
+  "sentence": "I am eager to apply my systems background to your Unreal Engine C++ stack and frame-time profiling needs.",
+  "runIds": [
+   "4eb7ca8c"
+  ]
+ },
+ {
+  "id": "9ba65f90a4",
+  "sentence": "I saw that Harrow Kernel builds soil sensors designed to run for three years on two AA batteries, requiring ultra-low-power firmware optimization.",
+  "runIds": [
+   "b7abc10b"
+  ]
+ },
+ {
+  "id": "ebb9329bad",
+  "sentence": "Tracewell Tools shows teams why a build script was slow.",
+  "runIds": [
+   "cc495de1",
+   "a68b4bd6"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "5a9304bbae",
+  "sentence": "In my open-source work, I completed 200+ hours of bug fixes and automated test suites, building strong experience in telemetry, structured logging, and performance analysis.",
+  "runIds": [
+   "c925d865"
+  ]
+ },
+ {
+  "id": "2f5cc9194e",
+  "sentence": "I’m a Computer Science student at State University with experience contributing to open-source TypeScript projects, including 200+ hours of bug fixes and automated Vitest test suites.",
+  "runIds": [
+   "45b6939c"
+  ]
+ },
+ {
+  "id": "f463995830",
+  "sentence": "I was impressed by how Fernway Health cut missed clinic appointments by 18% with better reminder timing.",
+  "runIds": [
+   "ebcf1ab3"
+  ]
+ },
+ {
+  "id": "67fd122fe5",
+  "sentence": "I'd like to build new GraphQL endpoints for the Django trip planner.",
+  "runIds": [
+   "5c03cc34"
+  ]
+ },
+ {
+  "id": "607734a9b6",
+  "sentence": "I saw that Fernway Health cut missed clinic appointments by 18% with optimized reminder timing.",
+  "runIds": [
+   "0508bb91"
+  ]
+ },
+ {
+  "id": "213a60ec54",
+  "sentence": "Could we schedule a brief call this week to discuss how I can contribute?",
+  "runIds": [
+   "9e0fa0ba"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "51dbf68296",
+  "sentence": "I'd like to help fine-tune small language models with LoRA at Quillfeather AI.",
+  "runIds": [
+   "35cc0fdf"
+  ]
+ },
+ {
+  "id": "e5a048cacd",
+  "sentence": "I’d love to help optimize your Mapbox GL layers and render performance.",
+  "runIds": [
+   "5aec19af"
+  ]
+ },
+ {
+  "id": "bc89a9bdf2",
+  "sentence": "I would love to help you build reliable GraphQL endpoints and run rider usability tests.",
+  "runIds": [
+   "725c1d0c"
+  ]
+ },
+ {
+  "id": "496a4ba51e",
+  "sentence": "While my background includes building robust TypeScript systems—such as reducing P95 API latency by 38% and instrumenting robust pipelines—I am eager to contribute to your PyTorch segmentation model training and edge GPU ONNX optimization.",
+  "runIds": [
+   "ddc8ac1a"
+  ]
+ },
+ {
+  "id": "8bdccf6781",
+  "sentence": "I’m excited to apply for the Payments Backend Intern role.",
+  "runIds": [
+   "c151d2e6"
+  ]
+ },
+ {
+  "id": "d5c6d7055f",
+  "sentence": "I'd like to help tune Prometheus alerts for their booking systems.",
+  "runIds": [
+   "90f1dc48"
+  ]
+ },
+ {
+  "id": "7316becf70",
+  "sentence": "For your team, I’d love to build accessible, low-latency Mapbox GL layers and profile them in Chrome DevTools to ensure smooth panning on mobile devices.",
+  "runIds": [
+   "5e7c2fce"
+  ]
+ },
+ {
+  "id": "68146a9a5d",
+  "sentence": "I am excited to apply for the Embedded Systems Intern position.",
+  "runIds": [
+   "b7abc10b"
+  ]
+ },
+ {
+  "id": "b1ebae764a",
+  "sentence": "I'm applying for the Data Engineering Intern role to help build out your Snowflake dbt models and Airflow pipelines.",
+  "runIds": [
+   "0508bb91"
+  ]
+ },
+ {
+  "id": "4be6ebe5fa",
+  "sentence": "Powering public library catalogues for 90 reading apps requires bulletproof Node.js and Express throughput.",
+  "runIds": [
+   "5e3504bb"
+  ]
+ },
+ {
+  "id": "cfcb4aedb6",
+  "sentence": "For your team, I can build high-performance Mapbox GL map layers and profile rendering bottlenecks using Chrome DevTools to ensure smooth, responsive interfaces.",
+  "runIds": [
+   "8bb5031f"
+  ]
+ },
+ {
+  "id": "8ef8e7b287",
+  "sentence": "I'd like to help write Semgrep rules and review OAuth flows at Basalt Security.",
+  "runIds": [
+   "379e028c"
+  ]
+ },
+ {
+  "id": "745d169d41",
+  "sentence": "Can we schedule a brief chat next week?",
+  "runIds": [
+   "99280450"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "342f412033",
+  "sentence": "Let's schedule a quick chat next week to discuss how I can contribute!",
+  "runIds": [
+   "355857ee"
+  ]
+ },
+ {
+  "id": "811261994f",
+  "sentence": "I'd like to help manage Kubernetes clusters and tune Prometheus alerts for your farm booking systems.",
+  "runIds": [
+   "d5ea15b0"
+  ]
+ },
+ {
+  "id": "275350c2fd",
+  "sentence": "In my recent work, I completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites, and built a TypeScript webhook queue with SQLite persistence.",
+  "runIds": [
+   "5a0491cc"
+  ]
+ },
+ {
+  "id": "34a5b7f416",
+  "sentence": "Could we set up a brief chat next week?",
+  "runIds": [
+   "5c809132"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "67cdf47d4e",
+  "sentence": "I built automated test suites and structured validation workflows during my recent open-source work, which aligns well with designing evaluation sets and building retrieval pipelines on pgvector.",
+  "runIds": [
+   "5084b2a2"
+  ]
+ },
+ {
+  "id": "6c3bc602b8",
+  "sentence": "I was drawn to Basalt Security because you review pull requests for authentication mistakes before they merge.",
+  "runIds": [
+   "4b1e5066"
+  ]
+ },
+ {
+  "id": "f66baa7357",
+  "sentence": "I am eager to apply this background to fine-tuning models and building evaluation sets for your search infrastructure.",
+  "runIds": [
+   "7a7e9c97"
+  ]
+ },
+ {
+  "id": "9ca1e6f215",
+  "sentence": "With experience optimizing latency by 38% and building robust queue systems, I'd love to help you build smooth character movement and netcode prediction for your co-op engine.",
+  "runIds": [
+   "4eb7ca8c"
+  ]
+ },
+ {
+  "id": "063cc605a8",
+  "sentence": "Lumen Ledger settles invoices between small wholesalers within one business day.",
+  "runIds": [
+   "1c93f3c2",
+   "5c5fdf34"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "f5d1ca4e77",
+  "sentence": "I can quickly build reliable inference pipelines to accelerate your rapid aerial mapping workflow.",
+  "runIds": [
+   "4bd69cb4"
+  ]
+ },
+ {
+  "id": "f8a43ebabb",
+  "sentence": "I love that Meadowlark Mobile creates a birdsong journal functioning offline without a phone signal.",
+  "runIds": [
+   "2b904291"
+  ]
+ },
+ {
+  "id": "4d775b57cb",
+  "sentence": "Let's chat this week about how I can contribute.",
+  "runIds": [
+   "580d87db"
+  ]
+ },
+ {
+  "id": "62af7e373b",
+  "sentence": "As a Computer Science student, I recently completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites.",
+  "runIds": [
+   "33cf9769"
+  ]
+ },
+ {
+  "id": "4c904f39e7",
+  "sentence": "Harrow Kernel makes soil sensors that run for three years on two AA batteries.",
+  "runIds": [
+   "0dcba3ed",
+   "906f150d"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "4952c284dc",
+  "sentence": "For my own projects, I instrumented a multi-step CLI tool with OpenTelemetry spans and structured JSONL logs, and also reduced P95 API latency by 38% on a Node.js Express service using connection pooling.",
+  "runIds": [
+   "580d87db"
+  ]
+ },
+ {
+  "id": "1e607a386f",
+  "sentence": "I'd like to help debug I2C drivers on real hardware for battery-powered soil sensors.",
+  "runIds": [
+   "0dcba3ed"
+  ]
+ },
+ {
+  "id": "bae534a201",
+  "sentence": "I'd like to help fine-tune small language models with LoRA for Quillfeather AI.",
+  "runIds": [
+   "fded4b87"
+  ]
+ },
+ {
+  "id": "06ad6277eb",
+  "sentence": "I would love to contribute as your Machine Learning Intern to help scale your transcription and retrieval pipelines.",
+  "runIds": [
+   "7a7e9c97"
+  ]
+ },
+ {
+  "id": "29c5415e75",
+  "sentence": "I can build a prototype offline caching layer for your field notes this week.",
+  "runIds": [
+   "c47d4c40"
+  ]
+ },
+ {
+  "id": "3e30825773",
+  "sentence": "I’d love to help tackle backlog issues across your time libraries this semester.",
+  "runIds": [
+   "31dc3bb5"
+  ]
+ },
+ {
+  "id": "4692bcaf87",
+  "sentence": "I love that Northbank Transit builds step-free bus trip planners for your riders.",
+  "runIds": [
+   "41a19eb1"
+  ]
+ },
+ {
+  "id": "89d5237434",
+  "sentence": "I bring hands-on experience building automated test suites and robust TypeScript/C++ infrastructure, having completed over 200 hours of open-source bug fixes and test suite developments.",
+  "runIds": [
+   "d82bab89"
+  ]
+ },
+ {
+  "id": "df2dd0abfb",
+  "sentence": "For an internship here, I'd love to help build out your register allocator test suite and profile generated assembly to catch bottlenecks early.",
+  "runIds": [
+   "d82bab89"
+  ]
+ },
+ {
+  "id": "8192473010",
+  "sentence": "I'd like to help build netcode prediction for the co-op railway builder.",
+  "runIds": [
+   "59db7f0a"
+  ]
+ },
+ {
+  "id": "edf23408af",
+  "sentence": "I recently completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites, making me eager to help improve your queue retry logic and persistent storage reliability.",
+  "runIds": [
+   "6417746c"
+  ]
+ },
+ {
+  "id": "becb6fb3c9",
+  "sentence": "I would love to help add robust OpenTelemetry spans and structured logging to your command-line tools.",
+  "runIds": [
+   "580d87db"
+  ]
+ },
+ {
+  "id": "a06c3bed07",
+  "sentence": "Granite Orchard hosts booking systems for 1,200 independent farms.",
+  "runIds": [
+   "90f1dc48",
+   "d5ea15b0"
+  ],
+  "preset": "not_a_claim"
+ },
+ {
+  "id": "1a97f3b9b1",
+  "sentence": "Building backend services requires robust queueing and low latency—similar to when I built a webhook queue with SQLite persistence and exponential backoff retries, and reduced P95 API latency by 38% on an Express service using connection pooling.",
+  "runIds": [
+   "2fc51524"
+  ]
+ },
+ {
+  "id": "d6369e3a5b",
+  "sentence": "I would love to discuss how I can contribute to your offline-first mobile features.",
+  "runIds": [
+   "2b904291"
+  ]
+ },
+ {
+  "id": "99ec0a3ba1",
+  "sentence": "I was drawn to Tracewell Tools because of your focus on showing teams why a build script was slow.",
+  "runIds": [
+   "c925d865"
+  ]
+ },
+ {
+  "id": "11699b5c6f",
+  "sentence": "I'd love to bring that automation mindset to writing Semgrep rules and reviewing OAuth flows for your AppSec team.",
+  "runIds": [
+   "99280450"
+  ]
+ },
+ {
+  "id": "9543a9a2f6",
+  "sentence": "I was drawn to Lumen Ledger's mission of settling wholesale invoices within one business day.",
+  "runIds": [
+   "a7950486"
+  ]
+ },
+ {
+  "id": "7c4c74b59b",
+  "sentence": "As a Computer Science student with strong TypeScript experience, I've completed over 200 hours of open-source TypeScript bug fixes and automated Vitest test suites, and previously built a TypeScript webhook queue with SQLite persistence and exponential backoff retries.",
+  "runIds": [
+   "5aec19af"
+  ]
+ },
+ {
+  "id": "d44713ffe1",
+  "sentence": "My background includes building robust webhook queues with SQLite persistence, optimizing API services for low latency, and instrumenting pipelines with structured logging and automated test suites.",
+  "runIds": [
+   "5d75b027"
+  ]
+ }
+]

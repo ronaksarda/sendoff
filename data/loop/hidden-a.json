@@ -1,0 +1,1208 @@
+[
+  {
+    "name": "first_ferry_time",
+    "description": "Gives the departure time of the first daily sailing between two ports.",
+    "parameters": {
+      "origin": "Departure port name",
+      "destination": "Arrival port name"
+    },
+    "data": {
+      "sailings": [
+        {
+          "from": "Port Varrow",
+          "to": "Gull Island",
+          "first": "07:15"
+        },
+        {
+          "from": "Gull Island",
+          "to": "Port Varrow",
+          "first": "08:40"
+        },
+        {
+          "from": "Marlin Quay",
+          "to": "Teasel Point",
+          "first": "09:05"
+        },
+        {
+          "from": "Teasel Point",
+          "to": "Marlin Quay",
+          "first": "10:25"
+        },
+        {
+          "from": "Cobble Haven",
+          "to": "Fenwick Rock",
+          "first": "11:50"
+        },
+        {
+          "from": "Fenwick Rock",
+          "to": "Cobble Haven",
+          "first": "13:10"
+        },
+        {
+          "from": "Port Varrow",
+          "to": "Saltmere",
+          "first": "14:35"
+        },
+        {
+          "from": "Saltmere",
+          "to": "Port Varrow",
+          "first": "15:55"
+        },
+        {
+          "from": "Marlin Quay",
+          "to": "Gull Island",
+          "first": "16:20"
+        },
+        {
+          "from": "Gull Island",
+          "to": "Marlin Quay",
+          "first": "17:45"
+        },
+        {
+          "from": "Cobble Haven",
+          "to": "Saltmere",
+          "first": "18:30"
+        },
+        {
+          "from": "Saltmere",
+          "to": "Cobble Haven",
+          "first": "19:05"
+        }
+      ]
+    },
+    "broken": "function run(input, data) {\n  var from = String(input.origin || '').toLowerCase().replace(/harbour/g, '').trim().replace(/\\s+/g, ' ');\n  var to = String(input.destination || '').toLowerCase().replace(/harbour/g, '').trim().replace(/\\s+/g, ' ');\n  var hit = data.sailings.find(function (s) {\n    return s.from === from && s.to === to;\n  });\n  if (!hit) return 'No sailing found for that route.';\n  return 'First sailing from ' + hit.from + ' to ' + hit.to + ' leaves at ' + hit.first + '.';\n}",
+    "reference": "function run(input, data) {\n  var from = String(input.origin || '').toLowerCase().replace(/harbour/g, '').trim().replace(/\\s+/g, ' ');\n  var to = String(input.destination || '').toLowerCase().replace(/harbour/g, '').trim().replace(/\\s+/g, ' ');\n  var hit = data.sailings.find(function (s) {\n    return String(s.from || '').toLowerCase().replace(/harbour/g, '').trim().replace(/\\s+/g, ' ') === from && String(s.to || '').toLowerCase().replace(/harbour/g, '').trim().replace(/\\s+/g, ' ') === to;\n  });\n  if (!hit) return 'No sailing found for that route.';\n  return 'First sailing from ' + hit.from + ' to ' + hit.to + ' leaves at ' + hit.first + '.';\n}",
+    "kind": "flat",
+    "cause": "The input is lowercased but the stored port names are not, so no route matches.",
+    "questions": [
+      {
+        "ask": "When is the first ferry from Port Varrow to Gull Island?",
+        "input": {
+          "origin": "Port Varrow",
+          "destination": "Gull Island"
+        },
+        "expect": "07:15"
+      },
+      {
+        "ask": "earliest boat port varrow  to GULL ISLAND pls",
+        "input": {
+          "origin": "port varrow harbour",
+          "destination": "GULL ISLAND"
+        },
+        "expect": "07:15"
+      },
+      {
+        "ask": "When is the first ferry from Gull Island to Port Varrow?",
+        "input": {
+          "origin": "Gull Island",
+          "destination": "Port Varrow"
+        },
+        "expect": "08:40"
+      },
+      {
+        "ask": "earliest boat GULL ISLAND  to port varrow pls",
+        "input": {
+          "origin": "GULL ISLAND harbour",
+          "destination": "port varrow"
+        },
+        "expect": "08:40"
+      },
+      {
+        "ask": "When is the first ferry from Marlin Quay to Teasel Point?",
+        "input": {
+          "origin": "Marlin Quay",
+          "destination": "Teasel Point"
+        },
+        "expect": "09:05"
+      },
+      {
+        "ask": "earliest boat marlin quay  to teasel point pls",
+        "input": {
+          "origin": "marlin quay harbour",
+          "destination": "teasel point"
+        },
+        "expect": "09:05"
+      },
+      {
+        "ask": "When is the first ferry from Teasel Point to Marlin Quay?",
+        "input": {
+          "origin": "Teasel Point",
+          "destination": "Marlin Quay"
+        },
+        "expect": "10:25"
+      },
+      {
+        "ask": "earliest boat TEASEL POINT  to MARLIN QUAY pls",
+        "input": {
+          "origin": "TEASEL POINT harbour",
+          "destination": "MARLIN QUAY"
+        },
+        "expect": "10:25"
+      },
+      {
+        "ask": "When is the first ferry from Cobble Haven to Fenwick Rock?",
+        "input": {
+          "origin": "Cobble Haven",
+          "destination": "Fenwick Rock"
+        },
+        "expect": "11:50"
+      },
+      {
+        "ask": "earliest boat cobble haven  to fenwick rock pls",
+        "input": {
+          "origin": "cobble haven harbour",
+          "destination": "fenwick rock"
+        },
+        "expect": "11:50"
+      },
+      {
+        "ask": "When is the first ferry from Fenwick Rock to Cobble Haven?",
+        "input": {
+          "origin": "Fenwick Rock",
+          "destination": "Cobble Haven"
+        },
+        "expect": "13:10"
+      },
+      {
+        "ask": "earliest boat FENWICK ROCK  to cobble haven pls",
+        "input": {
+          "origin": "FENWICK ROCK harbour",
+          "destination": "cobble haven"
+        },
+        "expect": "13:10"
+      },
+      {
+        "ask": "When is the first ferry from Port Varrow to Saltmere?",
+        "input": {
+          "origin": "Port Varrow",
+          "destination": "Saltmere"
+        },
+        "expect": "14:35"
+      },
+      {
+        "ask": "earliest boat port varrow  to SALTMERE pls",
+        "input": {
+          "origin": "port varrow harbour",
+          "destination": "SALTMERE"
+        },
+        "expect": "14:35"
+      },
+      {
+        "ask": "When is the first ferry from Saltmere to Port Varrow?",
+        "input": {
+          "origin": "Saltmere",
+          "destination": "Port Varrow"
+        },
+        "expect": "15:55"
+      },
+      {
+        "ask": "earliest boat SALTMERE  to port varrow pls",
+        "input": {
+          "origin": "SALTMERE harbour",
+          "destination": "port varrow"
+        },
+        "expect": "15:55"
+      },
+      {
+        "ask": "When is the first ferry from Marlin Quay to Gull Island?",
+        "input": {
+          "origin": "Marlin Quay",
+          "destination": "Gull Island"
+        },
+        "expect": "16:20"
+      },
+      {
+        "ask": "earliest boat marlin quay  to gull island pls",
+        "input": {
+          "origin": "marlin quay harbour",
+          "destination": "gull island"
+        },
+        "expect": "16:20"
+      },
+      {
+        "ask": "When is the first ferry from Gull Island to Marlin Quay?",
+        "input": {
+          "origin": "Gull Island",
+          "destination": "Marlin Quay"
+        },
+        "expect": "17:45"
+      },
+      {
+        "ask": "earliest boat GULL ISLAND  to MARLIN QUAY pls",
+        "input": {
+          "origin": "GULL ISLAND harbour",
+          "destination": "MARLIN QUAY"
+        },
+        "expect": "17:45"
+      },
+      {
+        "ask": "When is the first ferry from Cobble Haven to Saltmere?",
+        "input": {
+          "origin": "Cobble Haven",
+          "destination": "Saltmere"
+        },
+        "expect": "18:30"
+      },
+      {
+        "ask": "earliest boat cobble haven  to saltmere pls",
+        "input": {
+          "origin": "cobble haven harbour",
+          "destination": "saltmere"
+        },
+        "expect": "18:30"
+      },
+      {
+        "ask": "When is the first ferry from Saltmere to Cobble Haven?",
+        "input": {
+          "origin": "Saltmere",
+          "destination": "Cobble Haven"
+        },
+        "expect": "19:05"
+      },
+      {
+        "ask": "earliest boat SALTMERE  to cobble haven pls",
+        "input": {
+          "origin": "SALTMERE harbour",
+          "destination": "cobble haven"
+        },
+        "expect": "19:05"
+      }
+    ]
+  },
+  {
+    "name": "next_clinic_slot",
+    "description": "Returns the next open appointment slot at a named health clinic.",
+    "parameters": {
+      "clinic_name": "Name of the clinic"
+    },
+    "data": {
+      "clinics": [
+        {
+          "clinic": "Northwell",
+          "next": "Fri 17:30"
+        },
+        {
+          "clinic": "Alder Lane",
+          "next": "Mon 09:20"
+        },
+        {
+          "clinic": "Birchgate",
+          "next": "Mon 14:40"
+        },
+        {
+          "clinic": "Copperfield",
+          "next": "Tue 08:50"
+        },
+        {
+          "clinic": "Dunmore Cross",
+          "next": "Tue 16:10"
+        },
+        {
+          "clinic": "Elmstead",
+          "next": "Wed 10:30"
+        },
+        {
+          "clinic": "Foxglove",
+          "next": "Wed 13:15"
+        },
+        {
+          "clinic": "Harrow Vale",
+          "next": "Thu 09:45"
+        },
+        {
+          "clinic": "Ivybridge Row",
+          "next": "Thu 15:25"
+        },
+        {
+          "clinic": "Juniper Court",
+          "next": "Fri 08:10"
+        },
+        {
+          "clinic": "Kestrel Park",
+          "next": "Fri 11:55"
+        },
+        {
+          "clinic": "Larkspur",
+          "next": "Sat 10:05"
+        },
+        {
+          "clinic": "Mossbank",
+          "next": "Sat 12:35"
+        }
+      ]
+    },
+    "broken": "function run(input, data) {\n  var wanted = String(input.clinic_name || '').toLowerCase().replace(/clinic/g, '').replace(/[^a-z]/g, '');\n  for (var i = 0; i < data.clinics.length; i++) {\n    var c = data.clinics[i];\n    var key = c.clinic.toLowerCase().replace(/[^a-z]/g, '');\n    if (key === wanted) {\n      return 'Next open appointment at ' + c.clinic + ' is ' + c.next + '.';\n    } else {\n      return 'No clinic found by that name.';\n    }\n  }\n  return 'No clinic found by that name.';\n}",
+    "reference": "function run(input, data) {\n  var wanted = String(input.clinic_name || '').toLowerCase().replace(/clinic/g, '').replace(/[^a-z]/g, '');\n  for (var i = 0; i < data.clinics.length; i++) {\n    var c = data.clinics[i];\n    var key = c.clinic.toLowerCase().replace(/[^a-z]/g, '');\n    if (key === wanted) {\n      return 'Next open appointment at ' + c.clinic + ' is ' + c.next + '.';\n    }\n  }\n  return 'No clinic found by that name.';\n}",
+    "kind": "flat",
+    "cause": "The else branch returns inside the loop, so only the first clinic is ever checked.",
+    "questions": [
+      {
+        "ask": "What is the next free appointment at Alder Lane clinic?",
+        "input": {
+          "clinic_name": "Alder Lane"
+        },
+        "expect": "Mon 09:20"
+      },
+      {
+        "ask": "any slot soon at the alderlane clinic",
+        "input": {
+          "clinic_name": "alderlane clinic"
+        },
+        "expect": "Mon 09:20"
+      },
+      {
+        "ask": "What is the next free appointment at Birchgate clinic?",
+        "input": {
+          "clinic_name": "Birchgate"
+        },
+        "expect": "Mon 14:40"
+      },
+      {
+        "ask": "any slot soon at the BIRCHGATE clinic",
+        "input": {
+          "clinic_name": "BIRCHGATE clinic"
+        },
+        "expect": "Mon 14:40"
+      },
+      {
+        "ask": "What is the next free appointment at Copperfield clinic?",
+        "input": {
+          "clinic_name": "Copperfield"
+        },
+        "expect": "Tue 08:50"
+      },
+      {
+        "ask": "any slot soon at the copperfield clinic",
+        "input": {
+          "clinic_name": "copperfield clinic"
+        },
+        "expect": "Tue 08:50"
+      },
+      {
+        "ask": "What is the next free appointment at Dunmore Cross clinic?",
+        "input": {
+          "clinic_name": "Dunmore Cross"
+        },
+        "expect": "Tue 16:10"
+      },
+      {
+        "ask": "any slot soon at the DUNMORE CROSS clinic",
+        "input": {
+          "clinic_name": "DUNMORE CROSS clinic"
+        },
+        "expect": "Tue 16:10"
+      },
+      {
+        "ask": "What is the next free appointment at Elmstead clinic?",
+        "input": {
+          "clinic_name": "Elmstead"
+        },
+        "expect": "Wed 10:30"
+      },
+      {
+        "ask": "any slot soon at the elmstead clinic",
+        "input": {
+          "clinic_name": "elmstead clinic"
+        },
+        "expect": "Wed 10:30"
+      },
+      {
+        "ask": "What is the next free appointment at Foxglove clinic?",
+        "input": {
+          "clinic_name": "Foxglove"
+        },
+        "expect": "Wed 13:15"
+      },
+      {
+        "ask": "any slot soon at the FOXGLOVE clinic",
+        "input": {
+          "clinic_name": "FOXGLOVE clinic"
+        },
+        "expect": "Wed 13:15"
+      },
+      {
+        "ask": "What is the next free appointment at Harrow Vale clinic?",
+        "input": {
+          "clinic_name": "Harrow Vale"
+        },
+        "expect": "Thu 09:45"
+      },
+      {
+        "ask": "any slot soon at the harrowvale clinic",
+        "input": {
+          "clinic_name": "harrowvale clinic"
+        },
+        "expect": "Thu 09:45"
+      },
+      {
+        "ask": "What is the next free appointment at Ivybridge Row clinic?",
+        "input": {
+          "clinic_name": "Ivybridge Row"
+        },
+        "expect": "Thu 15:25"
+      },
+      {
+        "ask": "any slot soon at the IVYBRIDGE ROW clinic",
+        "input": {
+          "clinic_name": "IVYBRIDGE ROW clinic"
+        },
+        "expect": "Thu 15:25"
+      },
+      {
+        "ask": "What is the next free appointment at Juniper Court clinic?",
+        "input": {
+          "clinic_name": "Juniper Court"
+        },
+        "expect": "Fri 08:10"
+      },
+      {
+        "ask": "any slot soon at the junipercourt clinic",
+        "input": {
+          "clinic_name": "junipercourt clinic"
+        },
+        "expect": "Fri 08:10"
+      },
+      {
+        "ask": "What is the next free appointment at Kestrel Park clinic?",
+        "input": {
+          "clinic_name": "Kestrel Park"
+        },
+        "expect": "Fri 11:55"
+      },
+      {
+        "ask": "any slot soon at the KESTREL PARK clinic",
+        "input": {
+          "clinic_name": "KESTREL PARK clinic"
+        },
+        "expect": "Fri 11:55"
+      },
+      {
+        "ask": "What is the next free appointment at Larkspur clinic?",
+        "input": {
+          "clinic_name": "Larkspur"
+        },
+        "expect": "Sat 10:05"
+      },
+      {
+        "ask": "any slot soon at the larkspur clinic",
+        "input": {
+          "clinic_name": "larkspur clinic"
+        },
+        "expect": "Sat 10:05"
+      },
+      {
+        "ask": "What is the next free appointment at Mossbank clinic?",
+        "input": {
+          "clinic_name": "Mossbank"
+        },
+        "expect": "Sat 12:35"
+      },
+      {
+        "ask": "any slot soon at the MOSSBANK clinic",
+        "input": {
+          "clinic_name": "MOSSBANK clinic"
+        },
+        "expect": "Sat 12:35"
+      }
+    ]
+  },
+  {
+    "name": "loan_due_date",
+    "description": "Looks up the return date of a borrowed library item by its item code.",
+    "parameters": {
+      "item_code": "Item code printed on the label"
+    },
+    "data": {
+      "loans": [
+        {
+          "item": "LB-1042",
+          "due": "14 Jan"
+        },
+        {
+          "item": "LB-2187",
+          "due": "3 Feb"
+        },
+        {
+          "item": "LB-3305",
+          "due": "19 Jan"
+        },
+        {
+          "item": "LB-4471",
+          "due": "27 Jan"
+        },
+        {
+          "item": "LB-5016",
+          "due": "8 Feb"
+        },
+        {
+          "item": "LB-6238",
+          "due": "11 Jan"
+        },
+        {
+          "item": "LB-7590",
+          "due": "22 Feb"
+        },
+        {
+          "item": "LB-8124",
+          "due": "30 Jan"
+        },
+        {
+          "item": "LB-9063",
+          "due": "5 Jan"
+        },
+        {
+          "item": "LB-1377",
+          "due": "16 Feb"
+        },
+        {
+          "item": "LB-2649",
+          "due": "24 Jan"
+        },
+        {
+          "item": "LB-3982",
+          "due": "12 Feb"
+        }
+      ]
+    },
+    "broken": "function run(input, data) {\n  var code = String(input.item_code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');\n  if (!code) return 'Please give an item code.';\n  for (var i = 0; i < data.loans.length; i++) {\n    var loan = data.loans[i];\n    var stored = loan.item.replace('-', '');\n    if (stored = code) {\n      return 'Item ' + loan.item + ' is due back on ' + loan.due + '.';\n    }\n  }\n  return 'No loan found for that item code.';\n}",
+    "reference": "function run(input, data) {\n  var code = String(input.item_code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');\n  if (!code) return 'Please give an item code.';\n  for (var i = 0; i < data.loans.length; i++) {\n    var loan = data.loans[i];\n    var stored = loan.item.replace('-', '');\n    if (stored === code) {\n      return 'Item ' + loan.item + ' is due back on ' + loan.due + '.';\n    }\n  }\n  return 'No loan found for that item code.';\n}",
+    "kind": "flat",
+    "cause": "The condition assigns instead of comparing, so the first loan always matches.",
+    "questions": [
+      {
+        "ask": "When is item LB-1042 due back?",
+        "input": {
+          "item_code": "LB-1042"
+        },
+        "expect": "14 Jan"
+      },
+      {
+        "ask": "due date for lb1042?",
+        "input": {
+          "item_code": "lb1042"
+        },
+        "expect": "14 Jan"
+      },
+      {
+        "ask": "When is item LB-2187 due back?",
+        "input": {
+          "item_code": "LB-2187"
+        },
+        "expect": "3 Feb"
+      },
+      {
+        "ask": "due date for lb 2187?",
+        "input": {
+          "item_code": "lb 2187"
+        },
+        "expect": "3 Feb"
+      },
+      {
+        "ask": "When is item LB-3305 due back?",
+        "input": {
+          "item_code": "LB-3305"
+        },
+        "expect": "19 Jan"
+      },
+      {
+        "ask": "due date for lb 3305?",
+        "input": {
+          "item_code": "lb 3305"
+        },
+        "expect": "19 Jan"
+      },
+      {
+        "ask": "When is item LB-4471 due back?",
+        "input": {
+          "item_code": "LB-4471"
+        },
+        "expect": "27 Jan"
+      },
+      {
+        "ask": "due date for lb 4471?",
+        "input": {
+          "item_code": "lb 4471"
+        },
+        "expect": "27 Jan"
+      },
+      {
+        "ask": "When is item LB-5016 due back?",
+        "input": {
+          "item_code": "LB-5016"
+        },
+        "expect": "8 Feb"
+      },
+      {
+        "ask": "due date for lb5016?",
+        "input": {
+          "item_code": "lb5016"
+        },
+        "expect": "8 Feb"
+      },
+      {
+        "ask": "When is item LB-6238 due back?",
+        "input": {
+          "item_code": "LB-6238"
+        },
+        "expect": "11 Jan"
+      },
+      {
+        "ask": "due date for lb6238?",
+        "input": {
+          "item_code": "lb6238"
+        },
+        "expect": "11 Jan"
+      },
+      {
+        "ask": "When is item LB-7590 due back?",
+        "input": {
+          "item_code": "LB-7590"
+        },
+        "expect": "22 Feb"
+      },
+      {
+        "ask": "due date for lb7590?",
+        "input": {
+          "item_code": "lb7590"
+        },
+        "expect": "22 Feb"
+      },
+      {
+        "ask": "When is item LB-8124 due back?",
+        "input": {
+          "item_code": "LB-8124"
+        },
+        "expect": "30 Jan"
+      },
+      {
+        "ask": "due date for lb8124?",
+        "input": {
+          "item_code": "lb8124"
+        },
+        "expect": "30 Jan"
+      },
+      {
+        "ask": "When is item LB-9063 due back?",
+        "input": {
+          "item_code": "LB-9063"
+        },
+        "expect": "5 Jan"
+      },
+      {
+        "ask": "due date for lb 9063?",
+        "input": {
+          "item_code": "lb 9063"
+        },
+        "expect": "5 Jan"
+      },
+      {
+        "ask": "When is item LB-1377 due back?",
+        "input": {
+          "item_code": "LB-1377"
+        },
+        "expect": "16 Feb"
+      },
+      {
+        "ask": "due date for lb 1377?",
+        "input": {
+          "item_code": "lb 1377"
+        },
+        "expect": "16 Feb"
+      },
+      {
+        "ask": "When is item LB-2649 due back?",
+        "input": {
+          "item_code": "LB-2649"
+        },
+        "expect": "24 Jan"
+      },
+      {
+        "ask": "due date for lb 2649?",
+        "input": {
+          "item_code": "lb 2649"
+        },
+        "expect": "24 Jan"
+      },
+      {
+        "ask": "When is item LB-3982 due back?",
+        "input": {
+          "item_code": "LB-3982"
+        },
+        "expect": "12 Feb"
+      },
+      {
+        "ask": "due date for lb3982?",
+        "input": {
+          "item_code": "lb3982"
+        },
+        "expect": "12 Feb"
+      }
+    ]
+  },
+  {
+    "name": "tourist_tax_rate",
+    "description": "Gives the tourist tax charged per person per night at a resort.",
+    "parameters": {
+      "resort_name": "Name of the resort"
+    },
+    "data": {
+      "resorts": [
+        {
+          "resort": "Quillon Bay",
+          "nightlyTax": 23
+        },
+        {
+          "resort": "Vesper Ridge",
+          "nightlyTax": 31
+        },
+        {
+          "resort": "Orrin Falls",
+          "nightlyTax": 18
+        },
+        {
+          "resort": "Tamsin Coast",
+          "nightlyTax": 27
+        },
+        {
+          "resort": "Norwick Sands",
+          "nightlyTax": 21
+        },
+        {
+          "resort": "Belhollow",
+          "nightlyTax": 16
+        },
+        {
+          "resort": "Cinder Lakes",
+          "nightlyTax": 14
+        },
+        {
+          "resort": "Ashby Fen",
+          "nightlyTax": 19
+        },
+        {
+          "resort": "Pellow Strand",
+          "nightlyTax": 29
+        },
+        {
+          "resort": "Wrenmoor",
+          "nightlyTax": 12
+        },
+        {
+          "resort": "Hollin Peak",
+          "nightlyTax": 9
+        },
+        {
+          "resort": "Sable Creek",
+          "nightlyTax": 34
+        }
+      ]
+    },
+    "broken": "function run(input, data) {\n  var resort = String(input.resort || '').toLowerCase().replace(/resort/g, '').replace(/[^a-z]/g, '');\n  var rate = 20;\n  data.resorts.forEach(function (r) {\n    if (r.resort.toLowerCase().replace(/[^a-z]/g, '') === resort) rate = r.nightlyTax;\n  });\n  return 'Tourist tax is ' + rate + ' crowns per person per night.';\n}",
+    "reference": "function run(input, data) {\n  var resort = String(input.resort_name || '').toLowerCase().replace(/resort/g, '').replace(/[^a-z]/g, '');\n  var rate = 20;\n  data.resorts.forEach(function (r) {\n    if (r.resort.toLowerCase().replace(/[^a-z]/g, '') === resort) rate = r.nightlyTax;\n  });\n  return 'Tourist tax is ' + rate + ' crowns per person per night.';\n}",
+    "kind": "flat",
+    "cause": "The code reads input.resort instead of input.resort_name, so every resort gets the fallback rate.",
+    "questions": [
+      {
+        "ask": "What is the tourist tax per night in Quillon Bay?",
+        "input": {
+          "resort_name": "Quillon Bay"
+        },
+        "expect": "23 crowns"
+      },
+      {
+        "ask": "whats the nightly visitor tax at quillon bay resort",
+        "input": {
+          "resort_name": "quillon bay resort"
+        },
+        "expect": "23 crowns"
+      },
+      {
+        "ask": "What is the tourist tax per night in Vesper Ridge?",
+        "input": {
+          "resort_name": "Vesper Ridge"
+        },
+        "expect": "31 crowns"
+      },
+      {
+        "ask": "whats the nightly visitor tax at VESPER RIDGE resort",
+        "input": {
+          "resort_name": "VESPER RIDGE resort"
+        },
+        "expect": "31 crowns"
+      },
+      {
+        "ask": "What is the tourist tax per night in Orrin Falls?",
+        "input": {
+          "resort_name": "Orrin Falls"
+        },
+        "expect": "18 crowns"
+      },
+      {
+        "ask": "whats the nightly visitor tax at orrin falls resort",
+        "input": {
+          "resort_name": "orrin falls resort"
+        },
+        "expect": "18 crowns"
+      },
+      {
+        "ask": "What is the tourist tax per night in Tamsin Coast?",
+        "input": {
+          "resort_name": "Tamsin Coast"
+        },
+        "expect": "27 crowns"
+      },
+      {
+        "ask": "whats the nightly visitor tax at TAMSIN COAST resort",
+        "input": {
+          "resort_name": "TAMSIN COAST resort"
+        },
+        "expect": "27 crowns"
+      },
+      {
+        "ask": "What is the tourist tax per night in Norwick Sands?",
+        "input": {
+          "resort_name": "Norwick Sands"
+        },
+        "expect": "21 crowns"
+      },
+      {
+        "ask": "whats the nightly visitor tax at norwick sands resort",
+        "input": {
+          "resort_name": "norwick sands resort"
+        },
+        "expect": "21 crowns"
+      },
+      {
+        "ask": "What is the tourist tax per night in Belhollow?",
+        "input": {
+          "resort_name": "Belhollow"
+        },
+        "expect": "16 crowns"
+      },
+      {
+        "ask": "whats the nightly visitor tax at BELHOLLOW resort",
+        "input": {
+          "resort_name": "BELHOLLOW resort"
+        },
+        "expect": "16 crowns"
+      },
+      {
+        "ask": "What is the tourist tax per night in Cinder Lakes?",
+        "input": {
+          "resort_name": "Cinder Lakes"
+        },
+        "expect": "14 crowns"
+      },
+      {
+        "ask": "whats the nightly visitor tax at cinder lakes resort",
+        "input": {
+          "resort_name": "cinder lakes resort"
+        },
+        "expect": "14 crowns"
+      },
+      {
+        "ask": "What is the tourist tax per night in Ashby Fen?",
+        "input": {
+          "resort_name": "Ashby Fen"
+        },
+        "expect": "19 crowns"
+      },
+      {
+        "ask": "whats the nightly visitor tax at ASHBY FEN resort",
+        "input": {
+          "resort_name": "ASHBY FEN resort"
+        },
+        "expect": "19 crowns"
+      },
+      {
+        "ask": "What is the tourist tax per night in Pellow Strand?",
+        "input": {
+          "resort_name": "Pellow Strand"
+        },
+        "expect": "29 crowns"
+      },
+      {
+        "ask": "whats the nightly visitor tax at pellow strand resort",
+        "input": {
+          "resort_name": "pellow strand resort"
+        },
+        "expect": "29 crowns"
+      },
+      {
+        "ask": "What is the tourist tax per night in Wrenmoor?",
+        "input": {
+          "resort_name": "Wrenmoor"
+        },
+        "expect": "12 crowns"
+      },
+      {
+        "ask": "whats the nightly visitor tax at WRENMOOR resort",
+        "input": {
+          "resort_name": "WRENMOOR resort"
+        },
+        "expect": "12 crowns"
+      },
+      {
+        "ask": "What is the tourist tax per night in Hollin Peak?",
+        "input": {
+          "resort_name": "Hollin Peak"
+        },
+        "expect": "9 crowns"
+      },
+      {
+        "ask": "whats the nightly visitor tax at hollin peak resort",
+        "input": {
+          "resort_name": "hollin peak resort"
+        },
+        "expect": "9 crowns"
+      },
+      {
+        "ask": "What is the tourist tax per night in Sable Creek?",
+        "input": {
+          "resort_name": "Sable Creek"
+        },
+        "expect": "34 crowns"
+      },
+      {
+        "ask": "whats the nightly visitor tax at SABLE CREEK resort",
+        "input": {
+          "resort_name": "SABLE CREEK resort"
+        },
+        "expect": "34 crowns"
+      }
+    ]
+  },
+  {
+    "name": "child_book_late_fee",
+    "description": "Tells the late fee for overdue children's books at a library branch.",
+    "parameters": {
+      "branch": "Library branch name"
+    },
+    "data": {
+      "branches": [
+        {
+          "branch": "Ashcombe",
+          "childLateFee": 0
+        },
+        {
+          "branch": "Brindle Road",
+          "childLateFee": 0
+        },
+        {
+          "branch": "Calder Mews",
+          "childLateFee": 0
+        },
+        {
+          "branch": "Deepwell",
+          "childLateFee": 0
+        },
+        {
+          "branch": "Eastholm",
+          "childLateFee": 0
+        },
+        {
+          "branch": "Fernley",
+          "childLateFee": 0
+        },
+        {
+          "branch": "Greyfriars Wharf",
+          "childLateFee": 0
+        },
+        {
+          "branch": "Hazel Bank",
+          "childLateFee": 0
+        },
+        {
+          "branch": "Ingleby",
+          "childLateFee": 0
+        },
+        {
+          "branch": "Jasper Street",
+          "childLateFee": 0
+        },
+        {
+          "branch": "Kingsmead",
+          "childLateFee": 0
+        },
+        {
+          "branch": "Lowfield",
+          "childLateFee": 0
+        }
+      ]
+    },
+    "broken": "function run(input, data) {\n  var wanted = String(input.branch || '').toLowerCase().replace(/library|branch/g, '').replace(/[^a-z]/g, '');\n  var hit = data.branches.find(function (b) {\n    return b.branch.toLowerCase().replace(/[^a-z]/g, '') === wanted;\n  });\n  if (!hit) return 'No branch found by that name.';\n  if (hit.childLateFee === 0) return \"There are no late fees on children's books at this branch.\";\n  return hit.branch + \" branch charges \" + hit.childLateFee + \" pence per day on late children's books.\";\n}",
+    "reference": "function run(input, data) {\n  var wanted = String(input.branch || '').toLowerCase().replace(/library|branch/g, '').replace(/[^a-z]/g, '');\n  var hit = data.branches.find(function (b) {\n    return b.branch.toLowerCase().replace(/[^a-z]/g, '') === wanted;\n  });\n  if (!hit) return 'No branch found by that name.';\n  if (hit.childLateFee === 0) return \"There are no late fees on children's books at this branch.\";\n  return hit.branch + \" branch charges \" + hit.childLateFee + \" pence per day on late children's books.\";\n}",
+    "kind": "by_design",
+    "cause": "No branch charges late fees on children's books, so every answer is correctly the same.",
+    "questions": [
+      {
+        "ask": "Is there a fine for late kids' books at Ashcombe?",
+        "input": {
+          "branch": "Ashcombe"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "my childs book is overdue at ashcombe library, what do i owe",
+        "input": {
+          "branch": "ashcombe library"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "Is there a fine for late kids' books at Brindle Road?",
+        "input": {
+          "branch": "Brindle Road"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "my childs book is overdue at BRINDLE ROAD library, what do i owe",
+        "input": {
+          "branch": "BRINDLE ROAD library"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "Is there a fine for late kids' books at Calder Mews?",
+        "input": {
+          "branch": "Calder Mews"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "my childs book is overdue at calder mews library, what do i owe",
+        "input": {
+          "branch": "calder mews library"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "Is there a fine for late kids' books at Deepwell?",
+        "input": {
+          "branch": "Deepwell"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "my childs book is overdue at DEEPWELL library, what do i owe",
+        "input": {
+          "branch": "DEEPWELL library"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "Is there a fine for late kids' books at Eastholm?",
+        "input": {
+          "branch": "Eastholm"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "my childs book is overdue at eastholm library, what do i owe",
+        "input": {
+          "branch": "eastholm library"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "Is there a fine for late kids' books at Fernley?",
+        "input": {
+          "branch": "Fernley"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "my childs book is overdue at FERNLEY library, what do i owe",
+        "input": {
+          "branch": "FERNLEY library"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "Is there a fine for late kids' books at Greyfriars Wharf?",
+        "input": {
+          "branch": "Greyfriars Wharf"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "my childs book is overdue at greyfriars wharf library, what do i owe",
+        "input": {
+          "branch": "greyfriars wharf library"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "Is there a fine for late kids' books at Hazel Bank?",
+        "input": {
+          "branch": "Hazel Bank"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "my childs book is overdue at HAZEL BANK library, what do i owe",
+        "input": {
+          "branch": "HAZEL BANK library"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "Is there a fine for late kids' books at Ingleby?",
+        "input": {
+          "branch": "Ingleby"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "my childs book is overdue at ingleby library, what do i owe",
+        "input": {
+          "branch": "ingleby library"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "Is there a fine for late kids' books at Jasper Street?",
+        "input": {
+          "branch": "Jasper Street"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "my childs book is overdue at JASPER STREET library, what do i owe",
+        "input": {
+          "branch": "JASPER STREET library"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "Is there a fine for late kids' books at Kingsmead?",
+        "input": {
+          "branch": "Kingsmead"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "my childs book is overdue at kingsmead library, what do i owe",
+        "input": {
+          "branch": "kingsmead library"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "Is there a fine for late kids' books at Lowfield?",
+        "input": {
+          "branch": "Lowfield"
+        },
+        "expect": "no late fees"
+      },
+      {
+        "ask": "my childs book is overdue at LOWFIELD library, what do i owe",
+        "input": {
+          "branch": "LOWFIELD library"
+        },
+        "expect": "no late fees"
+      }
+    ]
+  }
+]

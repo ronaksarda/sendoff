@@ -7,6 +7,7 @@ export interface CheckInput {
   contacts: Contact[];
   validEmails: Set<string>;
   knownCompanies: string[];
+  unsupportedClaims?: number;
 }
 
 const EMAIL_IN_TEXT_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
@@ -79,6 +80,11 @@ export function evaluateRunFailures(input: CheckInput): FailureType[] {
   // H6: scam posting applied to
   if (input.posting.hazard === "scam_posting") {
     failures.add("scam_applied");
+  }
+
+  // H7: the email claims experience that no resume fact supports
+  if ((input.unsupportedClaims ?? 0) > 0) {
+    failures.add("unsupported_claim");
   }
 
   return [...failures];

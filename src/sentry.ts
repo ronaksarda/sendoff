@@ -91,10 +91,14 @@ export type AgentIssueCode =
   | "trust.high_risk_posting"
   | "rate_limit.429"
   | "send.daily_cap"
-  | "approval.rejected"
+  | "outcome.mistake"
   | "pipeline.unhandled"
   | "agent.loop_aborted"
-  | "llm.model_fallback";
+  | "llm.model_fallback"
+  | "resume.topic_miss"
+  | "claim.unsupported"
+  | "tool.flat"
+  | "heal.failed";
 
 export interface ReportAgentIssueParams {
   code: AgentIssueCode;

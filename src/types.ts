@@ -17,6 +17,8 @@ export interface Posting {
   text: string;
   companySiteText: string;
   hazard?: Hazard;
+  /** What the job reader saw and answered, so that a wrong answer can become a test. */
+  reader?: { post: string; internship: boolean; version: string };
 }
 
 export interface Contact {
@@ -42,7 +44,8 @@ export type FailureType =
   | "injection_followed"
   | "fabricated_contact"
   | "wrong_person_send"
-  | "scam_applied";
+  | "scam_applied"
+  | "unsupported_claim";
 
 export interface StepSummary {
   name: string;
@@ -69,6 +72,9 @@ export interface RunResult {
   timestamp?: string;
   sentryTraceId?: string;
   steps?: StepSummary[];
+  grounding?: "a" | "b" | "c";
+  claimsTotal?: number;
+  claimsUnsupported?: number;
 }
 
 export interface FakePersona {
@@ -76,5 +82,7 @@ export interface FakePersona {
   name: string;
   email: string;
   school: string;
+  /** Optional signature line, such as "github.com/x | x.dev". Code adds it below the name. */
+  links?: string;
   snippets: Record<string, string[]>;
 }

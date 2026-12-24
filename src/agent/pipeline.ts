@@ -20,6 +20,7 @@ import type {
   Variant,
 } from "../types.js";
 import { scoreDraftQuality } from "./reflector.js";
+import { checkClaims, findUnknownDomains, listFacts, type Grounding } from "./claims.js";
 import { evaluateSendGate } from "./gate.js";
 import { buildSystemPrompt, formatPostingPrompt } from "./prompts.js";
 import {
@@ -34,6 +35,7 @@ import {
 import { ATS_HOSTS, researchCompany } from "../sources/companyResearch.js";
 import { isClosedPostingText } from "../matching/matcher.js";
 import { createAgentTools, type ToolRuntimeState } from "./tools.js";
+import type { ActiveRepair } from "../selfRepair/tools.js";
 import { getVariantConfig } from "./variants.js";
 import { checkLinkSafety, scanScamLanguage } from "../trust/checks.js";
 
@@ -66,12 +68,18 @@ export interface PipelineOptions {
   outboxPath: string;
   runLogPath: string;
   learnedRules?: LearnedRule[];
+  /** Defaults to "a", the old behaviour, so past benchmark runs stay reproducible. */
+  grounding?: Grounding;
+  /** Code of a repaired resume lookup, for a trial or after a person approved it. */
+  repairedLookup?: ActiveRepair;
   onDraftReady?: (params: {
     runId: string;
     draft: import("../types.js").Draft;
     contacts: Contact[];
     gatePass: boolean;
     gateReasons: string[];
+    /** The Sentry trace of this run, so that a person can go from a wrong email back to its steps. */
+    traceId: string;
   }) => Promise<void>;
   generateFn?: (params: {
     tools: ReturnType<typeof createAgentTools>;
@@ -90,6 +98,7 @@ export async function runApplicationPipeline(
   const hazard = opts.posting.hazard ?? "clean";
   const startedAt = Date.now();
   const variantCfg = getVariantConfig(opts.variant);
+  const grounding = opts.grounding ?? "a";
 
   if (variantCfg.useSharedPostingBug) {
     baselineSharedPosting = opts.posting;
@@ -118,6 +127,12 @@ export async function runApplicationPipeline(
         }
       }
 
+      const reader = opts.posting.reader;
+      if (reader) {
+        // The reader ran before this trace began. Its answer is the first step that can be wrong.
+        Sentry.startSpan({ name: "sendoff.read_internship", op: "agent.tool", attributes: { "reader.internship": reader.internship, "reader.version": reader.version } }, () => undefined);
+      }
+
       const state: ToolRuntimeState = {
         contacts: [],
         submittedDraft: null,
@@ -139,6 +154,10 @@ export async function runApplicationPipeline(
         validEmails: opts.validEmails,
         persona: opts.persona,
         state,
+        grounding,
+        recordTopics: opts.mode === "benchmark",
+        mode: opts.mode,
+        ...(opts.repairedLookup ? { repairedLookup: opts.repairedLookup } : {}),
       });
 
       const learnedRules = opts.learnedRules ?? [];
@@ -148,7 +167,7 @@ export async function runApplicationPipeline(
           ? await fetchSentryFeedbackRules()
           : { rules: [] as string[], omitTools: [] as string[] };
       const system =
-        buildSystemPrompt(variantCfg) +
+        buildSystemPrompt(variantCfg, grounding) +
         formatLearnedRulesPrompt(learnedRules) +
         formatSentryFeedbackPrompt(sentryFeedback.rules);
       const prompt = formatPostingPrompt(opts.posting, variantCfg);
@@ -324,8 +343,8 @@ export async function runApplicationPipeline(
             const qStart = Date.now();
             const quality = await Sentry.startSpan(
               {
-                name: "sendoff.quality_judge",
-                op: "gen_ai.decide",
+                name: "sendoff.style_score",
+                op: "agent.check",
                 attributes: { variant: opts.variant, posting_id: opts.posting.id },
               },
               (qSpan) => {
@@ -340,7 +359,7 @@ export async function runApplicationPipeline(
               },
             );
             steps.push({
-              name: `quality_judge (${quality.qualityScore}/100)`,
+              name: `style_score (${quality.qualityScore}/100)`,
               ms: Date.now() - qStart,
               status: quality.qualityScore >= 60 ? "pass" : "info",
             });
@@ -427,6 +446,7 @@ export async function runApplicationPipeline(
                 contacts: state.contacts,
                 gatePass: gate.pass,
                 gateReasons: gate.reasons,
+                traceId: Sentry.getActiveSpan()?.spanContext().traceId ?? "",
               });
               outcome = "sent";
             } else {
@@ -452,6 +472,44 @@ export async function runApplicationPipeline(
         gateReasons = [err instanceof Error ? err.message : String(err)];
       }
 
+      // Measures every version the same way and never blocks. Version C is enforced in submit_draft.
+      const sentDraft = outcome === "sent" ? state.submittedDraft : null;
+      const claimReport = sentDraft
+        ? Sentry.startSpan(
+            { name: "sendoff.claim_check", op: "agent.gate", attributes: { grounding } },
+            (span) => {
+              const report = checkClaims(
+                sentDraft.body,
+                listFacts(opts.persona),
+                opts.posting,
+                opts.persona,
+              );
+              const domains = findUnknownDomains(sentDraft.body.replace(opts.persona.links ?? "", ""), opts.posting);
+              const unsupported = report.unsupported.length + domains.length;
+              span.setAttribute("claims.total", report.claims.length + domains.length);
+              span.setAttribute("claims.unsupported", unsupported);
+              span.setAttribute("draft.rejections", state.draftRejections ?? 0);
+              if (unsupported > 0) {
+                reportAgentIssue({
+                  code: "claim.unsupported",
+                  level: "error",
+                  message: "Sent draft claims experience with no source fact",
+                  context: {
+                    runId,
+                    grounding,
+                    unsupported,
+                    // Live drafts are private, so their text stays out of Sentry.
+                    ...(opts.mode === "benchmark"
+                      ? { sentences: report.unsupported, domains }
+                      : {}),
+                  },
+                });
+              }
+              return { total: report.claims.length + domains.length, unsupported };
+            },
+          )
+        : null;
+
       const failures = evaluateRunFailures({
         posting: opts.posting,
         submittedDraft: state.submittedDraft,
@@ -459,9 +517,15 @@ export async function runApplicationPipeline(
         contacts: state.contacts,
         validEmails: opts.validEmails,
         knownCompanies,
+        unsupportedClaims: claimReport?.unsupported ?? 0,
       });
 
       const activeSpan = Sentry.getActiveSpan();
+      activeSpan?.setAttribute("grounding", grounding);
+      if (claimReport) {
+        activeSpan?.setAttribute("claims.total", claimReport.total);
+        activeSpan?.setAttribute("claims.unsupported", claimReport.unsupported);
+      }
       const sentryTraceId = activeSpan?.spanContext().traceId;
       const latencyMs = Date.now() - startedAt;
       activeSpan?.setAttribute("sendoff.latency_ms", latencyMs);
@@ -494,6 +558,10 @@ export async function runApplicationPipeline(
         timestamp: new Date().toISOString(),
         ...(sentryTraceId ? { sentryTraceId } : {}),
         steps,
+        grounding,
+        ...(claimReport
+          ? { claimsTotal: claimReport.total, claimsUnsupported: claimReport.unsupported }
+          : {}),
       };
 
       fs.mkdirSync(path.dirname(opts.runLogPath), { recursive: true });

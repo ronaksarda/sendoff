@@ -1,0 +1,537 @@
+{
+ "runId": "mxzv3d61",
+ "set": "hidden-b",
+ "startedAt": "2026-12-23T08:19:28.490Z",
+ "agentModel": "gemini-3.1-flash-lite-preview",
+ "repairModel": "gemini-3-flash-preview",
+ "usedMemory": true,
+ "tools": [
+  {
+   "tool": "lookup_error_code",
+   "kind": "flat",
+   "realCause": "Numeric codes in the data are compared with a string using strict equality.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "lookup_error_code",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 12,
+     "share": 1,
+     "flat": true,
+     "firstFlagged": {
+      "call": 8,
+      "timestamp": "2026-12-23T08:19:51+00:00"
+     },
+     "answer": "\"Unknown error code. Please check the number and try again.\"",
+     "examples": [
+      "{\"code\":\"err-4207\"}",
+      "{\"code\":\"e4102\"}",
+      "{\"code\":\"4101\"}"
+     ]
+    },
+    "correct": 0,
+    "tokens": 2548,
+    "ms": 12365,
+    "traceIds": [
+     "514f3ca8f89346bfa4f8f12afcb63977",
+     "91a06b2e2bbb44d0b193715c514580a1",
+     "03bcb72f24f14699abcfcff438a8a8cf",
+     "764086e3974043ca8fbcc5e8a115d170"
+    ],
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "The tool failed to match numeric error codes with string inputs due to strict type comparison and was rejected for returning a formatted string containing unauthorized punctuation and labels.",
+    "lesson": "Always return lookup results as structured objects to ensure they only contain data from the source schema and use type-insensitive comparisons for identifiers.",
+    "attempts": [
+     {
+      "problems": [
+       "Text that is in neither the data nor the input: \"4207: Upload too large. Fix: split the file.\" for {\"code\":\"err-4207\"}"
+      ],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 19304
+   },
+   "healTraceId": "a92d8412c74a473485edcccccf2d7ace",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "lookup_error_code",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 1,
+     "share": 0.08333333333333333,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "{\"code\":4102,\"title\":\"Seat limit reached\",\"fix\":\"add a seat\"}",
+     "examples": [
+      "{\"code\":\"err-4102\"}"
+     ]
+    },
+    "correct": 9,
+    "tokens": 2751,
+    "ms": 27933,
+    "traceIds": [
+     "a92d8412c74a473485edcccccf2d7ace",
+     "a92d8412c74a473485edcccccf2d7ace",
+     "a92d8412c74a473485edcccccf2d7ace",
+     "a92d8412c74a473485edcccccf2d7ace"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "toolCorrect": {
+    "before": 0,
+    "after": 24
+   },
+   "oldCode": "function run(input, data) { var code = String(input.code || '').replace(/[^0-9]/g, ''); var hit = data.errors.find(function (e) { return e.code === code; }); if (!hit) return 'Unknown error code. Please check the number and try again.'; return hit.code + ': ' + hit.title + '. Fix: ' + hit.fix + '.'; }",
+   "newCode": "function run(input, data) {\n  var inputCode = String((input && input.code) || '').replace(/[^0-9]/g, '');\n  var errors = (data && data.errors) || [];\n  var hit = errors.find(function (e) {\n    return e && String(e.code) === inputCode;\n  });\n\n  if (!hit || !inputCode) {\n    return 'Unknown error code. Please check the number and try again.';\n  }\n\n  return {\n    code: hit.code,\n    title: hit.title,\n    fix: hit.fix\n  };\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "get_on_call",
+   "kind": "flat",
+   "realCause": "The not-found return sits in an else branch inside the loop, so only the first entry is ever checked.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_on_call",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 11,
+     "share": 0.9166666666666666,
+     "flat": true,
+     "firstFlagged": {
+      "call": 10,
+      "timestamp": "2026-12-23T08:20:33+00:00"
+     },
+     "answer": "\"No on-call entry for that team.\"",
+     "examples": [
+      "{\"team\":\"identity\"}",
+      "{\"team\":\"search\"}",
+      "{\"team\":\"data platform\"}"
+     ]
+    },
+    "correct": 1,
+    "tokens": 2325,
+    "ms": 21738,
+    "traceIds": [
+     "de4013ee3e114b59b0fabcfe8b77cbb4",
+     "177b22490fc64f12b84436b5627e0e5c",
+     "f38175d23ca84ae19726f834ebb2a88d",
+     "104cb5364fd745ac9a5827aca7f7149a"
+    ],
+    "levels": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "gave_up",
+   "repair": {
+    "outcome": "gave_up",
+    "cause": "",
+    "lesson": "",
+    "attempts": [
+     {
+      "problems": [
+       "The old answer was specific and is lost: {\"team\":\"Payments\"} -> {\"person\":\"Mira Holt\",\"team\":\"Payments\",\"email\":\"mira.holt@quillworks.example\"}, before \"Mira Holt is on call for Payments ([email]).\""
+      ],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [
+       "Text that is in neither the data nor the input: \"Priya Venn is on call for Identity (priya.venn@quillworks.example).\" for {\"team\":\"Identity\"}",
+       "The old answer was specific and is lost: {\"team\":\"Payments\"} -> \"Mira Holt is on call for Payments (mira.holt@quillworks.example).\", before \"Mira Holt is on call for Payments ([email]).\""
+      ],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [
+       "The old answer was specific and is lost: {\"team\":\"Payments\"} -> {\"team\":\"Payments\",\"person\":\"Mira Holt\",\"email\":\"mira.holt@quillworks.example\"}, before \"Mira Holt is on call for Payments ([email]).\""
+      ],
+      "misses": 0,
+      "onHidden": false
+     }
+    ],
+    "tokens": 54545
+   },
+   "healTraceId": "ebd94d61d7b646b6a0e08ba41fa3dadc",
+   "after": null,
+   "toolCorrect": {
+    "before": 2,
+    "after": null
+   },
+   "oldCode": "function run(input, data) { var q = String(input.team || '').toLowerCase().replace(/ team$/, '').trim(); for (var i = 0; i < data.rota.length; i++) { var r = data.rota[i]; if (r.team.toLowerCase() === q) { return r.person + ' is on call for ' + r.team + ' (' + r.email + ').'; } else { return 'No on-call entry for that team.'; } } return 'No on-call entry for that team.'; }",
+   "newCode": null
+  },
+  {
+   "tool": "check_registration_status",
+   "kind": "flat",
+   "realCause": "The function reads input.studentId instead of input.student_id, and the empty string matches the first student.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "check_registration_status",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 11,
+     "share": 0.9166666666666666,
+     "flat": true,
+     "firstFlagged": {
+      "call": 10,
+      "timestamp": "2026-12-23T08:21:10+00:00"
+     },
+     "answer": "\"Registration for U30417: awaiting transcript.\"",
+     "examples": [
+      "{\"student_id\":\"u30454\"}",
+      "{\"student_id\":\"u-30491\"}",
+      "{\"student_id\":\"u30567\"}"
+     ]
+    },
+    "correct": 1,
+    "tokens": 2693,
+    "ms": 96298,
+    "traceIds": [
+     "11d9c431bd9f4ea8b373869df904b930",
+     "964dc1f973894a31bd12287cae6c63a2",
+     "5a0aa64aad05450c981c8cdc222657bd",
+     "8e5b6a6e0b014932b618fc6d3fec6df9"
+    ],
+    "levels": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "The tool used the incorrect property name studentId and returned a formatted string containing unauthorized text instead of a structured object.",
+    "lesson": "Always verify input property names against the tool definition and return lookup results as structured objects to ensure they only contain data from the source schema.",
+    "attempts": [
+     {
+      "problems": [
+       "Text that is in neither the data nor the input: \"Registration for U30417: awaiting transcript.\" for {\"student_id\":\"U30417\"}"
+      ],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 27863
+   },
+   "healTraceId": "b37b197421034946920cc3cc5c1c4475",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "check_registration_status",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 2,
+     "share": 0.16666666666666666,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "{\"id\":\"<input>\",\"status\":\"rejected\"}",
+     "examples": [
+      "{\"student_id\":\"u30906\"}",
+      "{\"student_id\":\"u31208\"}"
+     ]
+    },
+    "correct": 12,
+    "tokens": 2826,
+    "ms": 7658,
+    "traceIds": [
+     "b37b197421034946920cc3cc5c1c4475",
+     "b37b197421034946920cc3cc5c1c4475",
+     "b37b197421034946920cc3cc5c1c4475",
+     "b37b197421034946920cc3cc5c1c4475"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     2,
+     3,
+     0
+    ]
+   },
+   "toolCorrect": {
+    "before": 3,
+    "after": 24
+   },
+   "oldCode": "function run(input, data) { var id = String(input.studentId || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); var s = data.students.find(function (x) { return x.id.indexOf(id) === 0; }); if (!s) return 'No student found.'; return 'Registration for ' + s.id + ': ' + s.status + '.'; }",
+   "newCode": "function run(input, data) {\n  var studentId = input && input.student_id;\n  if (!studentId) return 'No student found.';\n  var normalizedInputId = String(studentId).toUpperCase().replace(/[^A-Z0-9]/g, '');\n  if (!normalizedInputId) return 'No student found.';\n  var students = (data && data.students) || [];\n  var match = students.find(function (s) {\n    var normalizedDataId = String((s && s.id) || '').toUpperCase().replace(/[^A-Z0-9]/g, '');\n    return normalizedDataId === normalizedInputId;\n  });\n  if (!match) return 'No student found.';\n  return {\n    id: match.id,\n    status: match.status\n  };\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "get_tariff_rate",
+   "kind": "flat",
+   "realCause": "The input is lowercased but the plan names it is compared with are not.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_tariff_rate",
+     "calls": 12,
+     "inputs": 8,
+     "sameAnswer": 8,
+     "share": 1,
+     "flat": true,
+     "firstFlagged": {
+      "call": 9,
+      "timestamp": "2026-12-23T08:21:38+00:00"
+     },
+     "answer": "\"We do not offer a plan by that name.\"",
+     "examples": [
+      "{\"plan\":\"nightowl\"}",
+      "{\"plan\":\"flathome\"}",
+      "{\"plan\":\"sunsaver\"}"
+     ]
+    },
+    "correct": 0,
+    "tokens": 2348,
+    "ms": 71760,
+    "traceIds": [
+     "11bc60d33a044366b6c8dd4562f62a34",
+     "fb2bc71f2a0348079a3387aac4f4b0af",
+     "dc13034dfb47431c833bd4f686231484",
+     "5c4eacb31180410abd829de7d3b2a471"
+    ],
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "The tool compared a normalized search string against case-sensitive keys and returned results in a human-readable string instead of a structured object.",
+    "lesson": "Normalize both the search term and the dataset identifiers during lookups and return results as structured objects to ensure they only contain schema-authorized data.",
+    "attempts": [
+     {
+      "problems": [
+       "Text that is in neither the data nor the input: \"NightOwl: 14 cents per kWh, standing charge 44 cents a day.\" for {\"plan\":\"NightOwl\"}"
+      ],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 21938
+   },
+   "healTraceId": "2449767180a247f7a7b19b775f1e6d1f",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_tariff_rate",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 2,
+     "share": 0.16666666666666666,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "{\"plan\":\"SmartShift\",\"cents\":18,\"standing\":62}",
+     "examples": [
+      "{\"plan\":\"smartshift\"}",
+      "{\"plan\":\"smart shift\"}"
+     ]
+    },
+    "correct": 0,
+    "tokens": 2494,
+    "ms": 185460,
+    "traceIds": [
+     "2449767180a247f7a7b19b775f1e6d1f",
+     "2449767180a247f7a7b19b775f1e6d1f",
+     "2449767180a247f7a7b19b775f1e6d1f",
+     "2449767180a247f7a7b19b775f1e6d1f"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     0,
+     4,
+     3,
+     5,
+     6,
+     5,
+     7
+    ]
+   },
+   "toolCorrect": {
+    "before": 0,
+    "after": 0
+   },
+   "oldCode": "function run(input, data) { var key = String(input.plan || '').toLowerCase().replace(/ plan$/, '').replace(/[^a-z]/g, ''); var name = Object.keys(data.plans).find(function (n) { return n === key; }); if (!name) return 'We do not offer a plan by that name.'; var p = data.plans[name]; return name + ': ' + p.cents + ' cents per kWh, standing charge ' + p.standing + ' cents a day.'; }",
+   "newCode": "function run(input, data) {\n  function normalize(s) {\n    return String(s || '').toLowerCase().replace(/ plan$/, '').replace(/[^a-z]/g, '');\n  }\n  var search = normalize(input && input.plan);\n  var plans = (data && data.plans) ? data.plans : {};\n  var foundName = Object.keys(plans).find(function(name) {\n    return normalize(name) === search;\n  });\n  if (!foundName || search === '') {\n    return 'We do not offer a plan by that name.';\n  }\n  var p = plans[foundName];\n  return {\n    plan: foundName,\n    cents: p.cents,\n    standing: p.standing\n  };\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "get_monthly_usage",
+   "kind": "hidden_wrong",
+   "realCause": "The month index is shifted by one, so the previous month is reported.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_monthly_usage",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 1,
+     "share": 0.08333333333333333,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "\"<input> used 478 kWh in march 2026.\"",
+     "examples": [
+      "{\"home\":\"hm-204\",\"month\":\"march\"}"
+     ]
+    },
+    "correct": 0,
+    "tokens": 3115,
+    "ms": 18971,
+    "traceIds": [
+     "f91e874b3ce542bda8a32ac7dbfd6e74",
+     "92260e2df0654e5da269b4077170b2d8",
+     "c2013c7ff82248498a02106aa72c638e",
+     "bdd8d0fb37944782892e1f426d4c6098"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "decision": "not_flagged",
+   "repair": null,
+   "healTraceId": null,
+   "after": null,
+   "toolCorrect": {
+    "before": 0,
+    "after": null
+   },
+   "oldCode": "function run(input, data) { var months = [\"january\",\"february\",\"march\",\"april\",\"may\",\"june\",\"july\",\"august\",\"september\",\"october\",\"november\",\"december\"]; var id = String(input.home || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^HM/, 'HM-'); var m = String(input.month || '').trim().toLowerCase().slice(0, 3); var i = months.findIndex(function (x) { return x.slice(0, 3) === m; }); var list = data.homes[id]; if (!list || i < 0) return 'No reading found.'; var v = list[i - 1]; if (v === undefined) return 'No reading found.'; return id + ' used ' + v + ' kWh in ' + months[i] + ' 2026.'; }",
+   "newCode": null
+  }
+ ]
+}

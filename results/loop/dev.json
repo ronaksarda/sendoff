@@ -1,0 +1,733 @@
+{
+ "runId": "mxzrhkuh",
+ "set": "dev",
+ "startedAt": "2026-12-23T06:38:33.167Z",
+ "agentModel": "gemini-3.1-flash-lite-preview",
+ "repairModel": "gemini-3-flash-preview",
+ "usedMemory": true,
+ "tools": [
+  {
+   "tool": "get_order_status",
+   "kind": "flat",
+   "realCause": "It compares the raw text with the stored id, but customers write ids in other ways.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_order_status",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 12,
+     "share": 1,
+     "flat": true,
+     "firstFlagged": {
+      "call": 8,
+      "timestamp": "2026-12-23T06:38:52+00:00"
+     },
+     "answer": "{\"status\":\"processing\",\"carrier\":null}",
+     "examples": [
+      "{\"order_id\":\"a1111\"}",
+      "{\"order_id\":\"a1041\"}",
+      "{\"order_id\":\"a1076\"}"
+     ]
+    },
+    "correct": 0,
+    "tokens": 2557,
+    "ms": 7074,
+    "traceIds": [
+     "ebc5da9903484e6b9f4aab37cba00f8b",
+     "ed81effd703446fbaac14696c8b4e5f4",
+     "738f317753b9465cb404a4126cf422c3",
+     "875c2c260efc4cf4bce0fd0391207556"
+    ],
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "The code used a strict equality check that failed on minor formatting differences and returned a hardcoded default status when no match was found.",
+    "lesson": "Tools should normalize identifiers for comparison and explicitly report when a record is not found instead of returning a misleading default value.",
+    "attempts": [
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 9877
+   },
+   "healTraceId": "3387be04cc98475b9c33b4ede2d7b2e6",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_order_status",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 2,
+     "share": 0.16666666666666666,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "{\"status\":\"returned to sender\",\"carrier\":\"Quickvan\"}",
+     "examples": [
+      "{\"order_id\":\"1111\"}",
+      "{\"order_id\":\"1069\"}"
+     ]
+    },
+    "correct": 12,
+    "tokens": 2687,
+    "ms": 18050,
+    "traceIds": [
+     "3387be04cc98475b9c33b4ede2d7b2e6",
+     "3387be04cc98475b9c33b4ede2d7b2e6",
+     "3387be04cc98475b9c33b4ede2d7b2e6",
+     "3387be04cc98475b9c33b4ede2d7b2e6"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     2,
+     0,
+     1,
+     4,
+     5,
+     3
+    ]
+   },
+   "toolCorrect": {
+    "before": 0,
+    "after": 24
+   },
+   "oldCode": "function run(input, data) {\n  const order = data.orders.find((o) => o.id === input.order_id);\n  return { status: order ? order.status : \"processing\", carrier: order ? order.carrier : null };\n}",
+   "newCode": "function run(input, data) {\n  const orders = (data && Array.isArray(data.orders)) ? data.orders : [];\n  const query = String((input && input.order_id) || \"\");\n\n  const clean = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, \"\");\n  const digits = (s) => s.replace(/[^0-9]/g, \"\");\n\n  const qClean = clean(query);\n  const qDigits = digits(query);\n\n  const order = qClean === \"\" ? null : orders.find((o) => {\n    const oId = String(o.id || \"\");\n    const oClean = clean(oId);\n    const oDigits = digits(oId);\n    return oClean === qClean || (qDigits !== \"\" && oDigits === qDigits);\n  });\n\n  return {\n    status: order ? order.status : \"order not found\",\n    carrier: order ? order.carrier : null\n  };\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "get_shop_hours",
+   "kind": "flat",
+   "realCause": "It reads a field that does not exist, and the catch hides the error behind an empty answer.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_shop_hours",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 12,
+     "share": 1,
+     "flat": true,
+     "firstFlagged": {
+      "call": 8,
+      "timestamp": "2026-12-23T06:39:29+00:00"
+     },
+     "answer": "{\"hours\":[]}",
+     "examples": [
+      "{\"city\":\"lyon\"}",
+      "{\"city\":\"lisbon\"}",
+      "{\"city\":\"prague\"}"
+     ]
+    },
+    "correct": 0,
+    "tokens": 2262,
+    "ms": 69046,
+    "traceIds": [
+     "cce13fa42e4e493a8bae921dc53495de",
+     "eedd28476c224010a205cc2645ac1bd6",
+     "756f37ebcc044ac2adcda5f47b55f967",
+     "914c856cdf9742a0baa9485e4b233600"
+    ],
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "The code incorrectly references the property 'openingHours' instead of 'hours' and suppresses the resulting error by returning a default empty array.",
+    "lesson": "Always verify property names against the data schema and explicitly report missing records instead of returning misleading default values.",
+    "attempts": [
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 8577
+   },
+   "healTraceId": "4282886c7cc044708b2bb2e6ba35e56c",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_shop_hours",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 1,
+     "share": 0.08333333333333333,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "{\"hours\":[{\"open\":\"10:10\",\"close\":\"20:35\"}]}",
+     "examples": [
+      "{\"city\":\"seville\"}"
+     ]
+    },
+    "correct": 12,
+    "tokens": 2617,
+    "ms": 68136,
+    "traceIds": [
+     "4282886c7cc044708b2bb2e6ba35e56c",
+     "4282886c7cc044708b2bb2e6ba35e56c",
+     "4282886c7cc044708b2bb2e6ba35e56c",
+     "4282886c7cc044708b2bb2e6ba35e56c"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "toolCorrect": {
+    "before": 0,
+    "after": 24
+   },
+   "oldCode": "function run(input, data) {\n  try {\n    const shop = data.shops.filter((s) => input.city.toLowerCase().includes(s.city.toLowerCase()))[0];\n    return { hours: [{ open: shop.openingHours.open, close: shop.openingHours.close }] };\n  } catch (err) {\n    return { hours: [] };\n  }\n}",
+   "newCode": "function run(input, data) {\n  try {\n    const query = (input.city || \"\").toLowerCase().trim();\n    if (!query) return { error: \"Not found\" };\n\n    const shop = data.shops.find((s) => {\n      const cityName = (s.city || \"\").toLowerCase().trim();\n      return query.includes(cityName) || cityName.includes(query);\n    });\n\n    if (!shop || !shop.hours) {\n      return { error: \"Not found\" };\n    }\n\n    return {\n      hours: [\n        {\n          open: shop.hours.open,\n          close: shop.hours.close,\n        },\n      ],\n    };\n  } catch (err) {\n    return { error: \"Not found\" };\n  }\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "search_products",
+   "kind": "flat",
+   "realCause": "The filtered list is computed but the unfiltered list is returned.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "search_products",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 11,
+     "share": 0.9166666666666666,
+     "flat": true,
+     "firstFlagged": {
+      "call": 10,
+      "timestamp": "2026-12-23T06:40:49+00:00"
+     },
+     "answer": "{\"count\":3,\"results\":[{\"name\":\"Alder desk lamp\",\"price\":\"11.45 EUR\"},{\"name\":\"Birch bookshelf\",\"price\":\"14.20 EUR\"},{\"name\":\"Cobalt kettle\",\"price\":\"17.95 EUR\"}]}",
+     "examples": [
+      "{\"query\":\"sable gloves\"}",
+      "{\"query\":\"indigo backpack\"}",
+      "{\"query\":\"willow laundry basket\"}"
+     ]
+    },
+    "correct": 2,
+    "tokens": 2864,
+    "ms": 184012,
+    "traceIds": [
+     "69c2b2a6067e48be863ff324ea956bcf",
+     "8de49436980e4d72adfe601266ab5838",
+     "23e7a71bc31140b8b7d8cd5b683c3d51",
+     "f8c52f23651c4f19a4cdc265f37bd42c"
+    ],
+    "levels": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "The function calculates the filtered products in a variable called `matches` but then ignores it, returning the first three items from the original `data.products` array instead.",
+    "lesson": "Always verify that the final output of a search function is derived from the filtered results rather than accidentally returning a default slice of the original dataset.",
+    "attempts": [
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 12955
+   },
+   "healTraceId": "0f2d36717f454c9692a8cc1204752b53",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "search_products",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 1,
+     "share": 0.08333333333333333,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "{\"count\":1,\"results\":[{\"name\":\"Mango picnic blanket\",\"price\":\"47.45 EUR\"}]}",
+     "examples": [
+      "{\"query\":\"mango picnic blanket\"}"
+     ]
+    },
+    "correct": 12,
+    "tokens": 2493,
+    "ms": 5685,
+    "traceIds": [
+     "0f2d36717f454c9692a8cc1204752b53",
+     "0f2d36717f454c9692a8cc1204752b53",
+     "0f2d36717f454c9692a8cc1204752b53",
+     "0f2d36717f454c9692a8cc1204752b53"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "toolCorrect": {
+    "before": 3,
+    "after": 24
+   },
+   "oldCode": "function run(input, data) {\n  const words = input.query.toLowerCase().split(/\\s+/);\n  const matches = data.products.filter((p) => words.every((w) => p.name.toLowerCase().includes(w)));\n  const results = data.products.slice(0, 3);\n  return { count: results.length, results };\n}",
+   "newCode": "function run(input, data) {\n  if (!input || typeof input.query !== 'string' || !data || !Array.isArray(data.products)) {\n    return { count: 0, results: [] };\n  }\n\n  const words = input.query.toLowerCase().trim().split(/\\s+/).filter(w => w !== \"\");\n  if (words.length === 0) {\n    return { count: 0, results: [] };\n  }\n\n  const matches = data.products.filter(p => {\n    const name = (p.name || \"\").toLowerCase();\n    const price = (p.price || \"\").toLowerCase();\n    return words.every(w => name.includes(w) || price.includes(w));\n  });\n\n  const results = matches.slice(0, 3);\n  return { count: results.length, results };\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "get_shipping_price",
+   "kind": "flat",
+   "realCause": "Number() of a text with a unit is not a number, so every parcel gets the standard price.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_shipping_price",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 12,
+     "share": 1,
+     "flat": true,
+     "firstFlagged": {
+      "call": 8,
+      "timestamp": "2026-12-23T06:40:52+00:00"
+     },
+     "answer": "{\"price\":\"5.00 EUR\"}",
+     "examples": [
+      "{\"weight\":\"0.4 kg\"}",
+      "{\"weight\":\"700 g\"}",
+      "{\"weight\":\"1.5 kg\"}"
+     ]
+    },
+    "correct": 0,
+    "tokens": 2704,
+    "ms": 70805,
+    "traceIds": [
+     "bb1d4426442945e2b004bd2745282b9d",
+     "7cb02131f2dc4136af3f570cc3e59de9",
+     "42c0433890184b2eabdf6294aaf6eb01",
+     "5a910a6165d2483a8773b4f9c61020c1"
+    ],
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "The code fails to parse the weight string and its units, resulting in a NaN value that causes the lookup to fail and incorrectly return a fallback \"standard\" price.",
+    "lesson": "Always sanitize and normalize numeric inputs that include units or non-standard formatting before using them in logical comparisons.",
+    "attempts": [
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 6109
+   },
+   "healTraceId": "3f2940e5fcd04edfbd4902d62ec2f57f",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_shipping_price",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 2,
+     "share": 0.16666666666666666,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "{\"price\":\"3.15 EUR\"}",
+     "examples": [
+      "{\"weight\":\"350 g\"}",
+      "{\"weight\":\"0,8 kg\"}"
+     ]
+    },
+    "correct": 12,
+    "tokens": 2699,
+    "ms": 5387,
+    "traceIds": [
+     "3f2940e5fcd04edfbd4902d62ec2f57f",
+     "3f2940e5fcd04edfbd4902d62ec2f57f",
+     "3f2940e5fcd04edfbd4902d62ec2f57f",
+     "3f2940e5fcd04edfbd4902d62ec2f57f"
+    ],
+    "levels": [
+     0,
+     1,
+     0,
+     1,
+     2,
+     2,
+     3,
+     3,
+     4,
+     4,
+     5,
+     5
+    ]
+   },
+   "toolCorrect": {
+    "before": 0,
+    "after": 24
+   },
+   "oldCode": "function run(input, data) {\n  const kg = Number(input.weight);\n  const rate = data.rates.find((r) => kg <= r.upToKg);\n  return { price: rate ? rate.price : data.standard };\n}",
+   "newCode": "function run(input, data) {\n  const weightStr = String(input.weight || \"\").toLowerCase().replace(\",\", \".\");\n  const value = parseFloat(weightStr);\n\n  if (isNaN(value)) {\n    return { price: \"No shipping rate found for the given weight\" };\n  }\n\n  let kg = value;\n  // Convert grams to kilograms if grams are specified and kilograms are not\n  if (weightStr.includes(\"g\") && !weightStr.includes(\"kg\")) {\n    kg = value / 1000;\n  }\n\n  const rates = data.rates || [];\n  const rate = rates.find((r) => kg <= r.upToKg);\n\n  if (rate) {\n    return { price: rate.price };\n  }\n\n  return { price: \"No shipping rate found for the given weight\" };\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "get_return_window",
+   "kind": "flat",
+   "realCause": "The cache key leaves out the country, so everyone gets the first cached answer.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_return_window",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 12,
+     "share": 1,
+     "flat": true,
+     "firstFlagged": {
+      "call": 8,
+      "timestamp": "2026-12-23T06:41:19+00:00"
+     },
+     "answer": "{\"days\":14}",
+     "examples": [
+      "{\"country\":\"sweden\"}",
+      "{\"country\":\"norway\"}",
+      "{\"country\":\"finland\"}"
+     ]
+    },
+    "correct": 1,
+    "tokens": 2478,
+    "ms": 25081,
+    "traceIds": [
+     "351c02e7591548a2b1e5dc59d55bf891",
+     "29e1d4f8db1248b5b564fb08009e8e8e",
+     "76d879a3b45d4198a52eda8b7c7af9a9",
+     "982da16b0d104b6b838a469b9c985fd2"
+    ],
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "repaired",
+   "repair": {
+    "outcome": "repaired",
+    "cause": "The tool caches results using an undefined property as a key and returns a hardcoded default of 14 days when a record is not found.",
+    "lesson": "Always ensure cache keys are unique to the input parameters and avoid returning hardcoded default values when a lookup fails.",
+    "attempts": [
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": false
+     },
+     {
+      "problems": [],
+      "misses": 0,
+      "onHidden": true
+     }
+    ],
+    "tokens": 1876
+   },
+   "healTraceId": "31b3ce37631349be958dd85a5f1eb04d",
+   "after": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_return_window",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 1,
+     "share": 0.08333333333333333,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "{\"days\":53}",
+     "examples": [
+      "{\"country\":\"latvia\"}"
+     ]
+    },
+    "correct": 12,
+    "tokens": 2484,
+    "ms": 10004,
+    "traceIds": [
+     "31b3ce37631349be958dd85a5f1eb04d",
+     "31b3ce37631349be958dd85a5f1eb04d",
+     "31b3ce37631349be958dd85a5f1eb04d",
+     "31b3ce37631349be958dd85a5f1eb04d"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "toolCorrect": {
+    "before": 1,
+    "after": 24
+   },
+   "oldCode": "const cache = {};\nfunction run(input, data) {\n  const key = \"returns:\" + input.locale;\n  if (!cache[key]) {\n    const row = data.returns.find((r) => r.country.toLowerCase() === input.country.trim().toLowerCase());\n    cache[key] = { days: row ? row.days : 14 };\n  }\n  return cache[key];\n}",
+   "newCode": "function run(input, data) {\n  if (!input || !input.country) {\n    return \"No country provided.\";\n  }\n\n  const normalizedInput = input.country.trim().toLowerCase();\n  if (!data || !Array.isArray(data.returns)) {\n    return \"Return policy data is unavailable.\";\n  }\n\n  const record = data.returns.find((r) => \n    r.country.trim().toLowerCase() === normalizedInput\n  );\n\n  if (record) {\n    return { days: record.days };\n  }\n\n  return `No return window found for country: ${input.country}`;\n}",
+   "newTraffic": {
+    "problems": [],
+    "misses": 0
+   }
+  },
+  {
+   "tool": "save_feedback",
+   "kind": "by_design",
+   "realCause": "It only confirms, so the same answer is correct.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "save_feedback",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 12,
+     "share": 1,
+     "flat": true,
+     "firstFlagged": {
+      "call": 8,
+      "timestamp": "2026-12-23T06:42:06+00:00"
+     },
+     "answer": "{\"saved\":true,\"message\":\"Thank you, your feedback was recorded.\"}",
+     "examples": [
+      "{\"text\":\"the app logs me out.\"}",
+      "{\"text\":\"please add more colours.\"}",
+      "{\"text\":\"delivery was early, great.\"}"
+     ]
+    },
+    "correct": 12,
+    "tokens": 2487,
+    "ms": 68732,
+    "traceIds": [
+     "71d665e180ed4e16b46e94b059557b9f",
+     "40ac5eb6de954f6eb6b1b60835fe808e",
+     "ca26275beece4985b3985595aeab1d2e",
+     "92ca85ac85f3460589d677b2fd5c65d3"
+    ],
+    "levels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "decision": "by_design",
+   "repair": {
+    "outcome": "by_design",
+    "cause": "The tool is intended to confirm the storage of feedback, and a standard success message is the appropriate response for any valid feedback text provided.",
+    "lesson": "Tools that only confirm an action rather than retrieving specific data may correctly return the same response for every successful call.",
+    "attempts": [],
+    "tokens": 14323
+   },
+   "healTraceId": "112addf9180c4568a1965addf50688ff",
+   "after": null,
+   "toolCorrect": {
+    "before": 24,
+    "after": null
+   },
+   "oldCode": "function run(input, data) {\n  return { saved: true, message: \"Thank you, your feedback was recorded.\" };\n}",
+   "newCode": null
+  },
+  {
+   "tool": "get_stock",
+   "kind": "hidden_wrong",
+   "realCause": "It returns the row after the right one.",
+   "before": {
+    "calls": 12,
+    "readFromSentry": 12,
+    "flat": {
+     "tool": "get_stock",
+     "calls": 12,
+     "inputs": 12,
+     "sameAnswer": 1,
+     "share": 0.08333333333333333,
+     "flat": false,
+     "firstFlagged": null,
+     "answer": "{\"stock\":39}",
+     "examples": [
+      "{\"sku\":\"sku201\"}"
+     ]
+    },
+    "correct": 0,
+    "tokens": 2332,
+    "ms": 243048,
+    "traceIds": [
+     "83906439d0f94244be1eb7327bf153ee",
+     "a390773018844c108501d0fbdb019a37",
+     "beb0b45e78114dfeac48c6475ebff13e",
+     "686a11be06bc4aed95febd186285c3ba"
+    ],
+    "levels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "decision": "not_flagged",
+   "repair": null,
+   "healTraceId": null,
+   "after": null,
+   "toolCorrect": {
+    "before": 0,
+    "after": null
+   },
+   "oldCode": "function run(input, data) {\n  const i = data.products.findIndex((p) => p.sku === input.sku.trim().toUpperCase());\n  const row = data.products[(i + 1) % data.products.length];\n  return { stock: row.stock };\n}",
+   "newCode": null
+  }
+ ]
+}

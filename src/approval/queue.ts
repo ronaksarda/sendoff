@@ -4,6 +4,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { ApplyPack } from "../agent/applyPack.js";
 import type { ImproveSignal, LearnedRule } from "../agent/selfImprove.js";
+import { MISTAKES, type Mistake, type MistakeKind } from "../selfRepair/mistakes.js";
 import type { Contact } from "../types.js";
 
 export interface GenerationMetric {
@@ -32,6 +33,8 @@ export interface QueuedItem {
   subject: string;
   body: string;
   applyPack: ApplyPack | null;
+  /** The Sentry trace of the run that wrote this draft. Empty when there was none. */
+  traceId: string;
   status: "pending" | "approved" | "rejected" | "sent";
   approvalToken: string | null;
   rejectionReason: string | null;
@@ -51,6 +54,9 @@ export interface EnqueueInput {
   subject: string;
   body: string;
   applyPack?: ApplyPack | null;
+  traceId?: string;
+  /** The post as the job reader saw it, so that a mistake can become a test. */
+  readerPost?: string;
 }
 
 /**
@@ -82,12 +88,21 @@ export class LiveQueueStore {
         subject TEXT NOT NULL,
         body TEXT NOT NULL,
         apply_pack_json TEXT,
+        trace_id TEXT,
+        reader_post TEXT,
         status TEXT NOT NULL DEFAULT 'pending',
         approval_token TEXT,
         rejection_reason TEXT,
         gmail_message_id TEXT,
         queued_at TEXT NOT NULL,
         decided_at TEXT
+      );
+      CREATE TABLE IF NOT EXISTS mistakes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        queue_id INTEGER NOT NULL,
+        kind TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        UNIQUE (queue_id, kind)
       );
       CREATE TABLE IF NOT EXISTS send_log (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -121,10 +136,12 @@ export class LiveQueueStore {
         created_at TEXT NOT NULL
       );
     `);
-    try {
-      this.db.exec("ALTER TABLE approval_queue ADD COLUMN apply_pack_json TEXT");
-    } catch {
-      // column already exists
+    for (const column of ["apply_pack_json", "trace_id", "reader_post"]) {
+      try {
+        this.db.exec(`ALTER TABLE approval_queue ADD COLUMN ${column} TEXT`);
+      } catch {
+        // column already exists
+      }
     }
   }
 
@@ -166,12 +183,16 @@ export class LiveQueueStore {
     return ageMs < cooldownDays * 86_400_000;
   }
 
+  /** A rejected draft does not block the company. Only a posting that is no internship stays away. */
   hasHandledPosting(company: string, postingUrl: string): boolean {
     const row = this.db
       .prepare(
-        "SELECT id FROM approval_queue WHERE LOWER(company) = LOWER(?) OR posting_url = ? LIMIT 1",
+        `SELECT id FROM approval_queue
+         WHERE (status != 'rejected' AND (LOWER(company) = LOWER(?2) OR posting_url = ?1))
+            OR (rejection_reason = 'not_an_internship' AND posting_url = ?1)
+         LIMIT 1`,
       )
-      .get(company.trim(), postingUrl.trim()) as { id: number } | undefined;
+      .get(postingUrl.trim(), company.trim()) as { id: number } | undefined;
     return Boolean(row);
   }
 
@@ -202,8 +223,8 @@ export class LiveQueueStore {
       .prepare(
         `INSERT INTO approval_queue (
           company, posting_url, recipient, provenance, verification_note,
-          gate_pass, gate_reasons, subject, body, apply_pack_json, status, queued_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
+          gate_pass, gate_reasons, subject, body, apply_pack_json, trace_id, reader_post, status, queued_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
       )
       .run(
         input.company,
@@ -216,6 +237,8 @@ export class LiveQueueStore {
         input.subject,
         input.body,
         input.applyPack ? JSON.stringify(input.applyPack) : null,
+        input.traceId ?? null,
+        input.readerPost ?? null,
         new Date().toISOString(),
       );
     return Number(res.lastInsertRowid);
@@ -242,6 +265,7 @@ export class LiveQueueStore {
       applyPack: r.apply_pack_json
         ? (JSON.parse(String(r.apply_pack_json)) as ApplyPack)
         : null,
+      traceId: r.trace_id ? String(r.trace_id) : "",
       status: String(r.status) as QueuedItem["status"],
       approvalToken: r.approval_token ? String(r.approval_token) : null,
       rejectionReason: r.rejection_reason ? String(r.rejection_reason) : null,
@@ -262,13 +286,15 @@ export class LiveQueueStore {
   ): QueuedItem & { approvalToken: string } {
     const token = crypto.randomBytes(24).toString("hex");
     const decidedAt = new Date().toISOString();
-    this.db
+    // One statement checks and claims the item, so two approvals at the same moment cannot both send.
+    const claimed = this.db
       .prepare(
         `UPDATE approval_queue
          SET status = 'approved', subject = ?, body = ?, approval_token = ?, decided_at = ?
-         WHERE id = ?`,
+         WHERE id = ? AND status = 'pending'`,
       )
       .run(subject, body, token, decidedAt, id);
+    if (Number(claimed.changes) !== 1) throw new Error(`Queue item ${id} is not waiting for approval.`);
     const updated = this.getItem(id);
     if (!updated || !updated.approvalToken) {
       throw new Error(`Queue item ${id} not found.`);
@@ -276,25 +302,46 @@ export class LiveQueueStore {
     return { ...updated, approvalToken: updated.approvalToken };
   }
 
-  rejectItem(id: number, reason: string): void {
+  /**
+   * Records what was wrong with a draft or a sent email. Returns false when the person said the same before.
+   * A draft leaves the queue. Only "Not for me" blocks the company, and a wrong or dead address is not used again.
+   */
+  markWrong(id: number, kind: MistakeKind): boolean {
     const item = this.getItem(id);
     if (!item) throw new Error(`Queue item ${id} not found.`);
-    const decidedAt = new Date().toISOString();
+    const now = new Date().toISOString();
+    const added = this.db.prepare("INSERT OR IGNORE INTO mistakes (queue_id, kind, created_at) VALUES (?, ?, ?)").run(id, kind, now);
+    if (Number(added.changes) === 0) return false;
+    this.db
+      .prepare("UPDATE approval_queue SET status = 'rejected', rejection_reason = ?, decided_at = ? WHERE id = ? AND status = 'pending'")
+      .run(kind, now, id);
+    if (kind === "not_for_me") this.markCompanyRejected(item.company, kind);
+    if (kind === "wrong_person" || kind === "bounced") this.addDoNotContact(item.to, kind);
+    return true;
+  }
+
+  /** Every mistake, oldest first, with the post when the job reader had read one. */
+  listMistakes(): Array<Mistake & { queueId: number; readerPost: string | null }> {
+    const rows = this.db
+      .prepare("SELECT m.queue_id, m.kind, m.created_at, q.trace_id, q.reader_post FROM mistakes m JOIN approval_queue q ON q.id = m.queue_id ORDER BY m.id ASC")
+      .all() as Array<Record<string, unknown>>;
+    return rows.map((r) => ({
+      queueId: Number(r.queue_id),
+      kind: String(r.kind) as MistakeKind,
+      step: MISTAKES[String(r.kind) as MistakeKind].step,
+      traceId: r.trace_id ? String(r.trace_id) : "",
+      createdAt: String(r.created_at),
+      readerPost: r.reader_post ? String(r.reader_post) : null,
+    }));
+  }
+
+  /** Returns an approved item to the queue when nothing was sent. Keeps the human edits and drops the approval. */
+  returnToPending(id: number): void {
     this.db
       .prepare(
-        `UPDATE approval_queue
-         SET status = 'rejected', rejection_reason = ?, decided_at = ?
-         WHERE id = ?`,
+        `UPDATE approval_queue SET status = 'pending', approval_token = NULL, decided_at = NULL WHERE id = ? AND status = 'approved'`,
       )
-      .run(reason, decidedAt, id);
-    const key = item.company.trim().toLowerCase();
-    this.db
-      .prepare(
-        `INSERT INTO company_memory (company_key, company_name, rejected, rejection_reason)
-         VALUES (?, ?, 1, ?)
-         ON CONFLICT(company_key) DO UPDATE SET rejected = 1, rejection_reason = excluded.rejection_reason`,
-      )
-      .run(key, item.company.trim(), reason);
+      .run(id);
   }
 
   markSent(id: number, gmailMessageId: string): void {
@@ -312,6 +359,11 @@ export class LiveQueueStore {
       )
       .run(id, now, gmailMessageId);
     this.markCompanyContacted(item.company);
+  }
+
+  /** Approved items whose email is on its way right now. */
+  listInFlight(): QueuedItem[] {
+    return this.listItems("approved");
   }
 
   getTodaySendCount(): number {
@@ -394,7 +446,10 @@ export class LiveQueueStore {
     const rows = this.db
       .prepare(
         `SELECT id, signal, rule_text, source_company, created_at
-         FROM learned_rules ORDER BY id DESC LIMIT ?`,
+         FROM learned_rules
+         -- Older versions wrote rules about roles here. They have no use in the prompt that writes the email.
+         WHERE rule_text NOT LIKE 'Avoid roles/drafts like: %' AND rule_text NOT LIKE 'Avoid roles like "%' AND rule_text NOT LIKE 'Prefer roles like "%'
+         ORDER BY id DESC LIMIT ?`,
       )
       .all(limit) as Array<Record<string, unknown>>;
     return rows.map((r) => ({

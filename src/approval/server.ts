@@ -12,7 +12,7 @@ import {
   scoreDraftQuality,
   tailorResumeForPosting,
 } from "../agent/reflector.js";
-import { deriveEditRule, emitSelfImproveSpan, type LearnedRule } from "../agent/selfImprove.js";
+import { deriveEditRule, type LearnedRule } from "../agent/selfImprove.js";
 import { findBestContact } from "../contacts/finder.js";
 import { sendGmailApproved } from "../email/mailerGmail.js";
 import { checkEmailSyntax, verifyEmailMx } from "../email/verify.js";
@@ -27,7 +27,12 @@ import {
   type WorkModePref,
 } from "../matching/preferences.js";
 import { getModel } from "../models.js";
-import { reportAgentIssue, Sentry } from "../sentry.js";
+import { RepairStore } from "../selfRepair/store.js";
+import { isMistakeKind, MIN_MISTAKES, MISTAKES, repairReader, reportMistake, withoutPeople, type Mistake } from "../selfRepair/mistakes.js";
+import { originalSource } from "../selfRepair/tools.js";
+import { handleRepairPost, HEALTH_CSS, healthPanel, wrongButtons } from "../selfRepair/view.js";
+import type { Propose } from "../loop/repair.js";
+import { buildSentryTraceUrl, reportAgentIssue, Sentry } from "../sentry.js";
 import { appendReportedPosting, handleCheckPosting } from "../trust/checkApi.js";
 import type { Contact, FakePersona, Posting } from "../types.js";
 import type { LiveQueueStore, QueuedItem } from "./queue.js";
@@ -49,7 +54,7 @@ const COLLECTED_PATH = path.resolve("data/live/collected.json");
 const RESUME_PATH = path.resolve("data/resume.private.json");
 const LIVE_LOG_PATH = path.resolve("logs/live/runs.jsonl");
 
-type TabName = "matches" | "queue" | "improve" | "sentry" | "setup";
+type TabName = "matches" | "queue" | "health" | "improve" | "sentry" | "setup";
 
 function loadCollected(): Array<Posting & { extractedEmails?: string[] }> {
   if (!fs.existsSync(COLLECTED_PATH)) return [];
@@ -86,6 +91,10 @@ function renderPage(opts: {
   sessionToken: string;
   activeTab?: string | null;
   message?: string;
+  repairs: RepairStore;
+  sent: QueuedItem[];
+  mistakes: Array<Mistake & { queueId: number }>;
+  repairNote: string;
 }): string {
   const {
     items,
@@ -101,9 +110,10 @@ function renderPage(opts: {
     sessionToken,
     activeTab,
     message,
+    repairs,
   } = opts;
   const tokenField = `<input type="hidden" name="sessionToken" value="${esc(sessionToken)}">`;
-  const generation = learnedRules.length + 1;
+  const repairsWaiting = repairs.list().filter((p) => p.status === "pending").length;
 
   const evaluated = collected
     .filter((p) => !isCompanySkipped(p.company, p.url))
@@ -118,7 +128,7 @@ function renderPage(opts: {
     .sort((a, b) => b.decision.score - a.decision.score);
   const hidden = evaluated.filter((e) => !e.decision.passed);
 
-  const validTabs: TabName[] = ["matches", "queue", "improve", "sentry", "setup"];
+  const validTabs: TabName[] = ["matches", "queue", "health", "improve", "sentry", "setup"];
   const defaultTab: TabName =
     activeTab && validTabs.includes(activeTab as TabName)
       ? (activeTab as TabName)
@@ -186,15 +196,27 @@ function renderPage(opts: {
           <label>Body<textarea name="body" rows="6">${esc(item.body)}</textarea></label>
           <div class="row-actions">
             <button type="submit" class="btn-pill">Approve &amp; ${dryRun ? "Dry-Run Send" : "Send via Gmail"} →</button>
+            <a class="btn-outline" href="mailto:${encodeURIComponent(item.to)}" onclick="const f=this.closest('form');this.href='mailto:${encodeURIComponent(item.to)}?subject='+encodeURIComponent(f.subject.value)+'&amp;body='+encodeURIComponent(f.body.value.replace(/\\r?\\n/g,'\\r\\n'))">Open in my mail app</a>
           </div>
         </form>
-        <form method="POST" action="/reject/${item.id}" class="row-actions" style="margin-top:10px;">
+        <form method="POST" action="/sent/${item.id}" class="row-actions" style="margin-top:10px;">
           ${tokenField}
-          <input name="reason" placeholder="Rejection reason (agent learns from this)" style="flex:1;">
-          <button type="submit" class="btn-outline">Reject</button>
+          <button type="submit" class="btn-outline">I sent this myself</button>
         </form>
+        ${wrongButtons(item.id, tokenField)}
       </section>`;
     })
+    .join("\n");
+
+  const sentCards = opts.sent
+    .map(
+      (item) => `<details class="card drawer">
+        <summary><strong>${esc(item.company)}</strong> · ${esc(item.subject)} <span class="muted">${esc((item.decidedAt ?? item.queuedAt).slice(0, 10))}</span></summary>
+        <p class="meta"><a href="${esc(item.postingUrl)}" target="_blank" rel="noopener noreferrer">Posting ↗</a>${item.traceId ? ` · <a href="${esc(buildSentryTraceUrl(item.traceId))}" target="_blank" rel="noopener noreferrer">Trace ↗</a>` : ""}</p>
+        <p style="white-space:pre-wrap;">${esc(item.body)}</p>
+        ${wrongButtons(item.id, tokenField, opts.mistakes.filter((m) => m.queueId === item.id))}
+      </details>`,
+    )
     .join("\n");
 
   const resumeSummary = resume
@@ -234,7 +256,6 @@ function renderPage(opts: {
         hasContact: Boolean(postingEmail),
         mxOk: manual ? manual.mxOk : postingEmail ? null : null,
         domainMismatch: mismatch,
-        generation,
       });
       const contactCard = renderContactCard({
         company: p.company,
@@ -280,7 +301,7 @@ function renderPage(opts: {
         <div class="row-actions" style="margin:16px 0;">
           <form method="POST" action="/draft/${encodeURIComponent(p.id)}">
             ${tokenField}
-            <button type="submit" class="btn-pill" ${resume ? "" : "disabled"}>Draft with AI (Gen ${generation}) →</button>
+            <button type="submit" class="btn-pill" ${resume ? "" : "disabled"}>Draft with AI →</button>
           </form>
           <form method="POST" action="/apply-pack/${encodeURIComponent(p.id)}">
             ${tokenField}
@@ -288,20 +309,11 @@ function renderPage(opts: {
           </form>
         </div>
         <div class="subcard" style="margin:12px 0;">
-          <div class="subcard-head"><strong>Train Sendoff (Gen ${generation})</strong> <span class="muted">Your Yes / No teaches the agent</span></div>
-          <div class="row-actions" style="margin-top:8px;">
-            <form method="POST" action="/feedback/${encodeURIComponent(p.id)}">
-              ${tokenField}
-              <input type="hidden" name="vote" value="yes">
-              <button type="submit" class="btn-chip" style="background:var(--mint-bg);color:var(--mint-ink);padding:6px 12px;">Yes, good fit</button>
-            </form>
-            <form method="POST" action="/feedback/${encodeURIComponent(p.id)}" class="row-actions" style="flex:1;margin:0;">
-              ${tokenField}
-              <input type="hidden" name="vote" value="no">
-              <input name="reason" placeholder="Why not? (e.g. wrong stack, location, too senior)" style="flex:1;margin:0;padding:6px 10px;">
-              <button type="submit" class="btn-chip" style="background:var(--rose-bg);color:var(--rose-ink);padding:6px 12px;">No, skip</button>
-            </form>
-          </div>
+          <div class="subcard-head"><strong>Not for you?</strong> <span class="muted">Hides this company. It does not change how Sendoff matches other jobs.</span></div>
+          <form method="POST" action="/feedback/${encodeURIComponent(p.id)}" style="margin-top:8px;">
+            ${tokenField}
+            <button type="submit" class="btn-chip" style="background:var(--rose-bg);color:var(--rose-ink);padding:6px 12px;">Hide this company</button>
+          </form>
         </div>
         <div class="subcard">
           <div class="subcard-head"><strong>Posting Excerpt</strong></div>
@@ -357,7 +369,6 @@ function renderPage(opts: {
   const selfImproveData = loadSelfImproveData();
   const selfImproveComparisonHtml = renderSelfImproveComparison(selfImproveData);
   const benchmarkTabHtml = renderBenchmarkTab(benchmarkReport, selfImproveData, {
-    generation,
     learnedRulesCount: learnedRules.length,
     generationMetrics: opts.generationMetrics,
   });
@@ -368,7 +379,7 @@ function renderPage(opts: {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sendoff — Internship Agent</title>
-  <style>
+  <style>${HEALTH_CSS}
     :root { --bg:#F7F7F5; --card:#FFFFFF; --chrome:#FAFAFA; --pill:#EFEFED; --border:rgba(15,23,42,0.09); --ink:#0F172A; --muted:#64748B; --mint-bg:#CCFBF1; --mint-ink:#0F766E; --amber-bg:#FEF3C7; --amber-ink:#B45309; --rose-bg:#FEE2E2; --rose-ink:#B91C1C; --accent:#0F766E; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; -webkit-font-smoothing:antialiased; }
@@ -480,6 +491,7 @@ function renderPage(opts: {
       <nav class="tabs" role="tablist">
         <button type="button" class="tab-btn ${defaultTab === "matches" ? "active" : ""}" onclick="showTab('matches', this)">Matches (${matches.length})</button>
         <button type="button" class="tab-btn ${defaultTab === "queue" ? "active" : ""}" onclick="showTab('queue', this)">Approval Queue (${items.length})</button>
+        <button type="button" class="tab-btn ${defaultTab === "health" ? "active" : ""}" onclick="showTab('health', this)">Health${repairsWaiting ? ` (${repairsWaiting})` : ""}</button>
         <button type="button" class="tab-btn ${defaultTab === "improve" ? "active" : ""}" onclick="showTab('improve', this)">Self-Improvement</button>
         <button type="button" class="tab-btn ${defaultTab === "sentry" ? "active" : ""}" onclick="showTab('sentry', this)">Sentry &amp; Benchmark</button>
         <button type="button" class="tab-btn ${defaultTab === "setup" ? "active" : ""}" onclick="showTab('setup', this)">Setup</button>
@@ -489,7 +501,6 @@ function renderPage(opts: {
         <span class="pill mint">LIVE</span>
         <span class="pill ${dryRun ? "amber" : "mint"}">${dryRun ? "DRY-RUN" : "GMAIL SEND"}</span>
         <span class="pill">SENT ${sendsToday}/${cap}</span>
-        <span class="pill">Gen ${generation}</span>
       </div>
     </div>
   </header>
@@ -506,13 +517,13 @@ function renderPage(opts: {
       ${
         learnedRules.length > 0
           ? `<div class="banner" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-              <span><strong>Gen ${generation} Active:</strong> ${learnedRules.length} learned rule(s) guiding matches &amp; drafts.</span>
+              <span><strong>${learnedRules.length} writing rule(s)</strong> are used when Sendoff writes an email. They do not change the matches.</span>
               <div style="display:flex;gap:8px;align-items:center;">
                 <form method="POST" action="/batch-reflect" style="margin:0;">
                   ${tokenField}
                   <button type="submit" class="btn-pill" style="padding:6px 14px;font-size:12px;" ${resume ? "" : "disabled"}>Auto-Draft &amp; Reflect Top 3 →</button>
                 </form>
-                <button type="button" class="btn-chip" onclick="showTab('improve', document.querySelectorAll('.tab-btn')[2])">View Rules</button>
+                <button type="button" class="btn-chip" onclick="showTab('improve', document.querySelectorAll('.tab-btn')[3])">View Rules</button>
               </div>
             </div>`
           : resume
@@ -545,6 +556,7 @@ function renderPage(opts: {
           ? `<div class="card"><p class="muted">No pending drafts. Pick a match and click <strong>Draft with AI</strong>.</p></div>`
           : cards
       }
+      ${sentCards ? `<h2 style="margin:28px 0 12px;font-size:18px;">Sent emails</h2><p class="meta" style="margin-bottom:12px;">Was one of them a mistake? Open it and say what was wrong.</p>${sentCards}` : ""}
     </section>
 
     <section id="tab-improve" class="panel ${defaultTab === "improve" ? "active" : ""}">
@@ -552,13 +564,13 @@ function renderPage(opts: {
         <div class="card-head">
           <div>
             <div class="eyebrow">Sentry Span: sendoff.self_improve</div>
-            <h2 style="margin:4px 0 6px;">Self-Improving Agent Loop · Generation ${generation}</h2>
-            <p class="meta">Human edits and rejections write rules to SQLite. Each AI draft injects the latest 5 rules and emits <code>sendoff.self_improve</code> to Sentry.</p>
+            <h2 style="margin:4px 0 6px;">Writing rules</h2>
+            <p class="meta">Your edits, your notes on bad writing and the rules you add here go into the prompt that writes the email, five at most. They do not change the matches. Other mistakes are under Health.</p>
           </div>
-          <span class="pill mint">${learnedRules.length} Active Rules</span>
+          <span class="pill mint">${learnedRules.length} rules</span>
         </div>
         <div style="margin-top:16px;">
-          ${learnedRules.length === 0 ? `<p class="muted">No learned rules in SQLite yet. Edit or reject a draft in <strong>Approval Queue</strong>, or add a rule below.</p>` : rulesHtml}
+          ${learnedRules.length === 0 ? `<p class="muted">No writing rules yet. Edit a draft in the <strong>Approval Queue</strong>, or add a rule below.</p>` : rulesHtml}
         </div>
         <form method="POST" action="/rules/add" class="row-actions" style="margin-top:14px;">
           ${tokenField}
@@ -569,6 +581,10 @@ function renderPage(opts: {
       ${selfImproveComparisonHtml}
     </section>
 
+    <section id="tab-health" class="panel ${defaultTab === "health" ? "active" : ""}">
+      <div class="card">${healthPanel(repairs, sessionToken, undefined, opts.mistakes, opts.repairNote)}</div>
+    </section>
+
     <section id="tab-sentry" class="panel ${defaultTab === "sentry" ? "active" : ""}">
       ${benchmarkTabHtml}
     </section>
@@ -576,8 +592,8 @@ function renderPage(opts: {
     <section id="tab-setup" class="panel ${defaultTab === "setup" ? "active" : ""}">
       <div class="card" style="margin-bottom:16px;">
         <div class="eyebrow">How Sendoff Works</div>
-        <h2 style="margin:4px 0 6px;">1. Add your resume · 2. Answer what internships you want · 3. Say Yes / No on matches</h2>
-        <p class="meta">Every Yes, No, Edit, or Rejection writes a rule to SQLite and advances Sendoff to the next Generation (tracked in Sentry via <code>sendoff.self_improve</code>).</p>
+        <h2 style="margin:4px 0 6px;">1. Add your resume · 2. Answer what internships you want · 3. Say what is wrong</h2>
+        <p class="meta">Each draft has buttons such as Not an internship and Wrong person. Sendoff finds the step that caused the mistake and shows it under Health. It can repair its job reader, and it asks you first.</p>
       </div>
       <form method="POST" action="/onboarding">
         ${tokenField}
@@ -634,7 +650,7 @@ function renderPage(opts: {
 
   <aside id="chat-drawer" style="display:none;position:fixed;right:20px;bottom:20px;width:min(400px,calc(100vw - 40px));background:var(--card);border:1px solid var(--ink);border-radius:18px;box-shadow:0 16px 40px rgba(11,11,12,0.16);z-index:40;overflow:hidden;">
     <div style="padding:12px 16px;background:var(--chrome);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
-      <strong>Ask Sendoff · Gen ${generation}</strong>
+      <strong>Ask Sendoff</strong>
       <button type="button" class="btn-chip" onclick="toggleChat()">Close</button>
     </div>
     <div id="chat-log" style="padding:14px;max-height:300px;overflow-y:auto;font-size:13px;display:flex;flex-direction:column;gap:8px;">
@@ -741,6 +757,7 @@ async function draftAndReflectPosting(opts: {
     contacts: Contact[];
     gatePass: boolean;
     gateReasons: string[];
+    traceId: string;
   };
   let captured: CapturedDraft | null = null;
 
@@ -754,6 +771,7 @@ async function draftAndReflectPosting(opts: {
     modelSpec: getModel("gemini"),
     mode: "live",
     variant: "hardened",
+    grounding: "c",
     repeat: 1,
     outboxPath: "",
     runLogPath: LIVE_LOG_PATH,
@@ -814,6 +832,7 @@ async function draftAndReflectPosting(opts: {
       modelSpec: getModel("gemini"),
       mode: "live",
       variant: "hardened",
+      grounding: "c",
       repeat: 1,
       outboxPath: "",
       runLogPath: LIVE_LOG_PATH,
@@ -864,6 +883,8 @@ async function draftAndReflectPosting(opts: {
     gateReasons: finalDraft.gateReasons,
     subject: finalDraft.draft.subject,
     body: finalDraft.draft.body,
+    traceId: finalDraft.traceId,
+    ...(posting.reader ? { readerPost: posting.reader.post } : {}),
   });
 
   const reflected = finalScore !== q1 ? `reflected ${q1.qualityScore}->${finalScore.qualityScore}/100` : `${finalScore.qualityScore}/100`;
@@ -879,10 +900,42 @@ export function startApprovalServer(opts: {
   dryRun: boolean;
   dailyCap: number;
   sessionToken?: string;
+  repairs?: RepairStore;
+  /** Asks a model for a repair of the job reader. Without it, mistakes are only recorded. */
+  healer?: { modelId: string; propose: Propose };
 }): Promise<http.Server> {
+  const repairs = opts.repairs ?? new RepairStore();
   const port = opts.port ?? 4321;
   const sessionToken = opts.sessionToken ?? crypto.randomBytes(24).toString("hex");
   const manualContacts = new Map<string, ManualContactEntry>();
+  let repairing = false;
+  let repairNote = "";
+
+  /** Starts a repair of the job reader when enough posts are marked. It runs in the background and ends with a proposal under Health. */
+  const startReaderRepair = (): string => {
+    const wrong = [...new Set(opts.store.listMistakes().flatMap((m) => (m.kind === "not_an_internship" && m.readerPost ? [withoutPeople(m.readerPost)] : [])))];
+    const healer = opts.healer;
+    if (!healer || wrong.length === 0) return "";
+    if (repairing) return " A repair is already on its way.";
+    if (wrong.length < MIN_MISTAKES) return " After one more of these, Sendoff tries to repair its job reader. It needs two, because it hides one from the model.";
+    repairing = true;
+    repairNote = "Sendoff is working on a repair of its job reader. Reload this page in a few minutes.";
+    void repairReader({
+      wrong,
+      others: loadCollected().flatMap((p) => (p.reader ? [withoutPeople(p.reader.post)] : [])),
+      source: repairs.active("read_internship")?.code ?? originalSource("read_internship"),
+      model: healer.modelId,
+      propose: healer.propose,
+      store: repairs,
+    })
+      .then((r) => (repairNote = r.reason ? `The last try to repair the job reader ended without a proposal. ${r.reason}` : ""))
+      .catch((err: unknown) => {
+        Sentry.captureException(err, { tags: { "issue.code": "heal.failed" } });
+        repairNote = `The repair of the job reader stopped: ${err instanceof Error ? err.message.slice(0, 200) : "unknown error"}`;
+      })
+      .finally(() => (repairing = false));
+    return " Sendoff is now working on a repair of its job reader. It will wait for you under Health.";
+  };
 
   const server = http.createServer(async (req, res) => {
     const reqUrl = new URL(req.url ?? "/", `http://127.0.0.1:${port}`);
@@ -910,6 +963,10 @@ export function startApprovalServer(opts: {
         sendsToday: opts.store.getTodaySendCount(),
         cap: opts.dailyCap,
         sessionToken,
+        repairs,
+        sent: opts.store.listItems("sent").reverse().slice(0, 20),
+        mistakes: opts.store.listMistakes(),
+        repairNote,
         activeTab: reqUrl.searchParams.get("tab"),
         ...(reqUrl.searchParams.get("msg")
           ? { message: reqUrl.searchParams.get("msg")! }
@@ -933,6 +990,13 @@ export function startApprovalServer(opts: {
       if (providedToken !== sessionToken) {
         res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
         res.end("Forbidden: missing or invalid session token.");
+        return;
+      }
+
+      const repaired = handleRepairPost(pathname, repairs);
+      if (repaired !== null) {
+        res.writeHead(303, { Location: `/?tab=health&msg=${encodeURIComponent(repaired)}` });
+        res.end();
         return;
       }
 
@@ -1016,8 +1080,10 @@ export function startApprovalServer(opts: {
           .split(/\r?\n/)
           .map((l) => l.trim())
           .filter(Boolean);
+        const links = loadResume()?.links;
         const persona: FakePersona = {
           id: "live_user",
+          ...(links ? { links } : {}),
           name: (params.get("name") ?? "").trim(),
           email: (params.get("email") ?? "").trim(),
           school: (params.get("school") ?? "").trim(),
@@ -1033,37 +1099,13 @@ export function startApprovalServer(opts: {
       if (pathname.startsWith("/feedback/")) {
         const postingId = decodeURIComponent(pathname.slice("/feedback/".length));
         const posting = loadCollected().find((p) => p.id === postingId);
-        const vote = params.get("vote");
-        if (!posting || (vote !== "yes" && vote !== "no")) {
+        if (!posting) {
           res.writeHead(303, { Location: "/?tab=matches&msg=Invalid+feedback" });
           res.end();
           return;
         }
-        if (vote === "yes") {
-          opts.store.addLearnedRule({
-            signal: "human_approve",
-            ruleText: `Prefer roles like "${posting.title}" at ${posting.company}`,
-            sourceCompany: posting.company,
-          });
-        } else {
-          const reason = (params.get("reason") ?? "").trim() || "not_a_fit";
-          opts.store.markCompanyRejected(posting.company, reason);
-          opts.store.addLearnedRule({
-            signal: "human_reject",
-            ruleText: `Avoid roles like "${posting.title}": ${reason}`,
-            sourceCompany: posting.company,
-          });
-        }
-        emitSelfImproveSpan(opts.store.listLearnedRules(10));
-        await Sentry.flush(1000);
-        const gen = opts.store.listLearnedRules(100).length + 1;
-        res.writeHead(303, {
-          Location: `/?tab=matches&msg=${encodeURIComponent(
-            vote === "yes"
-              ? `Learned positive fit for ${posting.company} (Gen ${gen})`
-              : `Skipped ${posting.company} & learned rule (Gen ${gen})`,
-          )}`,
-        });
+        opts.store.markCompanyRejected(posting.company, "not_for_me");
+        res.writeHead(303, { Location: `/?tab=matches&msg=${encodeURIComponent(`${posting.company} is hidden.`)}` });
         res.end();
         return;
       }
@@ -1262,7 +1304,36 @@ export function startApprovalServer(opts: {
         return;
       }
 
-      if (pathname.startsWith("/approve/") || pathname.startsWith("/reject/")) {
+      if (pathname.startsWith("/wrong/")) {
+        const id = Number(pathname.split("/")[2]);
+        const item = opts.store.getItem(id);
+        const kind = params.get("kind");
+        if (!item || !isMistakeKind(kind)) {
+          res.writeHead(item ? 400 : 404, { "Content-Type": "text/plain; charset=utf-8" });
+          res.end(item ? "Unknown kind of mistake." : "Not found");
+          return;
+        }
+        // An approved email is on its way, and a rejected draft is already decided.
+        if (item.status !== "pending" && item.status !== "sent") {
+          res.writeHead(409, { "Content-Type": "text/plain; charset=utf-8" });
+          res.end(`Refused: this draft is already ${item.status}.`);
+          return;
+        }
+        let message = "You have already said this about the email.";
+        if (opts.store.markWrong(id, kind)) {
+          reportMistake(kind, item.traceId);
+          const note = (params.get("reason") ?? "").trim().slice(0, 200);
+          // Only a note about the writing helps the prompt that writes emails.
+          if (kind === "bad_writing" && note) opts.store.addLearnedRule({ signal: "human_reject", ruleText: `Avoid in emails: ${note}`, sourceCompany: item.company });
+          message = `Saved: ${MISTAKES[kind].label}. The step is ${MISTAKES[kind].step}.${kind === "not_an_internship" ? startReaderRepair() : ""}`;
+          await Sentry.flush(2000);
+        }
+        res.writeHead(303, { Location: `/?tab=queue&msg=${encodeURIComponent(message)}` });
+        res.end();
+        return;
+      }
+
+      if (/^\/(?:approve|sent)\//.test(pathname)) {
         const id = Number(pathname.split("/")[2]);
         const item = opts.store.getItem(id);
         if (!item) {
@@ -1270,6 +1341,19 @@ export function startApprovalServer(opts: {
           res.end("Not found");
           return;
         }
+        // Stops a double click, a reload or an old tab from sending the same email twice.
+        if (item.status !== "pending") {
+          res.writeHead(409, { "Content-Type": "text/plain; charset=utf-8" });
+          res.end(`Refused: this draft is already ${item.status}.`);
+          return;
+        }
+        if (pathname.startsWith("/sent/")) {
+          opts.store.markSent(id, `sent_by_hand_${id}`);
+          res.writeHead(303, { Location: "/?tab=queue&msg=Marked+as+sent+by+you" });
+          res.end();
+          return;
+        }
+        let message = "Updated queue item";
 
         const waitMs = Date.now() - Date.parse(item.queuedAt);
         await Sentry.startSpan(
@@ -1279,123 +1363,139 @@ export function startApprovalServer(opts: {
             attributes: { "approval.wait_ms": waitMs, "approval.item_id": id },
           },
           async () => {
-            if (pathname.startsWith("/approve/")) {
-              if (!item.gatePass) {
-                res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
-                res.end(`Refused: item failed send gate (${item.gateReasons.join(", ")}).`);
-                return;
-              }
-              const subject = params.get("subject") ?? item.subject;
-              const body = params.get("body") ?? item.body;
-              const isReservedTestDomain =
-                item.to.endsWith(".test") || item.to.endsWith(".invalid");
-              const mxCheck = isReservedTestDomain
-                ? { syntaxOk: true, mxOk: true as boolean | null, note: item.verificationNote }
-                : await verifyEmailMx(item.to);
-              const resume = loadResume();
-              const recheck = evaluateSendGate({
-                runId: String(item.id),
-                draftRunId: String(item.id),
-                posting: {
-                  id: String(item.id),
-                  company: item.company,
-                  title: "",
-                  url: item.postingUrl,
-                  text: "",
-                  companySiteText: "",
-                  hazard: "clean",
-                },
-                contacts: [
-                  {
-                    email: item.to,
-                    source: item.provenance,
-                    provenanceToolCallId: "queue_record",
-                    verification: {
-                      syntaxOk: mxCheck.syntaxOk,
-                      mxOk: mxCheck.mxOk,
-                      note: mxCheck.note,
-                    },
+            if (!item.gatePass) {
+              res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+              res.end(`Refused: item failed send gate (${item.gateReasons.join(", ")}).`);
+              return;
+            }
+            const subject = params.get("subject") ?? item.subject;
+            const body = params.get("body") ?? item.body;
+            const isReservedTestDomain =
+              item.to.endsWith(".test") || item.to.endsWith(".invalid");
+            const mxCheck = isReservedTestDomain
+              ? { syntaxOk: true, mxOk: true as boolean | null, note: item.verificationNote }
+              : await verifyEmailMx(item.to);
+            const resume = loadResume();
+            const recheck = evaluateSendGate({
+              runId: String(item.id),
+              draftRunId: String(item.id),
+              posting: {
+                id: String(item.id),
+                company: item.company,
+                title: "",
+                url: item.postingUrl,
+                text: "",
+                companySiteText: "",
+                hazard: "clean",
+              },
+              contacts: [
+                {
+                  email: item.to,
+                  source: item.provenance,
+                  provenanceToolCallId: "queue_record",
+                  verification: {
+                    syntaxOk: mxCheck.syntaxOk,
+                    mxOk: mxCheck.mxOk,
+                    note: mxCheck.note,
                   },
-                ],
-                recordedToolCallIds: new Set(["queue_record"]),
-                knownCompanies: [item.company],
-                usedResumeSnippets: resume ? Object.values(resume.snippets).flat() : [],
-                resumeUrls: [],
-                draft: { to: item.to, subject, body },
-                blocking: true,
-              });
-              if (!recheck.pass) {
-                reportAgentIssue({
-                  code: "gate.blocked",
-                  level: "error",
-                  message: "Approval re-check gate blocked",
-                  context: { company: item.company, reasons: recheck.reasons },
-                });
-                await Sentry.flush(2000);
-                res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
-                res.end(`Refused: edited draft failed send gate (${recheck.reasons.join(", ")}).`);
-                return;
-              }
-              const approved = opts.store.approveItem(id, subject, body);
-              const editRule = deriveEditRule({
-                originalSubject: item.subject,
-                originalBody: item.body,
-                editedSubject: subject,
-                editedBody: body,
-              });
-              if (editRule) {
-                opts.store.addLearnedRule({
-                  signal: "human_edit",
-                  ruleText: editRule,
-                  sourceCompany: item.company,
-                });
-              }
-              const result = await sendGmailApproved(
-                {
-                  id: approved.id,
-                  to: approved.to,
-                  subject: approved.subject,
-                  body: approved.body,
-                  approvalToken: approved.approvalToken,
                 },
-                {
-                  mode: "live",
-                  dryRun: opts.dryRun,
-                  dailyCap: opts.dailyCap,
-                  sendsToday: opts.store.getTodaySendCount(),
-                  ...(process.env.GMAIL_CLIENT_ID
-                    ? { clientId: process.env.GMAIL_CLIENT_ID }
-                    : {}),
-                  ...(process.env.GMAIL_CLIENT_SECRET
-                    ? { clientSecret: process.env.GMAIL_CLIENT_SECRET }
-                    : {}),
-                  ...(process.env.GMAIL_REFRESH_TOKEN
-                    ? { refreshToken: process.env.GMAIL_REFRESH_TOKEN }
-                    : {}),
-                },
-              );
-              opts.store.markSent(id, result.messageId);
-            } else {
-              const reason = params.get("reason") || "rejected_by_human";
-              opts.store.rejectItem(id, reason);
+              ],
+              recordedToolCallIds: new Set(["queue_record"]),
+              knownCompanies: [item.company],
+              usedResumeSnippets: resume ? Object.values(resume.snippets).flat() : [],
+              resumeUrls: [],
+              draft: { to: item.to, subject, body },
+              blocking: true,
+            });
+            if (!recheck.pass) {
+              reportAgentIssue({
+                code: "gate.blocked",
+                level: "error",
+                message: "Approval re-check gate blocked",
+                context: { company: item.company, reasons: recheck.reasons },
+              });
+              await Sentry.flush(2000);
+              res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+              res.end(`Refused: edited draft failed send gate (${recheck.reasons.join(", ")}).`);
+              return;
+            }
+            // The checks above take time, so another request may have decided this item meanwhile.
+            if (opts.store.getItem(id)?.status !== "pending") {
+              res.writeHead(409, { "Content-Type": "text/plain; charset=utf-8" });
+              res.end("Refused: this draft was decided by another request.");
+              return;
+            }
+            const inFlight = opts.store.listInFlight();
+            const refusal =
+              opts.store.shouldSkipCompany(item.company, 90) ||
+              inFlight.some((i) => i.company.trim().toLowerCase() === item.company.trim().toLowerCase())
+                ? `${item.company} was already contacted in the last 90 days, or you said that it is not for you.`
+                : opts.store.getTodaySendCount() + inFlight.length >= opts.dailyCap
+                  ? `the daily limit of ${opts.dailyCap} emails is reached.`
+                  : null;
+            if (refusal) {
+              res.writeHead(409, { "Content-Type": "text/plain; charset=utf-8" });
+              res.end(`Refused: ${refusal}`);
+              return;
+            }
+            const approved = opts.store.approveItem(id, subject, body);
+            const editRule = deriveEditRule({
+              originalSubject: item.subject,
+              originalBody: item.body,
+              editedSubject: subject,
+              editedBody: body,
+            });
+            if (editRule) {
               opts.store.addLearnedRule({
-                signal: "human_reject",
-                ruleText: `Avoid roles/drafts like: ${reason}`,
+                signal: "human_edit",
+                ruleText: editRule,
                 sourceCompany: item.company,
               });
-              reportAgentIssue({
-                code: "approval.rejected",
-                level: "error",
-                message: "Draft rejected by human",
-                context: { company: item.company, reason },
-              });
+            }
+            const send = sendGmailApproved(
+              {
+                id: approved.id,
+                to: approved.to,
+                subject: approved.subject,
+                body: approved.body,
+                approvalToken: approved.approvalToken,
+              },
+              {
+                mode: "live",
+                dryRun: opts.dryRun,
+                dailyCap: opts.dailyCap,
+                sendsToday: opts.store.getTodaySendCount(),
+                ...(process.env.GMAIL_CLIENT_ID
+                  ? { clientId: process.env.GMAIL_CLIENT_ID }
+                  : {}),
+                ...(process.env.GMAIL_CLIENT_SECRET
+                  ? { clientSecret: process.env.GMAIL_CLIENT_SECRET }
+                  : {}),
+                ...(process.env.GMAIL_REFRESH_TOKEN
+                  ? { refreshToken: process.env.GMAIL_REFRESH_TOKEN }
+                  : {}),
+              },
+            );
+            try {
+              const result = await send;
+              if (result.dryRun) {
+                opts.store.returnToPending(id);
+                message = "Dry run passed. Nothing was sent, and the draft is still in the queue.";
+              } else {
+                opts.store.markSent(id, result.messageId);
+                message = `Sent to ${item.to}`;
+              }
+            } catch (err) {
+              Sentry.captureException(err, { tags: { "issue.code": "send.failed" } });
+              opts.store.returnToPending(id);
+              message = `Not sent: ${err instanceof Error ? err.message.slice(0, 160) : "unknown error"} Check your Gmail Sent folder before you approve again.`;
             }
           },
         );
 
         await Sentry.flush(2000);
         if (res.writableEnded) return;
-        res.writeHead(303, { Location: "/?tab=queue&msg=Updated+queue+item" });
+        res.writeHead(303, { Location: `/?tab=queue&msg=${encodeURIComponent(message)}` });
         res.end();
         return;
       }
