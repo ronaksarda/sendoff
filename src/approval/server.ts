@@ -30,7 +30,7 @@ import { getModel } from "../models.js";
 import { RepairStore } from "../selfRepair/store.js";
 import { isMistakeKind, MIN_MISTAKES, MISTAKES, repairReader, reportMistake, withoutPeople, type Mistake } from "../selfRepair/mistakes.js";
 import { originalSource } from "../selfRepair/tools.js";
-import { handleRepairPost, HEALTH_CSS, healthPanel, wrongButtons } from "../selfRepair/view.js";
+import { evidenceHtml, handleRepairPost, HEALTH_CSS, healthPanel, isLocalHost, wrongButtons } from "../selfRepair/view.js";
 import type { Propose } from "../loop/repair.js";
 import { buildSentryTraceUrl, reportAgentIssue, Sentry } from "../sentry.js";
 import { appendReportedPosting, handleCheckPosting } from "../trust/checkApi.js";
@@ -194,6 +194,7 @@ function renderPage(opts: {
           ${tokenField}
           <label>Subject<input name="subject" value="${esc(item.subject)}"></label>
           <label>Body<textarea name="body" rows="6">${esc(item.body)}</textarea></label>
+          ${item.readerPost ? evidenceHtml(item.readerPost) : ""}
           <div class="row-actions">
             <button type="submit" class="btn-pill">Approve &amp; ${dryRun ? "Dry-Run Send" : "Send via Gmail"} →</button>
             <a class="btn-outline" href="mailto:${encodeURIComponent(item.to)}" onclick="const f=this.closest('form');this.href='mailto:${encodeURIComponent(item.to)}?subject='+encodeURIComponent(f.subject.value)+'&amp;body='+encodeURIComponent(f.body.value.replace(/\\r?\\n/g,'\\r\\n'))">Open in my mail app</a>
@@ -891,6 +892,17 @@ async function draftAndReflectPosting(opts: {
   return { queued: true, summary: `${reflected}, ${finalScore.wordCount}w, ${finalScore.slopCount} slop` };
 }
 
+/** The best three jobs with an address. A company with a draft, and a post that is no internship, stay out. */
+export function pickForBatch(collected: ReturnType<typeof loadCollected>, store: LiveQueueStore, prefs: UserPreferences): ReturnType<typeof loadCollected> {
+  return collected
+    .filter((p) => !store.shouldSkipCompany(p.company, 90) && !store.hasHandledPosting(p.company, p.url) && extractPostingEmail(p.text, p.extractedEmails))
+    .map((p) => ({ posting: p, decision: evaluatePostingMatch(p, extractPostingFields(p).fields, prefs) }))
+    .filter((e) => e.decision.passed)
+    .sort((a, b) => b.decision.score - a.decision.score)
+    .slice(0, 3)
+    .map((e) => e.posting);
+}
+
 /**
  * Starts the local approval web server bound strictly to 127.0.0.1.
  */
@@ -938,6 +950,11 @@ export function startApprovalServer(opts: {
   };
 
   const server = http.createServer(async (req, res) => {
+    if (!isLocalHost(req)) {
+      res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Forbidden: open this page at 127.0.0.1.");
+      return;
+    }
     const reqUrl = new URL(req.url ?? "/", `http://127.0.0.1:${port}`);
     const pathname = reqUrl.pathname;
 
@@ -1223,20 +1240,13 @@ export function startApprovalServer(opts: {
           return;
         }
         const prefs = loadPreferences();
-        const reachable = loadCollected()
-          .filter((p) => !opts.store.shouldSkipCompany(p.company, 90))
-          .map((p) => {
-            const { fields } = extractPostingFields(p);
-            const decision = evaluatePostingMatch(p, fields, prefs);
-            return { posting: p, decision, hasEmail: Boolean(extractPostingEmail(p.text, p.extractedEmails)) };
-          })
-          .filter((e) => e.decision.passed && e.hasEmail)
-          .sort((a, b) => b.decision.score - a.decision.score)
-          .slice(0, 3);
+        const reachable = pickForBatch(loadCollected(), opts.store, prefs);
 
         let queuedCount = 0;
         const summaries: string[] = [];
-        for (const { posting } of reachable) {
+        for (const posting of reachable) {
+          // Two of the three can be from one company.
+          if (opts.store.hasHandledPosting(posting.company, posting.url)) continue;
           const r = await draftAndReflectPosting({
             posting,
             resume,

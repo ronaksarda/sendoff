@@ -3,6 +3,7 @@ import http from "node:http";
 import { stripSvg } from "../bench/strip.js";
 import { HEALTH_FILE, type Health } from "./checkup.js";
 import { buildSentryTraceUrl } from "../sentry.js";
+import { internWords } from "../sources/hn.js";
 import { MISTAKES, type Mistake } from "./mistakes.js";
 import type { PulseStrip, RepairProposal, RepairStore } from "./store.js";
 
@@ -39,6 +40,15 @@ export function changedHtml(m: NonNullable<RepairProposal["mistakes"]>): string 
   const word = (internship: boolean): string => (internship ? "an internship" : "not an internship");
   return `<h3>Other posts that get a new answer (${m.changed.length})</h3><p>You have not marked these. Open a few and check them.</p>
 <div class="hp-scroll"><table><thead><tr><th scope="col">Post</th><th scope="col">Before</th><th scope="col">With the repair</th></tr></thead><tbody>${m.changed.map((c) => `<tr><th scope="row">${postHtml(c.post)}</th><td>${word(c.was)}</td><td>${word(c.now)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+/** The words of the job post behind "this is an internship", next to the Approve button. A polished email hides a wrong first step. */
+export function evidenceHtml(post: string): string {
+  const words = internWords(post);
+  const sure = words.some((w) => w.whole);
+  const verdict = sure ? "Read the marked words. Does the post really offer an internship?" : words.length ? "Careful: no word in this post says intern or internship. The letters only stand inside other words." : "Careful: this post does not contain the word intern or internship.";
+  return `<div class="${sure ? "subcard" : "warn-box"}" role="note"><strong>Why Sendoff calls this an internship</strong>
+<p style="color:inherit;margin:6px 0">${verdict}</p>${words.length ? `<ul class="bullets" style="color:inherit">${words.slice(0, 3).map((w) => `<li>…${esc(w.before)}<mark>${esc(w.word)}</mark>${esc(w.after)}…</li>`).join("")}</ul>` : ""}</div>`;
 }
 
 /** The buttons under a draft or a sent email. */
@@ -131,9 +141,13 @@ export function handleRepairPost(pathname: string, store: RepairStore): string |
   }
 }
 
+/** The pages hold the key for every button. A website that points its own name at this computer must not read them (DNS rebinding). */
+export const isLocalHost = (req: http.IncomingMessage): boolean => /^(?:127\.0\.0\.1|localhost)(?::\d+)?$/i.test(req.headers.host ?? "");
+
 /** The same panel alone, without the inbox and the resume. It is for the benchmark and for demos. */
 export function startHealthServer(opts: { store: RepairStore; port: number; token: string }): Promise<http.Server> {
   const server = http.createServer(async (req, res) => {
+    if (!isLocalHost(req)) return void res.writeHead(403).end("Forbidden: open this page at 127.0.0.1.");
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     if (req.method === "POST") {
       const chunks: Buffer[] = [];

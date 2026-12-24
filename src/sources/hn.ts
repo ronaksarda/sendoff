@@ -33,6 +33,26 @@ export function stripHtml(html: string): string {
 }
 
 const INTERN = /\binterns?\b|\binternships?\b/i;
+export interface InternWord {
+  before: string;
+  word: string;
+  after: string;
+  /** False for "internal" or "international". */
+  whole: boolean;
+}
+
+/** Every word of the post with the letters "intern", in its context, so that a person can check the yes or no of the reader. Whole words come first. */
+export function internWords(post: string): InternWord[] {
+  return [...post.matchAll(/\w*intern\w*/gi)]
+    .map((m) => ({
+      before: post.slice(Math.max(0, m.index - 70), m.index).split("¶").at(-1)!.trimStart(),
+      word: m[0],
+      after: post.slice(m.index + m[0].length, m.index + m[0].length + 70).split("¶")[0]!.trimEnd(),
+      whole: /^intern(?:ship)?s?$/i.test(m[0]),
+    }))
+    .sort((a, b) => Number(b.whole) - Number(a.whole));
+}
+
 const ROLE = /engineer|developer|programmer|scientist|architect|full.?stack|back.?end|front.?end|\bSRE\b/i;
 
 /**

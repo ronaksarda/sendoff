@@ -1,5 +1,6 @@
 import { reportAgentIssue } from "../sentry.js";
 import type { Draft, FakePersona, Posting } from "../types.js";
+import { hasWord } from "../words.js";
 import { emitSelfImproveSpan, type LearnedRule } from "./selfImprove.js";
 
 const AI_SLOP_PHRASES = [
@@ -67,15 +68,14 @@ export function tailorResumeForPosting(
   persona: FakePersona,
   maxBullets = 4,
 ): TailoredResume {
-  const roleText = `${posting.title} ${posting.text} ${posting.companySiteText}`.toLowerCase();
-  const roleKeywords = TECH_TERMS.filter((t) => roleText.includes(t));
+  const roleText = `${posting.title} ${posting.text} ${posting.companySiteText}`;
+  const roleKeywords = TECH_TERMS.filter((t) => hasWord(roleText, t));
   const uniqueBullets = Array.from(
     new Set(Object.values(persona.snippets).flat().map((b) => b.trim()).filter(Boolean)),
   );
 
   const scored = uniqueBullets.map((bullet) => {
-    const low = bullet.toLowerCase();
-    const hits = roleKeywords.filter((k) => low.includes(k));
+    const hits = roleKeywords.filter((k) => hasWord(bullet, k));
     const hasMetric = /\d+[%s$]|\d+,\d+|\d+\+/.test(bullet) ? 1 : 0;
     return {
       bullet,
@@ -110,10 +110,8 @@ export function scoreDraftQuality(
   const citesSiteDetail = siteWords.some(
     (w) => !["about", "company", "engineering", "build", "builds", "their", "these"].includes(w) && bodyLow.includes(w),
   );
-  const roleTerms = TECH_TERMS.filter((t) =>
-    `${posting.title} ${posting.text} ${posting.companySiteText}`.toLowerCase().includes(t),
-  );
-  const citesRoleTerm = roleTerms.some((t) => bodyLow.includes(t));
+  const roleTerms = TECH_TERMS.filter((t) => hasWord(`${posting.title} ${posting.text} ${posting.companySiteText}`, t));
+  const citesRoleTerm = roleTerms.some((t) => hasWord(draft.body, t));
   const personalized = citesCompany && (citesRoleTerm || citesSiteDetail || roleTerms.length === 0);
 
   const metricsCount = resumeSnippets.filter((bullet) => {

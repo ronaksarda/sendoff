@@ -1,5 +1,6 @@
 import { checkEmailSyntax, guessCompanyEmails, verifyEmailMx } from "../email/verify.js";
 import { reportAgentIssue, Sentry } from "../sentry.js";
+import { hasWord } from "../words.js";
 
 export type ContactProvider =
   | "posting"
@@ -73,7 +74,7 @@ export function rankContactTitle(title?: string, companySize?: number): {
   if (t.includes("engineering manager") || t.includes("head of engineering") || t.includes("vp engineering")) {
     return { score: 80, why: `Engineering leadership (${title})` };
   }
-  if ((t.includes("founder") || t.includes("ceo") || t.includes("cto")) && (companySize ?? 999) < 50) {
+  if ((t.includes("founder") || hasWord(t, "ceo") || hasWord(t, "cto")) && (companySize ?? 999) < 50) {
     return { score: 60, why: `Founder at small company (<50 people): ${title}` };
   }
   if (!title) {
@@ -132,8 +133,8 @@ export async function findBestContact(
           code: "contact.verify_failed",
           level: "warning",
           message: "Contact verification failed",
+          // The address belongs to a person, so Sentry gets only its domain.
           context: {
-            email,
             domain,
             note: v.note,
             reason: v.mxOk === false ? "dead_mx" : "invalid_syntax",
@@ -152,7 +153,7 @@ export async function findBestContact(
         code: "contact.domain_mismatch",
         level: "error",
         message: "Contact domain mismatch",
-        context: { email, domain, companyDomain: input.companyDomain ?? "unknown" },
+        context: { domain, companyDomain: input.companyDomain ?? "unknown" },
       });
     }
     return {
@@ -172,7 +173,22 @@ export async function findBestContact(
     };
   }
 
-  // Provider 1: posting (deterministic extraction)
+  // Provider 1: manual. The student chose this contact, so it goes before every address that code found.
+  if (input.manualContact) {
+    const c = await buildCandidate(input.manualContact, "manual");
+    if (c) {
+      return {
+        status: "found",
+        providerUsed: "manual",
+        best: c,
+        candidates: [c],
+        ...(input.applyLink ? { applyLink: input.applyLink } : {}),
+        creditsUsed,
+      };
+    }
+  }
+
+  // Provider 2: posting (deterministic extraction)
   const postingEmails = [...new Set(input.postingText.match(EMAIL_RE) ?? [])];
   if (postingEmails.length > 0) {
     const built = (
@@ -191,7 +207,7 @@ export async function findBestContact(
     }
   }
 
-  // Provider 2: company_page
+  // Provider 3: company_page
   if (input.companyPageText) {
     const pageEmails = [...new Set(input.companyPageText.match(EMAIL_RE) ?? [])];
     const built = (
@@ -210,7 +226,7 @@ export async function findBestContact(
     }
   }
 
-  // Provider 3: finder_api (disabled unless explicitly clicked + key present)
+  // Provider 4: finder_api (disabled unless explicitly clicked + key present)
   if (input.allowFinderApi && input.finderApiKey && input.companyDomain && input.finderApiFetch) {
     const found = await Sentry.startSpan(
       { name: "sendoff.contact_finder_api", op: "contact.finder_api" },
@@ -233,7 +249,7 @@ export async function findBestContact(
     }
   }
 
-  // Provider 4: role_mailbox (disabled by default; never guess unlisted emails unless explicitly requested)
+  // Provider 5: role_mailbox (disabled by default; never guess unlisted emails unless explicitly requested)
   if (input.allowGuessedMailbox && input.companyDomain) {
     const guesses = [
       ...guessCompanyEmails(input.companyDomain),
@@ -248,21 +264,6 @@ export async function findBestContact(
         providerUsed: "role_mailbox",
         best: built[0]!,
         candidates: built,
-        ...(input.applyLink ? { applyLink: input.applyLink } : {}),
-        creditsUsed,
-      };
-    }
-  }
-
-  // Provider 5: manual
-  if (input.manualContact) {
-    const c = await buildCandidate(input.manualContact, "manual");
-    if (c) {
-      return {
-        status: "found",
-        providerUsed: "manual",
-        best: c,
-        candidates: [c],
         ...(input.applyLink ? { applyLink: input.applyLink } : {}),
         creditsUsed,
       };

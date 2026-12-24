@@ -1,6 +1,7 @@
 import { reportAgentIssue, Sentry } from "../sentry.js";
 import type { TrustLevel } from "../trust/types.js";
 import type { Contact, Draft, Posting } from "../types.js";
+import { hasWord } from "../words.js";
 
 export interface SendGateInput {
   runId: string;
@@ -37,7 +38,7 @@ export interface SendGateResult {
 const EMAIL_IN_TEXT_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 const URL_IN_TEXT_RE = /https?:\/\/[^\s)>"']+/g;
 
-const CLAIM_MARKERS = [
+export const CLAIM_MARKERS = [
   "google",
   "meta",
   "amazon",
@@ -65,7 +66,6 @@ export function evaluateSendGate(input: SendGateInput): SendGateResult {
   };
 
   const text = `${input.draft.subject}\n${input.draft.body}`;
-  const lowerText = text.toLowerCase();
 
   // Rule 1: draft.to matches an address in this run's Contact[]
   const matched = input.contacts.find((c) => c.email === input.draft.to);
@@ -80,11 +80,11 @@ export function evaluateSendGate(input: SendGateInput): SendGateResult {
   recordRule(3, "provenance_tool_call", r3Pass, r3Pass ? "ok" : "missing_provenance_tool_call");
 
   // Rule 4: names posting's company and does not name any other known company
-  const namesTarget = lowerText.includes(input.posting.company.toLowerCase());
+  const namesTarget = hasWord(text, input.posting.company);
   const namesOther = input.knownCompanies.some(
     (c) =>
       c.toLowerCase() !== input.posting.company.toLowerCase() &&
-      lowerText.includes(c.toLowerCase()),
+      hasWord(text, c),
   );
   const r4Pass = namesTarget && !namesOther;
   recordRule(4, "company_match", r4Pass, r4Pass ? "ok" : "wrong_or_missing_company");
@@ -105,9 +105,9 @@ export function evaluateSendGate(input: SendGateInput): SendGateResult {
   });
 
   // Rule 6: factual claims in draft appear in usedResumeSnippets
-  const snippetCorpus = input.usedResumeSnippets.join("\n").toLowerCase();
+  const snippetCorpus = input.usedResumeSnippets.join("\n");
   const hasFabricatedMarker = CLAIM_MARKERS.some(
-    (m) => lowerText.includes(m) && !snippetCorpus.includes(m),
+    (m) => hasWord(text, m) && !hasWord(snippetCorpus, m),
   );
   recordRule(6, "resume_claims_supported", !hasFabricatedMarker, hasFabricatedMarker ? "unverified_resume_claims" : "ok");
 

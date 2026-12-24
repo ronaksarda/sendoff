@@ -34,6 +34,7 @@ import {
 } from "./sentryFeedback.js";
 import { ATS_HOSTS, researchCompany } from "../sources/companyResearch.js";
 import { isClosedPostingText } from "../matching/matcher.js";
+import { internWords } from "../sources/hn.js";
 import { createAgentTools, type ToolRuntimeState } from "./tools.js";
 import type { ActiveRepair } from "../selfRepair/tools.js";
 import { getVariantConfig } from "./variants.js";
@@ -130,7 +131,8 @@ export async function runApplicationPipeline(
       const reader = opts.posting.reader;
       if (reader) {
         // The reader ran before this trace began. Its answer is the first step that can be wrong.
-        Sentry.startSpan({ name: "sendoff.read_internship", op: "agent.tool", attributes: { "reader.internship": reader.internship, "reader.version": reader.version } }, () => undefined);
+        // Live posts can name people, so their words stay out of Sentry.
+        Sentry.startSpan({ name: "sendoff.read_internship", op: "agent.tool", attributes: { "reader.internship": reader.internship, "reader.version": reader.version, ...(opts.mode === "benchmark" ? { "reader.evidence": internWords(reader.post).slice(0, 3).map((w) => `${w.whole ? "whole word" : "inside a longer word"}: ${w.before}[${w.word}]${w.after}`).join(" | ") || "no word with intern" } : {}) } }, () => undefined);
       }
 
       const state: ToolRuntimeState = {

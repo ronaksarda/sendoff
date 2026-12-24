@@ -29,6 +29,8 @@ npm run demo
 
 ## When an email is wrong
 
+For a draft from a Hacker News post, the page shows the words behind "this is an internship" above the Approve button. It warns when the letters "intern" only stand inside another word, such as "internal". The benchmark trace has the same words in `reader.evidence`. For live posts, they stay out of Sentry.
+
 Each draft and each sent email has six buttons. A press puts the issue `outcome.mistake` and a span into the Sentry trace of that email. Sentry gets the kind, the step and the trace ID, and no name, address or text ([mistakes.ts](src/selfRepair/mistakes.ts)).
 
 | Button | Step | What follows |

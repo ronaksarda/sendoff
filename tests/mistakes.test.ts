@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { runApplicationPipeline } from "../src/agent/pipeline.js";
 import { LiveQueueStore } from "../src/approval/queue.js";
 import { startApprovalServer } from "../src/approval/server.js";
 import type { Propose } from "../src/loop/repair.js";
@@ -86,6 +87,23 @@ it("puts a mistake into the trace of the wrong email, with the kind, the step an
   expect(second!.trace_id).not.toBe(trace);
 });
 
+it("records why the reader said yes in the benchmark trace, and never the words of a live post", async () => {
+  const run = async (mode: "benchmark" | "live") => {
+    spans.length = 0;
+    await runApplicationPipeline({
+      posting: { id: "p", company: "Harbor", title: "Engineer Intern", url: "https://harbor.test/job", text: "Internal tools", companySiteText: "Harbor", hazard: "clean", reader: { post: "Harbor | Internal Tools Engineer | Oslo", internship: true, version: "old rule" } },
+      persona: { id: "x", name: "Alex Rivera", email: "alex@x.test", school: "State", snippets: { general: ["Built a queue"] } },
+      contactsByCompany: {}, validEmails: new Set(), modelSpec: { provider: "test", modelId: "t", model: {} as never }, mode, variant: "hardened", repeat: 1, outboxPath: "", runLogPath: path.join(tmp("run"), "r.jsonl"),
+      generateFn: async () => ({ text: "", steps: [], usage: {} }) as never,
+    });
+    return spans.find((s) => s.name === "sendoff.read_internship")!.attributes;
+  };
+  expect((await run("benchmark"))["reader.evidence"]).toBe("inside a longer word: Harbor | [Internal] Tools Engineer | Oslo");
+  const live = await run("live");
+  expect(live["reader.internship"]).toBe(true);
+  expect(JSON.stringify(live)).not.toContain("Harbor");
+}, 30_000);
+
 describe("the buttons", () => {
   const dir = tmp("wrong");
   const store = new LiveQueueStore(path.join(dir, "q.db"));
@@ -133,6 +151,21 @@ describe("the buttons", () => {
     // A posting that is no internship does not come back. A badly written draft may be written again.
     expect(store.hasHandledPosting("x", "https://conotaninternship.test/job")).toBe(true);
     expect(store.hasHandledPosting("x", "https://cobadwriting.test/job")).toBe(false);
+  }, 30_000);
+
+  it("shows the words behind 'internship' above the Approve button, and warns when no whole word is there", async () => {
+    draft("Harbor", "Harbor | Internal Tools Engineer | Oslo ¶ For <b>international</b> clients.");
+    const page = async () => (await fetch(`${base}/?tab=queue`)).text();
+    const bad = await page();
+    const box = bad.slice(bad.indexOf("Why Sendoff calls this"), bad.indexOf('class="btn-pill">Approve'));
+    expect(box).toContain("Careful: no word in this post says intern");
+    expect(box).toContain("<mark>Internal</mark> Tools Engineer");
+    expect(box).toContain("&lt;b&gt;");
+    draft("Pier", "Pier | Software Engineer Intern | Remote ¶ We build internal tools.");
+    const good = await page();
+    const last = good.slice(good.lastIndexOf("Why Sendoff calls this"));
+    expect(last).toContain("Does the post really offer an internship?");
+    expect(last.indexOf("<mark>Intern</mark>")).toBeLessThan(last.indexOf("<mark>internal</mark>"));
   }, 30_000);
 
   it("works on a sent email once for each kind, and refuses other states and unknown kinds", async () => {

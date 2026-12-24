@@ -1,6 +1,7 @@
 import { Sentry } from "../sentry.js";
 import type { Posting } from "../types.js";
 import type { ExtractedPostingFields } from "./extractor.js";
+import { hasWord } from "../words.js";
 import type { UserPreferences } from "./preferences.js";
 
 export interface MatchDecision {
@@ -36,7 +37,6 @@ export function evaluatePostingMatch(
   const hideReasons: string[] = [];
   const badges: string[] = [fields.workMode, fields.remoteScope];
 
-  const lowerTitle = posting.title.toLowerCase();
   const lowerCompany = posting.company.toLowerCase();
   const lowerHead = `${posting.company} ${posting.text.slice(0, 140)}`.toLowerCase();
 
@@ -104,9 +104,7 @@ export function evaluatePostingMatch(
   }
 
   // 3. Role exclude/include
-  const excludedRole = prefs.rolesExclude.find((kw) =>
-    lowerTitle.includes(kw.toLowerCase()),
-  );
+  const excludedRole = prefs.rolesExclude.find((kw) => hasWord(posting.title, kw));
   const roleOk = !excludedRole;
   ruleChecks.push({
     rule: "role_exclude",
@@ -196,7 +194,8 @@ export function evaluatePostingMatch(
     prefs.stackNiceToHave.map((x) => x.toLowerCase()).includes(s),
   );
   const roleHits = prefs.rolesInclude.filter((kw) =>
-    lowerTitle.includes(kw.toLowerCase()),
+    // "engineer" also stands for "engineering", and "intern" for "internship", but never for "internal".
+    [kw, `${kw}ing`, `${kw}ship`].some((form) => hasWord(posting.title, form)),
   );
   const isDream = prefs.dreamCompanies.some(
     (c) => c.toLowerCase() === lowerCompany,

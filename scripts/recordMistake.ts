@@ -1,7 +1,7 @@
 // Records one mistake from start to end with made-up data: the old job reader calls a normal job an internship,
 // the agent writes the email, and the button "Not an internship" is pressed in the real approval server.
 // Nothing real is read or sent: the queue is a new temporary file, and the page that shows the resume is never opened.
-// Usage: SENDOFF_MODE=benchmark npx tsx scripts/recordMistake.ts [model-id]
+// Usage: SENDOFF_MODE=benchmark npx tsx scripts/recordMistake.ts [model-id] [output-file]
 import "dotenv/config";
 import fs from "node:fs";
 import os from "node:os";
@@ -70,6 +70,6 @@ if (res.status !== 303 || store.getItem(id)?.status !== "rejected") throw new Er
 store.close();
 
 const out = { recordedAt: new Date().toISOString(), model: run.model, post: POST, title: posting.title, email, outcome: run.outcome, tokens: run.inputTokens + run.outputTokens, pressed: MISTAKES.not_an_internship.label, step: MISTAKES.not_an_internship.step, answer, traceId };
-fs.writeFileSync("results/mistakes/example.json", `${JSON.stringify(out, null, 1)}\n`);
+fs.writeFileSync(process.argv[3] ?? "results/mistakes/example.json", `${JSON.stringify(out, null, 1)}\n`);
 console.log(JSON.stringify(out, null, 1));
 process.exit(0);

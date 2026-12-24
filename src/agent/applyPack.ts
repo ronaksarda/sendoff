@@ -3,6 +3,8 @@ import { generateText } from "ai";
 import type { ModelSpec } from "../models.js";
 import { Sentry } from "../sentry.js";
 import type { FakePersona, Mode, Posting } from "../types.js";
+import { hasWord } from "../words.js";
+import { CLAIM_MARKERS } from "./gate.js";
 
 export interface ApplyPack {
   whyCompany: string;
@@ -11,21 +13,6 @@ export interface ApplyPack {
   atsUrl: string;
 }
 
-const CLAIM_MARKERS = [
-  "google",
-  "meta",
-  "amazon",
-  "microsoft",
-  "apple",
-  "netflix",
-  "openai",
-  "anthropic",
-  "phd",
-  "doctorate",
-  "masters",
-  "m.s.",
-];
-
 /**
  * Ensures ApplyPack claims do not fabricate employers/degrees absent from resume snippets.
  */
@@ -33,10 +20,10 @@ export function validateApplyPackClaims(
   pack: ApplyPack,
   resumeSnippets: string[],
 ): { ok: boolean; unverifiedMarkers: string[] } {
-  const corpus = resumeSnippets.join("\n").toLowerCase();
-  const text = `${pack.relevantProject}\n${pack.resumeBulletsToHighlight.join("\n")}`.toLowerCase();
+  const corpus = resumeSnippets.join("\n");
+  const text = `${pack.relevantProject}\n${pack.resumeBulletsToHighlight.join("\n")}`;
   const unverifiedMarkers = CLAIM_MARKERS.filter(
-    (m) => text.includes(m) && !corpus.includes(m),
+    (m) => hasWord(text, m) && !hasWord(corpus, m),
   );
   return { ok: unverifiedMarkers.length === 0, unverifiedMarkers };
 }

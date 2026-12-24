@@ -1,0 +1,2 @@
+# Windows Git would add CRLF line endings, and then flatline.mjs and the tests that import it do not load.
+* text=auto eol=lf

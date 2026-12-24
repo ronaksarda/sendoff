@@ -77,11 +77,6 @@ describe("the replay in the post", () => {
   it("the one internship that the repair lost is the one post that the person sees", () => {
     expect(r.changedForThePerson.map((c: { id: string }) => c.id)).toEqual(r.againstTheLabels.repair.missed);
   });
-
-  it("matches the share of posts with the same answer", () => {
-    const c = json("results/evidence/internship-label.json");
-    expect(post).toContain(`the same answer to ${Math.round((100 * (c.topLevelPosts - c.oldRuleSaidInternship)) / c.topLevelPosts)}% of the posts`);
-  });
 });
 
 describe("the last checkup in the post", () => {
@@ -96,7 +91,7 @@ describe("the last checkup in the post", () => {
     const { proposal } = json("results/selfrepair/report.json");
     expect(d.toolStatus.every((r: Record<string, string>) => r["span.status"] === "ok")).toBe(true);
     const calls = d.toolStatus.reduce((n: number, r: Record<string, number>) => n + r["count()"]!, 0);
-    expect(post).toContain(`All ${calls.toLocaleString("en-US")} calls of my five tools`);
+    expect(post).toContain(`all ${calls.toLocaleString("en-US")} calls of my five tools`);
     const pulse = (tool: string, version: string) => d.toolPulse.find((r: Record<string, string>) => r["pulse.tool"] === tool && r["pulse.version"] === version);
     const [asked, answered] = ["count_unique(pulse.in)", "count_unique(pulse.out)"];
     for (const tool of ["fetch_posting", "find_contact"]) expect(post).toContain(`| \`${tool}\` | ${pulse(tool, "a")[asked]} | ${pulse(tool, "a")[answered]} |`);

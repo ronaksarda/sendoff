@@ -1,0 +1,41 @@
+sentry 4.8.0, 2026-12-24
+$ sentry docs query "Which attribute holds the input of a tool on a gen_ai.execute_tool span?"
+
+The attribute that holds the tool input on a `gen_ai.execute_tool` span is **`gen_ai.tool.input`**.
+
+Here are the key details:
+
+- On a `gen_ai.execute_tool` span, the tool's input (i.e., the arguments passed to the tool) is stored in the **`gen_ai.tool.input`** attribute as a JSON string. [Manual Instrumentation](https://docs.sentry.io/platforms/javascript/guides/node/agent-tracing/manual-instrumentation/)
+
+- The corresponding output is stored in **`gen_ai.tool.output`**.
+
+- Both are optional attributes and must be **JSON-stringified**, since span attributes only accept primitive types. [Manual Instrumentation](https://docs.sentry.io/platforms/javascript/guides/node/agent-tracing/manual-instrumentation/)
+
+- Example span setup:
+
+```javascript
+await Sentry.startSpan(
+  {
+    op: "gen_ai.execute_tool",
+    name: "execute_tool get_weather",
+    attributes: {
+      "gen_ai.operation.name": "execute_tool",
+      "gen_ai.tool.name": "get_weather",
+      "gen_ai.tool.input": JSON.stringify({ location: "Paris" }), // ← tool input here
+    },
+  },
+  async (span) => {
+    const result = await getWeather("Paris");
+    span.setAttribute("gen_ai.tool.output", JSON.stringify(result));
+    return result;
+  }
+);
+```
+
+- The span `op` must be `"gen_ai.execute_tool"` and the name should follow the pattern `"execute_tool {tool name}"`. [Manual Instrumentation](https://docs.sentry.io/platforms/javascript/guides/node/agent-tracing/manual-instrumentation/)
+
+## Sources
+
+- <https://docs.sentry.io/concepts/key-terms/agent-tracing/>
+- <https://docs.sentry.io/platforms/javascript/agent-tracing/>
+- <https://docs.sentry.io/platforms/javascript/guides/node/agent-tracing/manual-instrumentation/>

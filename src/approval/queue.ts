@@ -41,6 +41,7 @@ export interface QueuedItem {
   gmailMessageId: string | null;
   queuedAt: string;
   decidedAt: string | null;
+  readerPost?: string;
 }
 
 export interface EnqueueInput {
@@ -266,6 +267,7 @@ export class LiveQueueStore {
         ? (JSON.parse(String(r.apply_pack_json)) as ApplyPack)
         : null,
       traceId: r.trace_id ? String(r.trace_id) : "",
+      ...(r.reader_post ? { readerPost: String(r.reader_post) } : {}),
       status: String(r.status) as QueuedItem["status"],
       approvalToken: r.approval_token ? String(r.approval_token) : null,
       rejectionReason: r.rejection_reason ? String(r.rejection_reason) : null,

@@ -7,6 +7,7 @@ describe("Hacker News titles", () => {
   it("does not read 'internal' as an internship", async () => {
     expect(await hnTitle("Birch Cable | Software Engineer (~3 YOE) | Bergen | Full-time ¶ Build internal BI tools.")).toBe("Software Engineer (~3 YOE)");
     expect(await hnTitle("Delta Desk | Applied AI Engineer | REMOTE ¶ Build our internal agents for international clients.")).toBe("Applied AI Engineer");
+    expect(await hnTitle("Harbor Loop | Internal Tools Engineer | Oslo ¶ Full-time.")).toBe("Internal Tools Engineer");
   });
 
   it("does not read past internships as an offer", async () => {
