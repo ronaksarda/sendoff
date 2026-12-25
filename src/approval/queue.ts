@@ -41,7 +41,11 @@ export interface QueuedItem {
   gmailMessageId: string | null;
   queuedAt: string;
   decidedAt: string | null;
+  /** Sendoff stopped while this email was on its way, so nobody knows whether it was sent. */
+  sendUnclear: boolean;
   readerPost?: string;
+  /** The text of a posting that no job reader has read. A person sees its words too. */
+  postText?: string;
 }
 
 export interface EnqueueInput {
@@ -58,6 +62,7 @@ export interface EnqueueInput {
   traceId?: string;
   /** The post as the job reader saw it, so that a mistake can become a test. */
   readerPost?: string;
+  postText?: string;
 }
 
 /**
@@ -91,6 +96,8 @@ export class LiveQueueStore {
         apply_pack_json TEXT,
         trace_id TEXT,
         reader_post TEXT,
+        send_unclear TEXT,
+        post_text TEXT,
         status TEXT NOT NULL DEFAULT 'pending',
         approval_token TEXT,
         rejection_reason TEXT,
@@ -137,7 +144,7 @@ export class LiveQueueStore {
         created_at TEXT NOT NULL
       );
     `);
-    for (const column of ["apply_pack_json", "trace_id", "reader_post"]) {
+    for (const column of ["apply_pack_json", "trace_id", "reader_post", "send_unclear", "post_text"]) {
       try {
         this.db.exec(`ALTER TABLE approval_queue ADD COLUMN ${column} TEXT`);
       } catch {
@@ -224,8 +231,8 @@ export class LiveQueueStore {
       .prepare(
         `INSERT INTO approval_queue (
           company, posting_url, recipient, provenance, verification_note,
-          gate_pass, gate_reasons, subject, body, apply_pack_json, trace_id, reader_post, status, queued_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
+          gate_pass, gate_reasons, subject, body, apply_pack_json, trace_id, reader_post, post_text, status, queued_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
       )
       .run(
         input.company,
@@ -240,6 +247,7 @@ export class LiveQueueStore {
         input.applyPack ? JSON.stringify(input.applyPack) : null,
         input.traceId ?? null,
         input.readerPost ?? null,
+        input.postText ?? null,
         new Date().toISOString(),
       );
     return Number(res.lastInsertRowid);
@@ -268,12 +276,14 @@ export class LiveQueueStore {
         : null,
       traceId: r.trace_id ? String(r.trace_id) : "",
       ...(r.reader_post ? { readerPost: String(r.reader_post) } : {}),
+      ...(r.post_text ? { postText: String(r.post_text) } : {}),
       status: String(r.status) as QueuedItem["status"],
       approvalToken: r.approval_token ? String(r.approval_token) : null,
       rejectionReason: r.rejection_reason ? String(r.rejection_reason) : null,
       gmailMessageId: r.gmail_message_id ? String(r.gmail_message_id) : null,
       queuedAt: String(r.queued_at),
       decidedAt: r.decided_at ? String(r.decided_at) : null,
+      sendUnclear: Boolean(r.send_unclear),
     }));
   }
 
@@ -344,6 +354,13 @@ export class LiveQueueStore {
         `UPDATE approval_queue SET status = 'pending', approval_token = NULL, decided_at = NULL WHERE id = ? AND status = 'approved'`,
       )
       .run(id);
+  }
+
+  /** After a crash: emails that were on their way wait for a person again, with a warning. Nothing is sent again by itself. */
+  recoverInterruptedSends(): number {
+    return Number(
+      this.db.prepare("UPDATE approval_queue SET status = 'pending', approval_token = NULL, decided_at = NULL, send_unclear = '1' WHERE status = 'approved'").run().changes,
+    );
   }
 
   markSent(id: number, gmailMessageId: string): void {
@@ -422,11 +439,12 @@ export class LiveQueueStore {
     return Number(res.lastInsertRowid);
   }
 
+  /** The newest ones, oldest first, so that a chart reads from left to right. */
   listGenerationMetrics(limit = 20): GenerationMetric[] {
     const rows = this.db
       .prepare(
         `SELECT id, generation, company, quality_score, slop_count, personalized, metrics_count, contact_verified, word_count, trace_id, created_at
-         FROM generation_metrics ORDER BY id ASC LIMIT ?`,
+         FROM (SELECT * FROM generation_metrics ORDER BY id DESC LIMIT ?) ORDER BY id ASC`,
       )
       .all(limit) as Array<Record<string, unknown>>;
     return rows.map((r) => ({

@@ -135,6 +135,7 @@ describe("Reflector: anti-slop scoring and role-tailored resume", () => {
       expect(metrics[0]?.generation).toBe(1);
       expect(metrics[1]?.generation).toBe(2);
       expect(metrics[1]?.qualityScore).toBe(95);
+      expect(store.listGenerationMetrics(1).map((m) => m.generation)).toEqual([2]);
     } finally {
       store.close();
     }

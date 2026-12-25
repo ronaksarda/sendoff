@@ -17,6 +17,13 @@ describe("flatline", () => {
     expect(t).toMatchObject({ flat: true, inputs: 12, sameAnswer: 12, firstFlagged: { call: 8 } });
   });
 
+  it("flags a silent fallback that adds a Unix timestamp, and keeps other numbers as answers", () => {
+    expect(flat(calls("lookup", 10, (i) => ({ at: 1766570000 + i, text: "same" }))).flat).toBe(true);
+    expect(flat(calls("lookup", 10, (i) => ({ at: 1766570000123 + i, text: "same" }))).flat).toBe(true);
+    expect(flat(calls("lookup", 10, (i) => ({ phone: 5550000000 + i }))).flat).toBe(false);
+    expect(flat(calls("lookup", 10, (i) => ({ price: 1700 + i }))).flat).toBe(false);
+  });
+
   it("flags a tool that always returns an empty list", () => {
     expect(flat(calls("search", 10, () => ({ results: [] }))).flat).toBe(true);
   });

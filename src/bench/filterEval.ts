@@ -1,5 +1,4 @@
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { extractPostingFields, type RemoteScope } from "../matching/extractor.js";
 import { evaluatePostingMatch } from "../matching/matcher.js";
@@ -30,7 +29,6 @@ export function runFilterEval(
   const rows = JSON.parse(
     fs.readFileSync(boardPath, "utf8"),
   ) as LabeledFilterPosting[];
-  const tmpCache = path.join(os.tmpdir(), `sendoff-eval-cache-${Date.now()}.json`);
 
   const profiles = [
     { name: "IN_remote_only", prefs: { ...DEFAULT_PREFERENCES, allowedCountries: ["IN"], workMode: "remote_only" as const, allowUnpaid: false }, key: "expectedPassRemoteOnlyIN" as const },
@@ -47,7 +45,7 @@ export function runFilterEval(
   for (const prof of profiles) {
     for (const row of rows) {
       totalChecks++;
-      const { fields } = extractPostingFields(row.posting, tmpCache);
+      const fields = extractPostingFields(row.posting);
       const decision = evaluatePostingMatch(row.posting, fields, prof.prefs);
       const expected = row[prof.key];
       const actual = decision.passed;
@@ -67,12 +65,6 @@ export function runFilterEval(
       else if (actual && !expected) fp++;
       else if (!actual && expected) fn++;
     }
-  }
-
-  try {
-    fs.unlinkSync(tmpCache);
-  } catch {
-    // ignore
   }
 
   return {

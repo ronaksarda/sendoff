@@ -1,7 +1,5 @@
-import crypto from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
 import type { Posting } from "../types.js";
+import { hasWord } from "../words.js";
 import type { EmploymentType } from "./preferences.js";
 
 export type RemoteScope =
@@ -12,7 +10,6 @@ export type RemoteScope =
   | "unclear";
 
 export interface ExtractedPostingFields {
-  contentHash: string;
   title: string;
   company: string;
   location: string;
@@ -47,7 +44,6 @@ const KNOWN_STACK = [
 ];
 
 const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-const DEFAULT_CACHE_PATH = path.resolve("data/live/extract-cache.json");
 
 function detectCountries(lower: string): string[] {
   const countries: string[] = [];
@@ -109,44 +105,14 @@ function parseRemoteScope(lower: string): {
   return { workMode: "unclear", remoteScope: "unclear", allowedCountries: [] };
 }
 
-function loadCache(cachePath: string): Record<string, ExtractedPostingFields> {
-  if (!fs.existsSync(cachePath)) return {};
-  try {
-    return JSON.parse(fs.readFileSync(cachePath, "utf8")) as Record<
-      string,
-      ExtractedPostingFields
-    >;
-  } catch {
-    return {};
-  }
-}
-
-/**
- * Extracts structured fields deterministically from posting text and caches by SHA-256 hash.
- * Zero model calls are made.
- */
-export function extractPostingFields(
-  posting: Posting,
-  cachePath = DEFAULT_CACHE_PATH,
-): { fields: ExtractedPostingFields; cacheHit: boolean } {
-  const hash = crypto
-    .createHash("sha256")
-    .update(`${posting.title}\n${posting.company}\n${posting.text}${posting.reader ? `\n${posting.reader.internship}` : ""}`)
-    .digest("hex")
-    .slice(0, 16);
-
-  const cache = loadCache(cachePath);
-  const hit = cache[hash];
-  if (hit) {
-    return { fields: hit, cacheHit: true };
-  }
-
+/** Reads the fields of a posting with plain rules. No model call, and fast enough to run on every page load. */
+export function extractPostingFields(posting: Posting): ExtractedPostingFields {
   const combined = `${posting.title} ${posting.text}`;
   const lower = combined.toLowerCase();
   const { workMode, remoteScope, allowedCountries } = parseRemoteScope(lower);
 
   // The job reader has already decided for its posts. A person can correct and repair it, but not this line.
-  const employmentType: EmploymentType = (posting.reader ? posting.reader.internship : /\bintern(ship)?\b/.test(lower))
+  const employmentType: EmploymentType = (posting.reader ? posting.reader.internship : hasWord(lower, "intern") || hasWord(lower, "internship"))
     ? "internship"
     : /\bcontract(or)?\b/.test(lower)
       ? "contract"
@@ -161,8 +127,7 @@ export function extractPostingFields(
     return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`).test(lower);
   });
 
-  const fields: ExtractedPostingFields = {
-    contentHash: hash,
+  return {
     title: posting.title,
     company: posting.company,
     location: allowedCountries[0] ?? workMode,
@@ -177,10 +142,4 @@ export function extractPostingFields(
     applyLink: posting.url,
     contactEmails: combined.match(EMAIL_RE) ?? [],
   };
-
-  cache[hash] = fields;
-  fs.mkdirSync(path.dirname(cachePath), { recursive: true });
-  fs.writeFileSync(cachePath, JSON.stringify(cache, null, 2), "utf8");
-
-  return { fields, cacheHit: false };
 }

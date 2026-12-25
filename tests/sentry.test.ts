@@ -36,6 +36,9 @@ describe("buildSentryOptions", () => {
     expect(opts.environment).toBe("live");
     expect(opts.dataCollection).toEqual({
       genAI: { inputs: false, outputs: false },
+      urlQueryParams: false,
+      httpHeaders: { request: false, response: false },
+      httpBodies: [],
     });
   });
 

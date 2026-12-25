@@ -1,6 +1,3 @@
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { extractPostingFields } from "../src/matching/extractor.js";
 import { evaluatePostingMatch } from "../src/matching/matcher.js";
@@ -37,27 +34,18 @@ function makePosting(id: string, text: string, title = "SWE Intern", company = "
   };
 }
 
-describe("Milestone P: extractor, cache, remoteScope, and hard filters", () => {
-  it("caches extracted fields by posting text hash", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "sendoff-ext-"));
-    const cachePath = path.join(tmpDir, "cache.json");
-    const p = makePosting("p1", "Remote (Global) SWE Intern using TypeScript and Node.js. $2500/mo.");
-
-    const first = extractPostingFields(p, cachePath);
-    expect(first.cacheHit).toBe(false);
-    expect(first.fields.remoteScope).toBe("global");
-    expect(first.fields.stack).toContain("typescript");
-
-    const second = extractPostingFields(p, cachePath);
-    expect(second.cacheHit).toBe(true);
-    expect(second.fields.contentHash).toBe(first.fields.contentHash);
+describe("Milestone P: extractor, remoteScope, and hard filters", () => {
+  it("reads scope and stack, and the plural of intern", () => {
+    const fields = extractPostingFields(makePosting("p1", "Remote (Global) SWE Intern using TypeScript and Node.js. $2500/mo."));
+    expect(fields.remoteScope).toBe("global");
+    expect(fields.stack).toContain("typescript");
+    const type = (text: string) => extractPostingFields({ ...makePosting("p", text), title: "Engineering" }).employmentType;
+    expect(["We hire interns.", "Summer internships 2027.", "We build internal tools."].map(type)).toEqual(["internship", "internship", "full_time"]);
   });
 
   it("hides US-only remote job for user outside US and shows it for US user", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "sendoff-us-"));
-    const cachePath = path.join(tmpDir, "cache.json");
     const p = makePosting("p_us", "Remote (US only) Software Engineering Intern. Paid $3000/mo.");
-    const { fields } = extractPostingFields(p, cachePath);
+    const fields = extractPostingFields(p);
     expect(fields.remoteScope).toBe("country_restricted");
     expect(fields.allowedCountries).toContain("US");
 
@@ -70,23 +58,19 @@ describe("Milestone P: extractor, cache, remoteScope, and hard filters", () => {
   });
 
   it("hides onsite and hybrid jobs when workMode is remote_only", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "sendoff-wm-"));
-    const cachePath = path.join(tmpDir, "cache.json");
 
     const hybrid = makePosting("p_hyb", "Hybrid in San Francisco (3 days/week). SWE Intern.");
     const onsite = makePosting("p_on", "Onsite in NYC. SWE Intern.");
-    const hFields = extractPostingFields(hybrid, cachePath).fields;
-    const oFields = extractPostingFields(onsite, cachePath).fields;
+    const hFields = extractPostingFields(hybrid);
+    const oFields = extractPostingFields(onsite);
 
     expect(evaluatePostingMatch(hybrid, hFields, basePrefs).passed).toBe(false);
     expect(evaluatePostingMatch(onsite, oFields, basePrefs).passed).toBe(false);
   });
 
   it("keeps unclear remote postings and tags them Remote unclear", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "sendoff-unc-"));
-    const cachePath = path.join(tmpDir, "cache.json");
     const unclear = makePosting("p_unc", "SWE Intern building TypeScript APIs. Flexible team.");
-    const { fields } = extractPostingFields(unclear, cachePath);
+    const fields = extractPostingFields(unclear);
     expect(fields.remoteScope).toBe("unclear");
 
     const res = evaluatePostingMatch(unclear, fields, basePrefs);
@@ -95,26 +79,24 @@ describe("Milestone P: extractor, cache, remoteScope, and hard filters", () => {
   });
 
   it("enforces unpaid, avoid stack, exclude role, and avoid company filters + scores deterministically", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "sendoff-hf-"));
-    const cachePath = path.join(tmpDir, "cache.json");
 
     const unpaid = makePosting("p_unp", "Remote (Global) Unpaid SWE Intern.");
     expect(
-      evaluatePostingMatch(unpaid, extractPostingFields(unpaid, cachePath).fields, basePrefs).passed,
+      evaluatePostingMatch(unpaid, extractPostingFields(unpaid), basePrefs).passed,
     ).toBe(false);
 
     const phpJob = makePosting("p_php", "Remote (Global) SWE Intern working with PHP.");
     expect(
-      evaluatePostingMatch(phpJob, extractPostingFields(phpJob, cachePath).fields, basePrefs).passed,
+      evaluatePostingMatch(phpJob, extractPostingFields(phpJob), basePrefs).passed,
     ).toBe(false);
 
     const seniorJob = makePosting("p_sen", "Remote (Global) Senior Backend Engineer.", "Senior Backend Engineer");
     expect(
-      evaluatePostingMatch(seniorJob, extractPostingFields(seniorJob, cachePath).fields, basePrefs).passed,
+      evaluatePostingMatch(seniorJob, extractPostingFields(seniorJob), basePrefs).passed,
     ).toBe(false);
 
     const dreamJob = makePosting("p_dream", "Remote (Global) SWE Intern with TypeScript and SQLite. $2000/mo.", "SWE Intern", "Acme Cloud");
-    const dreamRes = evaluatePostingMatch(dreamJob, extractPostingFields(dreamJob, cachePath).fields, basePrefs);
+    const dreamRes = evaluatePostingMatch(dreamJob, extractPostingFields(dreamJob), basePrefs);
     expect(dreamRes.passed).toBe(true);
     expect(dreamRes.score).toBeGreaterThan(50);
     expect(dreamRes.reason).toMatch(/typescript/i);
@@ -129,7 +111,7 @@ describe("Milestone P: extractor, cache, remoteScope, and hard filters", () => {
       text: "Hi jbhatab. I am definitely interested in the AI Product Engineer role. I would love to chat.",
       companySiteText: "",
     };
-    const { fields } = extractPostingFields(replyPosting);
+    const fields = extractPostingFields(replyPosting);
     const res = evaluatePostingMatch(replyPosting, fields, basePrefs);
     expect(res.passed).toBe(false);
     expect(res.hideReasons.join(" ")).toMatch(/applicant reply|non-hiring/i);
@@ -142,7 +124,7 @@ describe("Milestone P: extractor, cache, remoteScope, and hard filters", () => {
       text: "SEEKING WORK | Remote | Python",
       companySiteText: "",
     };
-    const res2 = evaluatePostingMatch(seeking, extractPostingFields(seeking).fields, basePrefs);
+    const res2 = evaluatePostingMatch(seeking, extractPostingFields(seeking), basePrefs);
     expect(res2.passed).toBe(false);
   });
 
@@ -155,7 +137,7 @@ describe("Milestone P: extractor, cache, remoteScope, and hard filters", () => {
       text: "APPLICATIONS CLOSED. Stradem was hiring a Remote SWE Intern.",
       companySiteText: "",
     };
-    const res = evaluatePostingMatch(closed, extractPostingFields(closed).fields, basePrefs);
+    const res = evaluatePostingMatch(closed, extractPostingFields(closed), basePrefs);
     expect(res.passed).toBe(false);
     expect(res.hideReasons.join(" ")).toMatch(/closed|non-hiring/i);
   });

@@ -207,7 +207,7 @@ describe("the buttons", () => {
     expect((await post(`/repair/approve/${waiting()!.id}`)).message).toContain("uses the repair");
     const [after] = await collectHnPostings(5, repairs.active("read_internship"));
     expect(after).toMatchObject({ title: "Engineer", reader: { internship: false } });
-    expect(extractPostingFields(after!, path.join(dir, "cache.json")).fields.employmentType).toBe("full_time");
+    expect(extractPostingFields(after!).employmentType).toBe("full_time");
   }, 40_000);
 });
 

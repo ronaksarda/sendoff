@@ -651,7 +651,7 @@ Best,
 Alex Rivera</pre>
 <p class="muted">Recording exported from Sentry. Trace <code>12bccb36a9be4c8eac904cec6c9b092d</code>, 2026-12-23.</p></details>
 </main>
-<footer class="muted">Page generated 2026-12-24. Built with AI help for the Sentry Agent Tracing Challenge.</footer>
+<footer class="muted">Page generated 2026-12-25. Built with AI help for the Sentry Agent Tracing Challenge.</footer>
 <script type="application/json" id="flatline-calls">[
 {"tool":"get_resume_snippets","input":{"topic":"software engineering internship scalable systems python distributed"},"output":{"candidate":"Alex Rivera","school":"State University (B.S. Computer Science, 2027)","topic":"software engineering internship scalable systems python distributed","snippets":["Completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites."]},"timestamp":"2026-12-20T15:30:04+00:00"},
 {"tool":"get_resume_snippets","input":{"topic":"software engineering internship projects python systems"},"output":{"candidate":"Alex Rivera","school":"State University (B.S. Computer Science, 2027)","topic":"software engineering internship projects python systems","snippets":["Completed 200+ hours of open-source TypeScript bug fixes and automated Vitest test suites."]},"timestamp":"2026-12-20T15:29:30+00:00"},
@@ -952,7 +952,9 @@ function answerKey({ input, output }) {
   return text
     .replace(/\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b/gi, "<id>")
     .replace(/\b(?:call|toolu|run|req)_[\w-]+/g, "<id>")
-    .replace(/\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:?\d\d)?/g, "<time>");
+    .replace(/\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:?\d\d)?/g, "<time>")
+    // Unix time in seconds or milliseconds, from 2020 to 2033. A longer or shorter number stays an answer.
+    .replace(/\b1[6-9]\d{8}(?:\d{3})?\b/g, "<time>");
 }
 
 /**

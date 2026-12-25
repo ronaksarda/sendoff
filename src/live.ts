@@ -1,10 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { runApplicationPipeline } from "./agent/pipeline.js";
-import { emitSelfImproveQualitySpan, scoreDraftQuality } from "./agent/reflector.js";
 import { LiveQueueStore } from "./approval/queue.js";
 import { startApprovalServer } from "./approval/server.js";
 import { findBestContact } from "./contacts/finder.js";
+import { queueLiveDraft, writeLiveDraft } from "./liveDraft.js";
 import { extractPostingFields } from "./matching/extractor.js";
 import { evaluatePostingMatch } from "./matching/matcher.js";
 import { loadPreferences } from "./matching/preferences.js";
@@ -17,12 +16,11 @@ import { researchCompany } from "./sources/companyResearch.js";
 import { collectGithubInternships } from "./sources/githubInternships.js";
 import { collectHnPostings } from "./sources/hn.js";
 import { collectManualPostings } from "./sources/manualList.js";
-import type { Contact, FakePersona, Posting } from "./types.js";
+import type { FakePersona, Posting } from "./types.js";
 
 const COLLECTED_PATH = path.resolve("data/live/collected.json");
 const RESUME_PATH = path.resolve("data/resume.private.json");
 const DB_PATH = path.resolve("data/live/sendoff.db");
-const LIVE_LOG_PATH = path.resolve("logs/live/runs.jsonl");
 
 export async function runLiveCollect(limit = 45): Promise<number> {
   const atsCfgPath = path.resolve("data/ats-boards.json");
@@ -100,7 +98,7 @@ export async function runLiveDraft(
     )
     .map((p) => ({
       posting: p,
-      decision: evaluatePostingMatch(p, extractPostingFields(p).fields, prefs),
+      decision: evaluatePostingMatch(p, extractPostingFields(p), prefs),
     }))
     .filter((e) => e.decision.passed)
     .sort((a, b) => b.decision.score - a.decision.score)
@@ -143,12 +141,7 @@ export async function runLiveDraft(
       isOnCooldown: (c) => store.shouldSkipCompany(c, 90),
     });
 
-    const candidates: Array<{ email: string; source: Contact["source"] }> =
-      contactRes.candidates.map((c) => ({
-        email: c.email,
-        source: c.source === "role_mailbox" ? "guessed" : "posting",
-      }));
-    if (candidates.length === 0) {
+    if (contactRes.candidates.length === 0) {
       Sentry.startSpan(
         {
           name: "sendoff.live_skip",
@@ -164,72 +157,11 @@ export async function runLiveDraft(
       skipped++;
       continue;
     }
-    const validEmails = new Set(
-      contactRes.candidates.filter((c) => c.mxOk).map((c) => c.email),
-    );
-    const rules = store.listLearnedRules(5);
-    const resumeBullets = Object.values(persona.snippets).flat();
-
-    const repairedLookup = new RepairStore().active("get_resume_snippets");
-    const run = await runApplicationPipeline({
-      ...(repairedLookup ? { repairedLookup } : {}),
-      posting,
-      persona,
-      contactsByCompany: { [posting.company]: candidates },
-      validEmails,
-      knownCompanies: [posting.company],
-      modelSpec,
-      // Each Gemini model has its own limit, so a busy or used-up model does not stop the day's drafts.
-      fallbackModelSpec: getModel("gemini", "gemini-3.1-flash-lite-preview"),
-      mode: "live",
-      variant: "hardened",
-      grounding: "c",
-      repeat: 1,
-      outboxPath: "",
-      runLogPath: LIVE_LOG_PATH,
-      learnedRules: rules,
-      onDraftReady: async ({ draft, contacts, gatePass, gateReasons, traceId }) => {
-        if (alreadyHandled()) return;
-        const matched = contacts.find((c) => c.email === draft.to);
-        const cand = contactRes.candidates.find((c) => c.email === draft.to);
-        const q = scoreDraftQuality(draft, posting, resumeBullets, {
-          mxOk: matched?.verification.mxOk ?? cand?.mxOk ?? null,
-          domainMismatch: cand?.domainMismatch ?? false,
-        });
-        emitSelfImproveQualitySpan({
-          generation: rules.length + 1,
-          rulesApplied: rules.length,
-          report: q,
-          rules,
-        });
-        store.recordGenerationMetric({
-          generation: rules.length + 1,
-          company: posting.company,
-          qualityScore: q.qualityScore,
-          slopCount: q.slopCount,
-          personalized: q.personalized,
-          metricsCount: q.metricsCount,
-          contactVerified: q.contactVerified,
-          wordCount: q.wordCount,
-          traceId,
-        });
-        store.enqueueDraft({
-          company: posting.company,
-          postingUrl: posting.url,
-          to: draft.to,
-          provenance: matched?.source ?? "guessed",
-          verificationNote:
-            matched?.verification.note ?? "MX check did not confirm.",
-          gatePass,
-          gateReasons,
-          subject: draft.subject,
-          body: draft.body,
-          traceId,
-          ...(posting.reader ? { readerPost: posting.reader.post } : {}),
-        });
-        queued++;
-      },
-    });
+    const { run, written } = await writeLiveDraft({ posting, persona, contacts: contactRes.candidates, store, repairs: new RepairStore(), modelSpec });
+    if (written && !alreadyHandled()) {
+      queueLiveDraft(store, posting, written);
+      queued++;
+    }
     failedInARow = run.outcome === "error" ? failedInARow + 1 : 0;
     if (run.outcome === "skipped_no_contact") {
       skipped++;

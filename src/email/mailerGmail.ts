@@ -19,8 +19,6 @@ export interface GmailSendOptions {
   refreshToken?: string;
 }
 
-export const GMAIL_SEND_SCOPE = "https://www.googleapis.com/auth/gmail.send";
-
 async function getAccessToken(opts: GmailSendOptions): Promise<string> {
   if (!opts.clientId || !opts.clientSecret || !opts.refreshToken) {
     throw new Error(

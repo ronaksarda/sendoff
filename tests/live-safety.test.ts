@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -149,8 +150,8 @@ describe("M4 live safety, queue dedupe, and verify", () => {
         body: `Hi ${company} team, I completed 200+ hours of open-source TypeScript bug fixes.`,
       });
     const [sending, waiting, first, second] = [add("Alpha"), add("Beta"), add("Gamma"), add("Gamma")];
-    store.approveItem(sending, "Intern", "On its way");
     const server = await startApprovalServer({ store, dryRun: true, dailyCap: 1, port: 0, sessionToken: "tok-2" });
+    store.approveItem(sending, "Intern", "On its way");
     const addr = server.address();
     const port = typeof addr === "object" && addr ? addr.port : 0;
     const approve = async (id: number) => {
@@ -169,6 +170,24 @@ describe("M4 live safety, queue dedupe, and verify", () => {
       expect(store.getItem(waiting)?.status).toBe("pending");
     } finally {
       server.closeAllConnections?.();
+      server.close();
+      store.close();
+    }
+  }, 30_000);
+
+  it("puts an email that was on its way during a crash back in the queue, with a warning and no approval", async () => {
+    const store = new LiveQueueStore(path.join(fs.mkdtempSync(path.join(os.tmpdir(), "sendoff-crash-")), "sendoff.db"));
+    const id = store.enqueueDraft({ company: "Acme", postingUrl: "https://acme.test/job", to: "jobs@acme.test", provenance: "posting", verificationNote: "MX ok", gatePass: true, gateReasons: [], subject: "Intern", body: "Hi Acme team" });
+    store.approveItem(id, "Intern", "Hi Acme team, edited");
+    const server = await startApprovalServer({ store, dryRun: true, dailyCap: 1, port: 0, sessionToken: "tok-3" });
+    const addr = server.address();
+    try {
+      expect(store.getItem(id)).toMatchObject({ status: "pending", approvalToken: null, sendUnclear: true, body: "Hi Acme team, edited" });
+      expect(store.getTodaySendCount()).toBe(0);
+      const page = await (await fetch(`http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}/?tab=queue`)).text();
+      expect(page).toContain("It may have been sent");
+    } finally {
+      server.closeAllConnections();
       server.close();
       store.close();
     }
@@ -216,13 +235,21 @@ describe("M4 live safety, queue dedupe, and verify", () => {
     const port = typeof addr === "object" && addr ? addr.port : 4398;
 
     try {
-      const noTok = await fetch(`http://127.0.0.1:${port}/preferences`, {
+      const noTok = await fetch(`http://127.0.0.1:${port}/onboarding`, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: "workMode=remote_only",
         redirect: "manual",
       });
       expect(noTok.status).toBe(403);
+      // An odd address gets an answer. It does not hang, and the server keeps running.
+      const raw = (route: string, method: string) =>
+        new Promise<number>((resolve, reject) => {
+          http.request({ host: "127.0.0.1", port, path: route, method, headers: { "x-sendoff-token": "test-secret-tok" }, timeout: 5000 }, (r) => { r.resume(); resolve(r.statusCode!); }).on("timeout", () => reject(new Error("no answer"))).on("error", reject).end();
+        });
+      expect(await raw("//", "GET")).toBe(404);
+      expect(await raw("/feedback/%", "POST")).toBe(500);
+      expect(await raw("/favicon.ico", "GET")).toBe(204);
 
       const badGate = await fetch(`http://127.0.0.1:${port}/approve/${id}`, {
         method: "POST",

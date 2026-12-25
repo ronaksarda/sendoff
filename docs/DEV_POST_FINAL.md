@@ -161,7 +161,7 @@ A is the old agent. B gets every resume fact, and still makes things up. In C, t
 - I had already fixed the internship bug by hand. The repair is a replay.
 - AI models made all the labels. No person checked them.
 - C is safe partly by design, and its emails read stiffer. My automatic claim check caught 20 false emails, missed 6 and raised 8 false alarms.
-- Only Hacker News posts show the reason, and only their reader is repaired from a button.
+- Only the reader of Hacker News posts is repaired from a button.
 - These are small tests.
 
 ## Traces and Screenshots

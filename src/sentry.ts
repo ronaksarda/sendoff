@@ -13,6 +13,9 @@ export interface SendoffSentryOptions {
       inputs: boolean;
       outputs: boolean;
     };
+    urlQueryParams?: false;
+    httpHeaders?: { request: false; response: false };
+    httpBodies?: [];
   };
 }
 
@@ -62,6 +65,8 @@ export function buildSentryOptions(
         inputs: recordGenAI,
         outputs: recordGenAI,
       },
+      // The approval page shows messages such as "Sent to jobs@..." through its address, so live mode keeps addresses and headers out.
+      ...(recordGenAI ? {} : { urlQueryParams: false as const, httpHeaders: { request: false as const, response: false as const }, httpBodies: [] as [] }),
     },
   };
 }

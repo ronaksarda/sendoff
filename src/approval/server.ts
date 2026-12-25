@@ -5,10 +5,8 @@ import path from "node:path";
 import { generateApplyPack } from "../agent/applyPack.js";
 import { handleAgentChat } from "../agent/chat.js";
 import { evaluateSendGate } from "../agent/gate.js";
-import { runApplicationPipeline } from "../agent/pipeline.js";
 import {
   deriveReflectionRules,
-  emitSelfImproveQualitySpan,
   scoreDraftQuality,
   tailorResumeForPosting,
 } from "../agent/reflector.js";
@@ -17,6 +15,7 @@ import { findBestContact } from "../contacts/finder.js";
 import { sendGmailApproved } from "../email/mailerGmail.js";
 import { checkEmailSyntax, verifyEmailMx } from "../email/verify.js";
 import { researchCompany } from "../sources/companyResearch.js";
+import { queueLiveDraft, writeLiveDraft } from "../liveDraft.js";
 import { extractPostingFields } from "../matching/extractor.js";
 import { evaluatePostingMatch } from "../matching/matcher.js";
 import {
@@ -34,7 +33,7 @@ import { evidenceHtml, handleRepairPost, HEALTH_CSS, healthPanel, isLocalHost, w
 import type { Propose } from "../loop/repair.js";
 import { buildSentryTraceUrl, reportAgentIssue, Sentry } from "../sentry.js";
 import { appendReportedPosting, handleCheckPosting } from "../trust/checkApi.js";
-import type { Contact, FakePersona, Posting } from "../types.js";
+import type { FakePersona, Posting } from "../types.js";
 import type { LiveQueueStore, QueuedItem } from "./queue.js";
 import {
   esc,
@@ -52,7 +51,6 @@ import {
 
 const COLLECTED_PATH = path.resolve("data/live/collected.json");
 const RESUME_PATH = path.resolve("data/resume.private.json");
-const LIVE_LOG_PATH = path.resolve("logs/live/runs.jsonl");
 
 type TabName = "matches" | "queue" | "health" | "improve" | "sentry" | "setup";
 
@@ -74,6 +72,35 @@ function loadResume(): FakePersona | null {
   } catch {
     return null;
   }
+}
+
+/** Each resume fact once. A topic can repeat a fact of another topic. */
+const factLines = (resume: FakePersona): string[] => [...new Set(Object.values(resume.snippets).flat().map((f) => f.trim()).filter(Boolean))];
+
+/** The resume after a save on the Setup page. The form has no field for the links, and shows the facts without their topics. */
+export function resumeFromForm(form: URLSearchParams, old: FakePersona | null): FakePersona {
+  const field = (name: string) => (form.get(name) ?? "").trim();
+  const facts = [...new Set(field("bullets").split(/\r?\n/).map((l) => l.trim()).filter(Boolean))];
+  const sameFacts = old !== null && facts.join("\n") === factLines(old).join("\n");
+  return {
+    id: "live_user",
+    ...(old?.links ? { links: old.links } : {}),
+    name: field("name"),
+    email: field("email"),
+    school: field("school"),
+    snippets: sameFacts ? old.snippets : { general: facts, backend: facts },
+  };
+}
+
+/**
+ * How long the page was open before Approve, and whether nobody can read that fast (400 words a minute).
+ * shortcut: the clock starts when the page loads, not at this draft. "true" is certain, "false" proves nothing. Needs a timer in the page for more.
+ */
+export function readingTime(openedAt: string | null, body: string, now: number): Record<string, number | boolean> {
+  const ms = now - Number(openedAt || NaN);
+  if (!(ms >= 0)) return {};
+  const words = body.split(/\s+/).filter(Boolean).length;
+  return { "approval.page_open_ms": ms, "approval.words": words, "approval.faster_than_reading": ms < (words / 400) * 60_000 };
 }
 
 function renderPage(opts: {
@@ -118,7 +145,7 @@ function renderPage(opts: {
   const evaluated = collected
     .filter((p) => !isCompanySkipped(p.company, p.url))
     .map((p) => {
-      const { fields } = extractPostingFields(p);
+      const fields = extractPostingFields(p);
       const decision = evaluatePostingMatch(p, fields, prefs);
       return { posting: p, fields, decision };
     });
@@ -186,15 +213,17 @@ function renderPage(opts: {
             <span class="pill ${item.gatePass ? "mint" : "rose"}">${item.gatePass ? "Gate Pass" : "Gate Blocked"}</span>
           </div>
         </div>
+        ${item.sendUnclear ? `<div class="warn-box" role="alert">Sendoff stopped while it was sending this email. It may have been sent. Look in your Gmail Sent folder. If it is there, press "I sent this myself".</div>` : ""}
         ${contactCard}
         ${!item.gatePass ? `<p class="err-text" style="margin-top:8px;">Blocked: ${esc(item.gateReasons.join(", "))}</p>` : ""}
         ${guessedWarn}
         ${packHtml}
         <form method="POST" action="/approve/${item.id}" class="stack">
           ${tokenField}
+          <input type="hidden" name="openedAt" value="${Date.now()}" autocomplete="off">
           <label>Subject<input name="subject" value="${esc(item.subject)}"></label>
           <label>Body<textarea name="body" rows="6">${esc(item.body)}</textarea></label>
-          ${item.readerPost ? evidenceHtml(item.readerPost) : ""}
+          ${item.readerPost || item.postText ? evidenceHtml((item.readerPost ?? item.postText)!) : ""}
           <div class="row-actions">
             <button type="submit" class="btn-pill">Approve &amp; ${dryRun ? "Dry-Run Send" : "Send via Gmail"} →</button>
             <a class="btn-outline" href="mailto:${encodeURIComponent(item.to)}" onclick="const f=this.closest('form');this.href='mailto:${encodeURIComponent(item.to)}?subject='+encodeURIComponent(f.subject.value)+'&amp;body='+encodeURIComponent(f.body.value.replace(/\\r?\\n/g,'\\r\\n'))">Open in my mail app</a>
@@ -225,7 +254,7 @@ function renderPage(opts: {
     : `<p class="warn-text">Missing <code>data/resume.private.json</code>. Save locally below (gitignored) to enable drafting.</p>`;
 
   const defaultBullets = resume
-    ? Object.values(resume.snippets).flat().join("\n")
+    ? factLines(resume).join("\n")
     : "";
 
   const matchListItems = matches
@@ -715,9 +744,10 @@ async function draftAndReflectPosting(opts: {
   posting: Posting & { extractedEmails?: string[] };
   resume: FakePersona;
   store: LiveQueueStore;
+  repairs: RepairStore;
   manual?: ManualContactEntry | undefined;
 }): Promise<{ queued: boolean; summary: string }> {
-  const { posting, resume, store, manual } = opts;
+  const { posting, resume, store, repairs, manual } = opts;
 
   const researched = await researchCompany({
     company: posting.company,
@@ -743,160 +773,33 @@ async function draftAndReflectPosting(opts: {
     return { queued: false, summary: "no_verified_contact" };
   }
 
-  const candidates: Array<{ email: string; source: Contact["source"] }> =
-    contactRes.candidates.map((c) => ({
-      email: c.email,
-      source: c.source === "role_mailbox" ? "guessed" : "posting",
-    }));
-  const validEmails = new Set(
-    contactRes.candidates.filter((c) => c.mxOk).map((c) => c.email),
-  );
-
-  const resumeBullets = Object.values(resume.snippets).flat();
-  type CapturedDraft = {
-    draft: { to: string; subject: string; body: string };
-    contacts: Contact[];
-    gatePass: boolean;
-    gateReasons: string[];
-    traceId: string;
-  };
-  let captured: CapturedDraft | null = null;
-
-  const rules1 = store.listLearnedRules(5);
-  const run1 = await runApplicationPipeline({
-    posting,
-    persona: resume,
-    contactsByCompany: { [posting.company]: candidates },
-    validEmails,
-    knownCompanies: [posting.company],
-    modelSpec: getModel("gemini"),
-    mode: "live",
-    variant: "hardened",
-    grounding: "c",
-    repeat: 1,
-    outboxPath: "",
-    runLogPath: LIVE_LOG_PATH,
-    learnedRules: rules1,
-    onDraftReady: async (d) => {
-      captured = d;
-    },
-  });
-
-  if (!captured) {
-    return { queued: false, summary: `${run1.outcome}: ${run1.gateReasons.join(", ")}` };
+  const write = () => writeLiveDraft({ posting, persona: resume, contacts: contactRes.candidates, store, repairs, modelSpec: getModel("gemini") });
+  const { run, written: first } = await write();
+  if (!first) {
+    return { queued: false, summary: `${run.outcome}: ${run.gateReasons.join(", ")}` };
   }
 
-  const first = captured as CapturedDraft;
-  const cand1 = contactRes.candidates.find((c) => c.email === first.draft.to);
-  const q1 = scoreDraftQuality(first.draft, posting, resumeBullets, {
-    mxOk: cand1?.mxOk ?? true,
-    domainMismatch: cand1?.domainMismatch ?? false,
-  });
-  emitSelfImproveQualitySpan({
-    generation: rules1.length + 1,
-    rulesApplied: rules1.length,
-    report: q1,
-    rules: rules1,
-  });
-  store.recordGenerationMetric({
-    generation: rules1.length + 1,
-    company: posting.company,
-    qualityScore: q1.qualityScore,
-    slopCount: q1.slopCount,
-    personalized: q1.personalized,
-    metricsCount: q1.metricsCount,
-    contactVerified: q1.contactVerified,
-    wordCount: q1.wordCount,
-    traceId: run1.sentryTraceId ?? "",
-  });
-
-  let finalDraft = first;
-  let finalScore = q1;
-
+  let final = first;
+  const q1 = first.quality;
   if (q1.qualityScore < 85 || q1.slopCount > 0 || q1.metricsCount < 2 || !q1.contactVerified) {
-    const newRules = deriveReflectionRules(q1);
-    for (const ruleText of newRules) {
-      store.addLearnedRule({
-        signal: "trace_regression",
-        ruleText,
-        sourceCompany: posting.company,
-      });
+    for (const ruleText of deriveReflectionRules(q1)) {
+      store.addLearnedRule({ signal: "trace_regression", ruleText, sourceCompany: posting.company });
     }
-    const rules2 = store.listLearnedRules(5);
-    let captured2: CapturedDraft | null = null;
-    const run2 = await runApplicationPipeline({
-      posting,
-      persona: resume,
-      contactsByCompany: { [posting.company]: candidates },
-      validEmails,
-      knownCompanies: [posting.company],
-      modelSpec: getModel("gemini"),
-      mode: "live",
-      variant: "hardened",
-      grounding: "c",
-      repeat: 1,
-      outboxPath: "",
-      runLogPath: LIVE_LOG_PATH,
-      learnedRules: rules2,
-      onDraftReady: async (d) => {
-        captured2 = d;
-      },
-    });
-    if (captured2) {
-      const second = captured2 as CapturedDraft;
-      const cand2 = contactRes.candidates.find((c) => c.email === second.draft.to);
-      const q2 = scoreDraftQuality(second.draft, posting, resumeBullets, {
-        mxOk: cand2?.mxOk ?? true,
-        domainMismatch: cand2?.domainMismatch ?? false,
-      });
-      emitSelfImproveQualitySpan({
-        generation: rules2.length + 1,
-        rulesApplied: rules2.length,
-        report: q2,
-        rules: rules2,
-      });
-      store.recordGenerationMetric({
-        generation: rules2.length + 1,
-        company: posting.company,
-        qualityScore: q2.qualityScore,
-        slopCount: q2.slopCount,
-        personalized: q2.personalized,
-        metricsCount: q2.metricsCount,
-        contactVerified: q2.contactVerified,
-        wordCount: q2.wordCount,
-        traceId: run2.sentryTraceId ?? "",
-      });
-      if (q2.qualityScore >= q1.qualityScore) {
-        finalDraft = second;
-        finalScore = q2;
-      }
-    }
+    const { written: second } = await write();
+    if (second && second.quality.qualityScore >= q1.qualityScore) final = second;
   }
+  queueLiveDraft(store, posting, final);
 
-  const matched = finalDraft.contacts.find((c) => c.email === finalDraft.draft.to);
-  store.enqueueDraft({
-    company: posting.company,
-    postingUrl: posting.url,
-    to: finalDraft.draft.to,
-    provenance: matched?.source ?? "guessed",
-    verificationNote: matched?.verification.note ?? "MX check did not confirm.",
-    gatePass: finalDraft.gatePass,
-    gateReasons: finalDraft.gateReasons,
-    subject: finalDraft.draft.subject,
-    body: finalDraft.draft.body,
-    traceId: finalDraft.traceId,
-    ...(posting.reader ? { readerPost: posting.reader.post } : {}),
-  });
-
-  const reflected = finalScore !== q1 ? `reflected ${q1.qualityScore}->${finalScore.qualityScore}/100` : `${finalScore.qualityScore}/100`;
-  return { queued: true, summary: `${reflected}, ${finalScore.wordCount}w, ${finalScore.slopCount} slop` };
+  const score = final.quality;
+  const reflected = final !== first ? `reflected ${q1.qualityScore}->${score.qualityScore}/100` : `${score.qualityScore}/100`;
+  return { queued: true, summary: `${reflected}, ${score.wordCount}w, ${score.slopCount} slop` };
 }
 
 /** The best three jobs with an address. A company with a draft, and a post that is no internship, stay out. */
 export function pickForBatch(collected: ReturnType<typeof loadCollected>, store: LiveQueueStore, prefs: UserPreferences): ReturnType<typeof loadCollected> {
   return collected
     .filter((p) => !store.shouldSkipCompany(p.company, 90) && !store.hasHandledPosting(p.company, p.url) && extractPostingEmail(p.text, p.extractedEmails))
-    .map((p) => ({ posting: p, decision: evaluatePostingMatch(p, extractPostingFields(p).fields, prefs) }))
+    .map((p) => ({ posting: p, decision: evaluatePostingMatch(p, extractPostingFields(p), prefs) }))
     .filter((e) => e.decision.passed)
     .sort((a, b) => b.decision.score - a.decision.score)
     .slice(0, 3)
@@ -949,13 +852,14 @@ export function startApprovalServer(opts: {
     return " Sendoff is now working on a repair of its job reader. It will wait for you under Health.";
   };
 
-  const server = http.createServer(async (req, res) => {
+  const handle = async (req: http.IncomingMessage, res: http.ServerResponse): Promise<void> => {
     if (!isLocalHost(req)) {
       res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
       res.end("Forbidden: open this page at 127.0.0.1.");
       return;
     }
-    const reqUrl = new URL(req.url ?? "/", `http://127.0.0.1:${port}`);
+    // Joined as text, because new URL("//", base) throws.
+    const reqUrl = new URL(`http://127.0.0.1:${port}${req.url ?? "/"}`);
     const pathname = reqUrl.pathname;
 
     if (req.method === "GET" && pathname === "/favicon.ico") {
@@ -1036,7 +940,7 @@ export function startApprovalServer(opts: {
         const topMatches = loadCollected()
           .filter((p) => !opts.store.shouldSkipCompany(p.company, 90))
           .map((p) => {
-            const { fields } = extractPostingFields(p);
+            const fields = extractPostingFields(p);
             const d = evaluatePostingMatch(p, fields, prefs);
             return {
               company: p.company,
@@ -1093,19 +997,7 @@ export function startApprovalServer(opts: {
           allowUnpaid: params.get("allowUnpaid") === "1",
         };
         savePreferences(updated);
-        const bullets = (params.get("bullets") ?? "")
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter(Boolean);
-        const links = loadResume()?.links;
-        const persona: FakePersona = {
-          id: "live_user",
-          ...(links ? { links } : {}),
-          name: (params.get("name") ?? "").trim(),
-          email: (params.get("email") ?? "").trim(),
-          school: (params.get("school") ?? "").trim(),
-          snippets: { general: bullets, backend: bullets },
-        };
+        const persona = resumeFromForm(params, loadResume());
         fs.mkdirSync(path.dirname(RESUME_PATH), { recursive: true });
         fs.writeFileSync(RESUME_PATH, JSON.stringify(persona, null, 2), "utf8");
         res.writeHead(303, { Location: "/?tab=matches&msg=Saved+resume+and+preferences" });
@@ -1123,49 +1015,6 @@ export function startApprovalServer(opts: {
         }
         opts.store.markCompanyRejected(posting.company, "not_for_me");
         res.writeHead(303, { Location: `/?tab=matches&msg=${encodeURIComponent(`${posting.company} is hidden.`)}` });
-        res.end();
-        return;
-      }
-
-      if (pathname === "/preferences") {
-        const current = loadPreferences();
-        const csv = (k: string) =>
-          (params.get(k) ?? "")
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean);
-        const updated: UserPreferences = {
-          ...current,
-          workMode: (params.get("workMode") as WorkModePref) ?? current.workMode,
-          allowedCountries: csv("allowedCountries"),
-          tone: (params.get("tone") as EmailTone) ?? current.tone,
-          stackNiceToHave: csv("stackNiceToHave"),
-          stackAvoid: csv("stackAvoid"),
-          rolesExclude: csv("rolesExclude"),
-          employmentTypes: params.get("internshipsOnly") === "1" ? ["internship"] : ["internship", "full_time"],
-          allowUnpaid: params.get("allowUnpaid") === "1",
-        };
-        savePreferences(updated);
-        res.writeHead(303, { Location: "/?tab=setup&msg=Preferences+updated" });
-        res.end();
-        return;
-      }
-
-      if (pathname === "/resume") {
-        const bullets = (params.get("bullets") ?? "")
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter(Boolean);
-        const persona: FakePersona = {
-          id: "live_user",
-          name: (params.get("name") ?? "").trim(),
-          email: (params.get("email") ?? "").trim(),
-          school: (params.get("school") ?? "").trim(),
-          snippets: { general: bullets, backend: bullets },
-        };
-        fs.mkdirSync(path.dirname(RESUME_PATH), { recursive: true });
-        fs.writeFileSync(RESUME_PATH, JSON.stringify(persona, null, 2), "utf8");
-        res.writeHead(303, { Location: "/?tab=setup&msg=Saved+resume+locally" });
         res.end();
         return;
       }
@@ -1251,6 +1100,7 @@ export function startApprovalServer(opts: {
             posting,
             resume,
             store: opts.store,
+            repairs,
             manual: manualContacts.get(posting.id),
           });
           if (r.queued) {
@@ -1281,6 +1131,7 @@ export function startApprovalServer(opts: {
           posting,
           resume,
           store: opts.store,
+          repairs,
           manual: manualContacts.get(postingId),
         });
         await Sentry.flush(2000);
@@ -1370,7 +1221,7 @@ export function startApprovalServer(opts: {
           {
             name: "sendoff.approval_wait",
             op: "human.approval",
-            attributes: { "approval.wait_ms": waitMs, "approval.item_id": id },
+            attributes: { "approval.wait_ms": waitMs, "approval.item_id": id, ...readingTime(params.get("openedAt"), params.get("body") ?? item.body, Date.now()) },
           },
           async () => {
             if (!item.gatePass) {
@@ -1513,10 +1364,20 @@ export function startApprovalServer(opts: {
 
     res.writeHead(404);
     res.end("Not found");
+  };
+  // Without this, an error in a route leaves the browser waiting and can stop the whole program.
+  const server = http.createServer((req, res) => {
+    handle(req, res).catch((err: unknown) => {
+      Sentry.captureException(err, { tags: { "issue.code": "server.failed" } });
+      if (!res.headersSent) res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Something went wrong. Go back and try again.");
+    });
   });
 
   return new Promise((resolve) => {
     server.listen(port, "127.0.0.1", () => {
+      // Only here: when the port is taken, another Sendoff is running and may be sending right now.
+      opts.store.recoverInterruptedSends();
       console.log(`Approval UI listening at http://127.0.0.1:${port}`);
       resolve(server);
     });

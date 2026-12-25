@@ -54,7 +54,7 @@ export const CLAIM_MARKERS = [
 ];
 
 /**
- * Deterministic 7-rule send gate (SPEC section 8).
+ * Deterministic send gate, ten rules (SPEC section 8).
  * Emits sendoff.send_gate span and fingerprinted Sentry error on blocked sends.
  */
 export function evaluateSendGate(input: SendGateInput): SendGateResult {

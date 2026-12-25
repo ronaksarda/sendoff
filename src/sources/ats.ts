@@ -1,7 +1,7 @@
 import { politeFetch } from "./politeFetch.js";
 import type { Posting } from "../types.js";
 
-const INTERN_RE = /\b(intern|internship|co-op|coop|student)\b/i;
+const INTERN_RE = /\b(interns?|internships?|co-ops?|coops?|students?)\b/i;
 const SWE_RE = /\b(software|engineer|developer|swe|backend|frontend|fullstack|full-stack|ml|ai|systems|platform|data|infrastructure)\b/i;
 
 export interface AtsPosting extends Posting {

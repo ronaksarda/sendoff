@@ -25,11 +25,13 @@ describe("ATS and GitHub internship sources", () => {
             location: { name: "NYC" },
             content: "<p>Sales role.</p>",
           },
+          { id: 103, title: "Software Engineering Internships 2027", absolute_url: "https://boards.greenhouse.io/acme/jobs/103" },
+          { id: 104, title: "Internal Tools Engineer", absolute_url: "https://boards.greenhouse.io/acme/jobs/104" },
         ],
       });
 
     const jobs = await fetchGreenhouseBoard("acme", mockFetch);
-    expect(jobs).toHaveLength(1);
+    expect(jobs.map((j) => j.id)).toEqual(["gh_acme_101", "gh_acme_103"]);
     expect(jobs[0]?.source).toBe("greenhouse");
     expect(jobs[0]?.title).toBe("Software Engineer Intern");
   });

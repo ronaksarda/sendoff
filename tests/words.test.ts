@@ -44,7 +44,7 @@ describe("whole words, never letters inside a longer word", () => {
   });
 
   it("the match of a job title", () => {
-    const match = (title: string) => evaluatePostingMatch(posting(title), extractPostingFields(posting(title), path.join(dir, "cache.json")).fields, DEFAULT_PREFERENCES);
+    const match = (title: string) => evaluatePostingMatch(posting(title), extractPostingFields(posting(title)), DEFAULT_PREFERENCES);
     expect(match("Staffing Platform Engineer Intern").passed).toBe(true);
     expect(match("Staff Engineer").passed).toBe(false);
     expect(match("Internal Tools Engineer").score).toBe(match("Platform Tools Engineer").score);

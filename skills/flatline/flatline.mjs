@@ -51,7 +51,9 @@ export function answerKey({ input, output }) {
   return text
     .replace(/\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b/gi, "<id>")
     .replace(/\b(?:call|toolu|run|req)_[\w-]+/g, "<id>")
-    .replace(/\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:?\d\d)?/g, "<time>");
+    .replace(/\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:?\d\d)?/g, "<time>")
+    // Unix time in seconds or milliseconds, from 2020 to 2033. A longer or shorter number stays an answer.
+    .replace(/\b1[6-9]\d{8}(?:\d{3})?\b/g, "<time>");
 }
 
 /**
