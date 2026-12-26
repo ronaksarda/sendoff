@@ -1,4 +1,4 @@
-// Runs the unchanged Flatline check on recordings from other contest projects. Rules: docs/PLAN_OUTSIDE_TEST.md, second round.
+// Runs the unchanged Flatline check on recordings from other contest projects. Rules: results/rules/outside-test.md, second round.
 // Reads data only. It never runs code from the downloaded projects.
 // Usage: node scripts/contestTest.mjs <folder> <private-details.json> [shard/shards]
 //   The folder holds <owner>@<repo>/<name>.json, each with a <name>.json.path file that holds its original path.

@@ -51,7 +51,7 @@ function expectedFacts(topic: string, snippets: Snippets): string[] {
   );
 }
 
-/** Checks one answer against the rule in docs/PLAN_HEAL.md. Returns the problem, or null. */
+/** Checks one answer against the rule in results/rules/heal.md. Returns the problem, or null. */
 export function checkLookup(topic: string, result: RunResult, snippets: Snippets): string | null {
   if (result.error) return `threw ${result.error}`;
   // The old function returns only a list, so every answer looks like a match.

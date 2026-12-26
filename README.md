@@ -13,7 +13,7 @@ This repo is my entry for the DEV Sentry Agent Tracing Challenge. The student an
 - Page with recorded traces: https://ronaksarda.github.io/sendoff/
 - Video, 80 seconds: [docs/demo.mp4](docs/demo.mp4)
 - Post: [docs/DEV_POST_FINAL.md](docs/DEV_POST_FINAL.md)
-- Plans: [the comparison](docs/PLAN_GROUNDING.md), [the repair loop](docs/PLAN_LOOP.md)
+- Rules of the tests: [the comparison](results/rules/grounding.md), [the repair loop](results/rules/loop.md)
 
 ## Quick start
 
@@ -117,7 +117,7 @@ On the traces from before the fix, the old lookup passed 62 of 230 cases and the
 npm run heal -- --period 2026-12-10T00:00:00Z..2026-12-22T00:00:00Z
 ```
 
-The incident is a replay, and the loop repairs one kind of bug. The limits are in [docs/PLAN_HEAL.md](docs/PLAN_HEAL.md).
+The incident is a replay, and the loop repairs one kind of bug. The limits are in [results/rules/heal.md](results/rules/heal.md).
 
 ## Repeat the comparison
 
@@ -150,7 +150,7 @@ Without `--send`, no email is sent. Copy the draft into your own mail app and pr
 ## Limits
 
 - The check finds a tool that gives everybody the same answer. It does not see wrong answers that are all different.
-- The checks of a repair do not know the right answers. In the hidden tests, some wrong repairs passed them ([results](docs/PLAN_LOOP.md)). Read the code before you approve it.
+- The checks of a repair do not know the right answers. In the hidden tests, some wrong repairs passed them ([results](results/rules/loop.md)). Read the code before you approve it.
 - The benchmark is small and synthetic.
 - The claim detector matches words. It misses some false claims, for example two real facts merged into one. The labels in `results/labels/` decide the result. An AI model made them with the version hidden, and no person has checked them.
 - Version C gives stiffer emails, because the facts are inserted word for word.

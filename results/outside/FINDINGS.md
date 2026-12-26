@@ -1,6 +1,6 @@
 # Flatline on agents that other people built
 
-Run on 2026-12-23 with default settings. The rules were written first, in [docs/PLAN_OUTSIDE_TEST.md](../../docs/PLAN_OUTSIDE_TEST.md). Raw numbers: [summary.json](summary.json). Script: [scripts/outsideTest.mjs](../../scripts/outsideTest.mjs).
+Run on 2026-12-23 with default settings. The rules were written first, in [results/rules/outside-test.md](../rules/outside-test.md). Raw numbers: [summary.json](summary.json). Script: [scripts/outsideTest.mjs](../../scripts/outsideTest.mjs).
 
 | Source | Recordings | Tool calls | Tools with 8 or more inputs | Flagged |
 |---|---|---|---|---|

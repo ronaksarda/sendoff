@@ -1,4 +1,4 @@
-// Runs the unchanged Flatline check on public tool-call recordings from other projects. See docs/PLAN_OUTSIDE_TEST.md.
+// Runs the unchanged Flatline check on public tool-call recordings from other projects. See results/rules/outside-test.md.
 // Reads data only. It never runs code from the downloaded projects.
 // Usage: node scripts/outsideTest.mjs <folder>, where the folder holds
 //   tau/   a clone of sierra-research/tau-bench

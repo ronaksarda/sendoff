@@ -36,7 +36,7 @@ export interface GateReport {
 }
 
 /**
- * Judges new code without knowing any right answer. The rules are in docs/PLAN_LOOP.md, step 4.
+ * Judges new code without knowing any right answer. The rules are in results/rules/loop.md, step 4.
  * `calls` are recorded calls of the old tool.
  */
 export async function judge(code: string, calls: Call[], data: unknown): Promise<GateReport> {
